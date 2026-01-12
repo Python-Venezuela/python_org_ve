@@ -112,3 +112,4 @@ secrets/
 credentials/
 pyve_web/settings/local.py
 .idea/
+.run/
