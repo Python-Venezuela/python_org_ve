@@ -1,0 +1,9 @@
+{% load i18n %}
+{% blocktrans with name=subscriber.first_name %}Hola {{ name }},{% endblocktrans %}
+
+{% trans "¡Tu correo electrónico ha sido verificado con éxito!" %}
+
+{% trans "Bienvenido oficialmente a la comunidad de Python Venezuela. Te mantendremos informado sobre nuestras próximas actividades y lanzamientos." %}
+
+{% trans "¡Saludos!" %}
+{% trans "El equipo de Python Venezuela" %}

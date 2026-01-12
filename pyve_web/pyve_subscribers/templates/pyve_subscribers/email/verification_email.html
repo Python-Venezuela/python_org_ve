@@ -1,0 +1,33 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .button {
+            background-color: #3776ab;
+            color: white !important;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<p>{% blocktrans with name=subscriber.first_name %}Hola {{ name }},{% endblocktrans %}</p>
+<p>{% trans "Gracias por registrarte en Python Venezuela. Por favor, haz clic en el botón de abajo para verificar tu correo electrónico:" %}</p>
+<a href="{{ verify_url }}" class="button">{% trans "Verificar Correo" %}</a>
+<p>{% trans "Si el botón no funciona, copia y pega el siguiente enlace en tu navegador:" %}<br>
+    {{ verify_url }}</p>
+<p>{% trans "Si no te registraste en nuestro sitio, puedes ignorar este correo." %}</p>
+<p>{% trans "¡Saludos!" %}<br>
+    {% trans "El equipo de Python Venezuela" %}</p>
+</body>
+</html>

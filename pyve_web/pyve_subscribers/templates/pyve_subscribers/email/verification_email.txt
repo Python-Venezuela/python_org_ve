@@ -1,0 +1,11 @@
+{% load i18n %}
+{% blocktrans with name=subscriber.first_name %}Hola {{ name }},{% endblocktrans %}
+
+{% trans "Gracias por registrarte en Python Venezuela. Por favor, haz clic en el siguiente enlace para verificar tu correo electrónico:" %}
+
+{{ verify_url }}
+
+{% trans "Si no te registraste en nuestro sitio, puedes ignorar este correo." %}
+
+{% trans "¡Saludos!" %}
+{% trans "El equipo de Python Venezuela" %}

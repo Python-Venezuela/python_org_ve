@@ -1,0 +1,67 @@
+import logging
+import os
+
+import dj_database_url
+
+from .base import *
+
+logging.basicConfig(level=logging.INFO)
+
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+
+logger.info('Starting development server...')
+
+DEBUG = os.environ['DJANGO_DEBUG'] in ['True', 'true', '1', 'yes', 'y']
+
+ENV = 'dev'
+SECRET_KEY = os.environ['DEV_SECRET_KEY']
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+
+
+DATABASES = {
+    'default': dj_database_url.parse(
+        os.environ['DEV_DATABASE_URL'],
+        ssl_require=True,
+    )
+}
+
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+# Base URL to use when referring to full URLs within the Wagtail admin backend -
+# e.g. in notification emails. Don't include '/admin' or a trailing slash
+WAGTAILADMIN_BASE_URL = 'https://dev.python.org.ve'
+WAGTAIL_SITE_NAME = '[PyVE] Python Venezuela - DEVELOPMENT'
+
+if DEBUG:
+    STORAGES = {
+        'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+        'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+    }
+else:
+    STORAGES = {
+        'default': {'BACKEND': 'storages.backends.s3boto3.S3Boto3Storage'},
+        'staticfiles': {'BACKEND': 'storages.backends.s3boto3.S3Boto3Storage'},
+    }
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            'LOCATION': 'pyve-dev',
+            'TIMEOUT': 60 * 5,
+        }
+    }
+
+    AWS_STORAGE_BUCKET_NAME = os.environ['DEV_AWS_BUCKET']
+    AWS_ACCESS_KEY_ID = os.environ['DEV_AWS_ACCESS_KEY_ID']
+    AWS_SECRET_ACCESS_KEY = os.environ['DEV_AWS_SECRET_ACCESS_KEY']
+    AWS_S3_ENDPOINT_URL = os.environ['DEV_AWS_ENDPOINT_URL']
+    AWS_S3_FILE_OVERWRITE = False
+    AWS_S3_USE_SSL = True
+    AWS_S3_VERIFY = True
+    AWS_S3_SIGNATURE_VERSION = 's3v4'
+
+
+try:
+    from .local import *
+except ImportError:
+    pass

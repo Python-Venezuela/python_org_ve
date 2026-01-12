@@ -1,0 +1,25 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .hero {
+            color: #3776ab;
+        }
+    </style>
+</head>
+<body>
+<p>{% blocktrans with name=subscriber.first_name %}Hola {{ name }},{% endblocktrans %}</p>
+<h2 class="hero">{% trans "¡Bienvenido a Python Venezuela!" %}</h2>
+<p>{% trans "Tu correo electrónico ha sido verificado con éxito." %}</p>
+<p>{% trans "Estamos muy emocionados de tenerte en nuestra comunidad. Te mantendremos informado sobre nuestras próximas actividades, eventos y lanzamientos." %}</p>
+<p>{% trans "¡Saludos!" %}<br>
+    {% trans "El equipo de Python Venezuela" %}</p>
+</body>
+</html>

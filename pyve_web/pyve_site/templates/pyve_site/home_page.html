@@ -1,0 +1,189 @@
+{% load static wagtailcore_tags i18n %}
+{% load django_bootstrap5 %}
+
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#3776ab">
+    <meta name="description"
+          content="{% trans 'Comunidad de Python en Venezuela. Únete para aprender, compartir y crecer con la tecnología Python en nuestro país.' %}">
+    <meta name="keywords" content="Python, Venezuela, Comunidad, Programación, Tecnología, Software Libre">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="og:title" content="{% trans 'Python Venezuela - Próximamente' %}">
+    <meta property="og:description"
+          content="{% trans 'Comunidad de Python en Venezuela. Únete para aprender, compartir y crecer con la tecnología Python en nuestro país.' %}">
+    <meta property="og:image"
+          content="{{ request.scheme }}://{{ request.get_host }}{% static 'pyve_web/assets/pyve_logo_256.png' %}">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="{{ request.build_absolute_uri }}">
+    <meta property="twitter:title" content="{% trans 'Python Venezuela - Próximamente' %}">
+    <meta property="twitter:description"
+          content="{% trans 'Comunidad de Python en Venezuela. Únete para aprender, compartir y crecer con la tecnología Python en nuestro país.' %}">
+    <meta property="twitter:image"
+          content="{{ request.scheme }}://{{ request.get_host }}{% static 'pyve_web/assets/pyve_logo_256.png' %}">
+
+    <title>{% trans "Python Venezuela - Próximamente" %}</title>
+    <link rel="icon" type="image/png" href="{% static 'pyve_web/assets/pyve_logo_256.png' %}">
+    <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+
+    <script type="application/ld+json">
+        {
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          "name": "Python Venezuela",
+          "url": "{{ request.scheme }}://{{ request.get_host }}",
+      "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'pyve_web/assets/pyve_logo_256.png' %}",
+      "sameAs": [
+        "https://x.com/PyVEOficial",
+        "https://github.com/Python-Venezuela"
+      ],
+      "description": "{% trans 'Comunidad de Python en Venezuela. Únete para aprender, compartir y crecer con la tecnología Python en nuestro país.' %}"
+    }
+    </script>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{% static 'pyve_web/css/pyve_web.css' %}">
+</head>
+<body>
+
+<div class="language-widget">
+    <div class="dropdown">
+        <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            {% get_current_language as LANGUAGE_CODE %}
+            {% get_available_languages as LANGUAGES %}
+            {% get_language_info for LANGUAGE_CODE as cur_lang %}
+            {% if LANGUAGE_CODE == 'es' %}
+                <span class="me-1">🇻🇪</span>
+            {% elif LANGUAGE_CODE == 'en' %}
+                <span class="me-1">🇺🇸</span>
+            {% else %}
+                <i class="bi bi-globe me-1"></i>
+            {% endif %}
+            {{ cur_lang.name_local|capfirst }}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
+            {% for lang_code, lang_name in LANGUAGES %}
+                {% if lang_code != LANGUAGE_CODE %}
+                    <li>
+                        <form action="{% url 'set_language' %}" method="post">
+                            {% csrf_token %}
+                            <input name="next" type="hidden" value="{{ request.get_full_path }}">
+                            <input name="language" type="hidden" value="{{ lang_code }}">
+                            <button type="submit" class="dropdown-item py-2">
+                                {% if lang_code == 'es' %}
+                                    <span class="me-1">🇻🇪</span>
+                                {% elif lang_code == 'en' %}
+                                    <span class="me-1">🇺🇸</span>
+                                {% endif %}
+                                {{ lang_name|capfirst }}
+                            </button>
+                        </form>
+                    </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<main class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 text-center text-lg-start mb-5 mb-lg-0">
+                <div class="video-container mx-auto animate-up">
+                    <video autoplay loop muted playsinline
+                           aria-label="{% trans 'Video animado del logo de Python Venezuela' %}">
+                        <source src="{% static 'pyve_web/assets/guacamaya_video.mp4' %}" type="video/mp4">
+                        {% trans "Tu navegador no soporta el elemento de video." %}
+                    </video>
+                </div>
+                <div class="animate-up delay-1">
+                    <h1 class="display-3 mb-3 fw-bold">Python <span class="python-gradient-text">Venezuela</span></h1>
+                    <p class="lead mb-4 fs-4 opacity-75">{% trans "Estamos construyendo algo increíble para la comunidad Pythonista en Venezuela." %}</p>
+                </div>
+            </div>
+            <div class="col-lg-5 offset-lg-1 animate-up delay-2">
+                <div class="glass-card p-4 p-md-5">
+                    <div class="row justify-content-center">
+                        <div class="col-4">
+                            <img src="{% static 'pyve_web/assets/pyve_logo_256.png' %}" alt="Python Venezuela Logo"
+                                 class="img-fluid mb-4">
+                        </div>
+
+                        <h2 class="h3 mb-4 text-center fw-bold">{% trans "¡Mantente Informado!" %}</h2>
+                        <p class="text-muted text-center mb-4">{% trans "Únete a nuestra lista de espera y sé el primero en enterarte de nuestras novedades y eventos." %}</p>
+
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-3"
+                                     role="alert">
+                                    {{ message }}
+                                    <button type="button"
+                                            class="btn-close"
+                                            data-bs-dismiss="alert"
+                                            aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                        <form action="{% url 'pyve_subscribers:subscribe-new' %}" method="post">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                {% bootstrap_form subscriber_form show_label=False %}
+                            </div>
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-modern shadow-sm">
+                                    {% trans "Quiero Participar" %}
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="mt-5 pt-2">
+                            <div class="text-center social-links">
+                                <p class="text-muted small mb-3 text-uppercase fw-bold letter-spacing-1">{% trans "Síguenos y Contáctanos" %}</p>
+                                <a href="https://x.com/PyVEOficial" target="_blank" title="X (Twitter)">
+                                    <i class="bi bi-twitter-x"></i>
+                                </a>
+                                <a href="https://github.com/Python-Venezuela" target="_blank" title="GitHub">
+                                    <i class="bi bi-github"></i>
+                                </a>
+                                <a href="mailto:admin@python.org.ve" title="Email">
+                                    <i class="bi bi-envelope-fill"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+
+{% if not user.is_staff %}
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2MTCPLY4PG"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+
+        function gtag() {
+            dataLayer.push(arguments);
+        }
+
+        gtag('js', new Date());
+
+        gtag('config', 'G-2MTCPLY4PG');
+    </script>
+{% endif %}
+</body>
+</html>

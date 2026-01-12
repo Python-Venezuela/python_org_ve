@@ -1,0 +1,39 @@
+[project]
+name = "python-venezuela"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.14"
+dependencies = [
+]
+
+[dependency-groups]
+web = [
+    "django>=6.0.1",
+    "wagtail>=7.2.1",
+    "django-debug-toolbar>=6.1.0",
+    "django-bootstrap5>=26.1",
+    "django-storages[s3]>=1.14.6",
+    "dj-database-url>=3.1.0",
+    "psycopg[binary,pool]>=3.3.2",
+    "python-dotenv>=1.2.1",
+    "granian>=2.6.1",
+]
+
+[tool.setuptools]
+py-modules = ["entrypoints"]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.uv]
+default-groups = ["web"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.format]
+quote-style = "single"
+
+[project.scripts]
+run_wsgi_server = "entrypoints:run_wsgi_server"

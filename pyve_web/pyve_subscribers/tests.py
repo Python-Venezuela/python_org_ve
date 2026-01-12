@@ -1,0 +1,88 @@
+from django.test import TestCase
+from django.urls import reverse
+from django.core import mail
+from django.core.signing import TimestampSigner
+from pyve_web.pyve_subscribers.models import PyVESubscriberModel
+
+
+class SubscriberTests(TestCase):
+    def test_subscribe_success_sends_verification(self):
+        url = reverse('pyve_subscribers:subscribe-new')
+        data = {'first_name': 'John', 'last_name': 'Doe', 'email': 'john@example.com'}
+        response = self.client.post(url, data)
+        self.assertRedirects(response, '/')
+
+        # Should be 1 subscriber, but NOT verified
+        self.assertEqual(PyVESubscriberModel.objects.count(), 1)
+        subscriber = PyVESubscriberModel.objects.first()
+        self.assertFalse(subscriber.verified)
+
+        # Verification email should have been sent
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('Verifica tu correo electrónico', mail.outbox[0].subject)
+        self.assertIn('john@example.com', mail.outbox[0].to)
+
+    def test_subscribe_invalid_email(self):
+        url = reverse('pyve_subscribers:subscribe-new')
+        data = {'first_name': 'John', 'last_name': 'Doe', 'email': 'not-an-email'}
+        response = self.client.post(url, data)
+        self.assertRedirects(response, '/')
+        self.assertEqual(PyVESubscriberModel.objects.count(), 0)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_verify_email_success(self):
+        subscriber = PyVESubscriberModel.objects.create(
+            first_name='John', last_name='Doe', email='john@example.com', verified=False
+        )
+        # Clear outbox from post_save signal
+        mail.outbox = []
+
+        signer = TimestampSigner()
+        token = signer.sign(str(subscriber.uuid))
+        url = reverse('pyve_subscribers:verify-email', kwargs={'token': token})
+
+        response = self.client.get(url)
+        self.assertRedirects(response, '/')
+
+        subscriber.refresh_from_db()
+        self.assertTrue(subscriber.verified)
+
+        # Welcome email should have been sent
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('Bienvenido a Python Venezuela', mail.outbox[0].subject)
+
+    def test_verify_email_invalid_token(self):
+        subscriber = PyVESubscriberModel.objects.create(
+            first_name='John', last_name='Doe', email='john@example.com', verified=False
+        )
+        url = reverse('pyve_subscribers:verify-email', kwargs={'token': 'invalid-token'})
+
+        response = self.client.get(url)
+        self.assertRedirects(response, '/')
+
+        subscriber.refresh_from_db()
+        self.assertFalse(subscriber.verified)
+
+    def test_subscribe_duplicate_email_unverified_resends_verification(self):
+        # Create unverified subscriber
+        subscriber = PyVESubscriberModel.objects.create(
+            first_name='Original', last_name='User', email='unverified@example.com', verified=False
+        )
+        mail.outbox = []
+
+        url = reverse('pyve_subscribers:subscribe-new')
+        data = {'first_name': 'Updated', 'last_name': 'Name', 'email': 'unverified@example.com'}
+
+        response = self.client.post(url, data)
+        self.assertRedirects(response, '/')
+
+        # Still 1 subscriber
+        self.assertEqual(PyVESubscriberModel.objects.count(), 1)
+
+        # Information should be updated
+        subscriber.refresh_from_db()
+        self.assertEqual(subscriber.first_name, 'Updated')
+
+        # Verification email should have been sent again
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('Verifica tu correo electrónico', mail.outbox[0].subject)
