@@ -14,11 +14,15 @@ def subscriber_new(request):
             email = form.cleaned_data.get('email')
             first_name = form.cleaned_data.get('first_name')
             last_name = form.cleaned_data.get('last_name')
+            country = form.cleaned_data.get('country')
+            source = form.cleaned_data.get('source')
             subscriber, created = PyVESubscriberModel.objects.update_or_create(
                 email=email,
                 defaults={
                     'first_name': first_name,
                     'last_name': last_name,
+                    'country': country,
+                    'source': source,
                 },
             )
             if not subscriber.verified:
@@ -31,7 +35,6 @@ def subscriber_new(request):
             # Check if it's just a duplicate email error
             email_errors = form.errors.get('email', [])
 
-            # Print for debugging if needed, but let's check common duplicate patterns
             is_duplicate = False
             for error in email_errors:
                 if 'unique' in str(error).lower() or 'exists' in str(error).lower() or 'existe' in str(error).lower():
@@ -39,19 +42,22 @@ def subscriber_new(request):
                     break
 
             if is_duplicate and len(form.errors) == 1:
-                email = request.POST.get('email')
-                first_name = request.POST.get('first_name')
-                last_name = request.POST.get('last_name')
+                email = form.data.get('email')
+                first_name = form.cleaned_data.get('first_name')
+                last_name = form.cleaned_data.get('last_name')
+                country = form.cleaned_data.get('country')
+                source = form.cleaned_data.get('source')
                 if email:
                     subscriber, created = PyVESubscriberModel.objects.update_or_create(
                         email=email,
                         defaults={
                             'first_name': first_name,
                             'last_name': last_name,
+                            'country': country,
+                            'source': source,
                         },
                     )
                     if not subscriber.verified:
-                        # Re-send verification email if not verified
                         subscriber.send_verification_email(request)
                         messages.success(
                             request,
@@ -71,7 +77,6 @@ def subscriber_new(request):
 def verify_email(request, token):
     signer = TimestampSigner()
     try:
-        # Token expires in 30 days...
         subscriber_uuid = signer.unsign(token, max_age=2592000)
         subscriber = PyVESubscriberModel.objects.get(uuid=subscriber_uuid)
         if not subscriber.verified:

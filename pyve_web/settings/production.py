@@ -13,6 +13,9 @@ logger.setLevel(logging.INFO)
 logger.info('Starting production server...')
 
 DEBUG = False
+ENV = 'prod'
+IS_PROD = True
+IS_DEV = False
 
 SECRET_KEY = os.environ['PROD_SECRET_KEY']
 
@@ -24,8 +27,12 @@ DATABASES = {
     )
 }
 
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_SUBJECT_PREFIX = '[PyVE ADMIN] '
+
 
 WAGTAILADMIN_BASE_URL = 'https://www.python.org.ve'
+WAGTAIL_SITE_NAME = '[PyVE] Python Venezuela'
 
 CACHES = {
     'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache', 'LOCATION': 'pyve-prod', 'TIMEOUT': 60 * 5}

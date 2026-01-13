@@ -1,0 +1,27 @@
+{% load i18n %}
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .hero {
+            color: #3776ab;
+        }
+    </style>
+</head>
+<body>
+
+<h3>{% trans "Nuevo subscriptor de python.org.ve!" %}</h3>
+<p>{% trans "Nombre:" %} {{ subscriber.first_name }}</p>
+<p>{% trans "Apellido:" %} {{ subscriber.last_name }}</p>
+<p>{% trans "Email:" %} {{ subscriber.email }}</p>
+<p>{% trans "País:" %} {{ subscriber.country }}</p>
+<p>{% trans "Origen:" %} {{ subscriber.source }}</p>
+
+</body>
+</html>

@@ -62,7 +62,7 @@ class PyVEHomePageModel(Page):
 
     def get_context(self, request, *args, **kwargs):
         context = super().get_context(request, *args, **kwargs)
-        context['subscriber_form'] = PyVESubscriberModelForm()
+        context['subscriber_form'] = PyVESubscriberModelForm(initial={'source': 'home-page'})
         return context
 
     class Meta:
@@ -84,9 +84,7 @@ class PyVEBlogPostPageModel(Page):
     template = 'pyve_site/blog_post_page.html'
     parent_page_types = ['pyve_site.PyVEBlogPageModel']
 
-    excerpt = RichTextField(
-        blank=True, features=['bold', 'italic', 'link'], help_text='.'
-    )
+    excerpt = RichTextField(blank=True, features=['bold', 'italic', 'link'], help_text='.')
     body = StreamField(
         [
             ('content', BodyStreamBlock()),

@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     'django.contrib.postgres',
     'debug_toolbar',
     'django_bootstrap5',
+    'django_countries',
     'pyve_web.pyve_users',
     'pyve_web.pyve_subscribers',
     'pyve_web.pyve_site',
@@ -148,9 +149,7 @@ STORAGES = {
 # can exceed this limit within Wagtail's page editor.
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 10_000
 
-# Wagtail settings
 
-WAGTAIL_SITE_NAME = '[PyVE] Python Venezuela'
 
 # Search
 # https://docs.wagtail.org/en/stable/topics/search/backends.html
@@ -175,3 +174,6 @@ EMAIL_PORT = os.environ['EMAIL_PORT']
 EMAIL_HOST_USER = os.environ['EMAIL_HOST_USER']
 EMAIL_HOST_PASSWORD = os.environ['EMAIL_HOST_PASSWORD']
 EMAIL_USE_TLS = True
+
+ADMINS = ['PyVE Admin <admin@python.org.ve>']
+SERVER_EMAIL = 'no-reply@python.org.ve'

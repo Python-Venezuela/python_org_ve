@@ -17,6 +17,7 @@ web = [
     "psycopg[binary,pool]>=3.3.2",
     "python-dotenv>=1.2.1",
     "granian>=2.6.1",
+    "django-countries>=8.2.0",
 ]
 
 [tool.setuptools]

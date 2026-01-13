@@ -1,0 +1,9 @@
+{% load i18n %}
+
+{% trans "Nuevo subscriptor de python.org.ve!" %}
+{% trans "Nombre:" %} {{ subscriber.first_name }}
+{% trans "Apellido:" %} {{ subscriber.last_name }}
+{% trans "Email:" %} {{ subscriber.email }}
+{% trans "País:" %} {{ subscriber.country }}
+{% trans "Origen:" %} {{ subscriber.source }}
+

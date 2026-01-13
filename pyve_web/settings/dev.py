@@ -15,6 +15,9 @@ logger.info('Starting development server...')
 DEBUG = os.environ['DJANGO_DEBUG'] in ['True', 'true', '1', 'yes', 'y']
 
 ENV = 'dev'
+IS_PROD = False
+IS_DEV = True
+
 SECRET_KEY = os.environ['DEV_SECRET_KEY']
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 
@@ -35,11 +38,12 @@ DATABASES = {
 }
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+EMAIL_SUBJECT_PREFIX = '[PyVE DEV ADMIN] '
 
 # Base URL to use when referring to full URLs within the Wagtail admin backend -
 # e.g. in notification emails. Don't include '/admin' or a trailing slash
 WAGTAILADMIN_BASE_URL = 'https://dev.python.org.ve'
-WAGTAIL_SITE_NAME = '[PyVE] Python Venezuela - DEVELOPMENT'
+WAGTAIL_SITE_NAME = '[PyVE DEV] Python Venezuela'
 
 if DEBUG:
     STORAGES = {
