@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static wagtailcore_tags wagtailimages_tags i18n %}
+
+{% block title %}{% trans "Blog" %}{% endblock %}
+
+{% block content %}
+<main class="py-5">
+    <div class="container">
+        <header class="text-center mb-5 animate-up">
+            <h1 class="display-4 fw-bold mb-3">{% trans "Nuestro" %} <span class="python-gradient-text">{% trans "Blog" %}</span></h1>
+            <p class="lead text-muted">{% trans "Noticias, tutoriales y artículos sobre la comunidad Python en Venezuela." %}</p>
+        </header>
+
+        <div class="row g-4">
+            {% for post in page.get_children.live.public.specific %}
+                <div class="col-md-6 col-lg-4 animate-up delay-{{ forloop.counter|add:0 }}">
+                    <article class="blog-card">
+                        {% if post.featured_image %}
+                            <div class="blog-card-img-wrapper">
+                                {% image post.featured_image fill-800x450 as img %}
+                                <img src="{{ img.url }}" alt="{{ img.alt }}" class="blog-card-img">
+                            </div>
+                        {% endif %}
+                        <div class="p-4">
+                            <div class="blog-post-meta">
+                                <i class="bi bi-calendar3 me-2"></i> {{ post.publish_date|date:"d M, Y" }}
+                            </div>
+                            <h2 class="h4 fw-bold mb-3">
+                                <a href="{% pageurl post %}" class="text-decoration-none text-dark">
+                                    {{ post.title }}
+                                </a>
+                            </h2>
+                            <p class="text-muted mb-4">
+                                {{ post.excerpt|richtext|striptags|truncatewords:20 }}
+                            </p>
+                            <a href="{% pageurl post %}" class="btn btn-link p-0 text-decoration-none fw-bold text-primary">
+                                {% trans "Leer más" %} <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </article>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center py-5">
+                    <p class="lead text-muted">{% trans "Próximamente estaremos publicando contenido increíble. ¡Vuelve pronto!" %}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</main>
+{% endblock %}

@@ -58,14 +58,10 @@ msgstr ""
 "Join our waiting list and be the first to know about our news and events."
 
 #: pyve_web/pyve_site/templates/pyve_site/home_page.html:137
-#, fuzzy
-#| msgid "Quiero participar"
 msgid "Quiero Participar"
 msgstr "I want to participate"
 
 #: pyve_web/pyve_site/templates/pyve_site/home_page.html:144
-#, fuzzy
-#| msgid "Síguenos y Contáctanos:"
 msgid "Síguenos y Contáctanos"
 msgstr "Follow and Contact Us:"
 
