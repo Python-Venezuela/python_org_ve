@@ -254,7 +254,7 @@ body {
 }
 
 .blog-post-content {
-    max-width: 800px;
+    max-width: 1000px;
     margin: 0 auto;
     background: var(--glass-bg);
     backdrop-filter: blur(16px);

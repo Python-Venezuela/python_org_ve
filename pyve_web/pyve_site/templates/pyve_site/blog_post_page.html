@@ -4,57 +4,62 @@
 {% block title %}{{ page.title }}{% endblock %}
 
 {% block extra_css %}
-<style>
-    .blog-post-body img {
-        display: block;
-        margin-left: auto;
-        margin-right: auto;
-    }
-</style>
+    <style>
+        .blog-post-body img {
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
 {% endblock %}
 
 {% block content %}
-<main class="py-5">
-    <div class="container">
-        <article class="blog-post-content animate-up">
-            <header class="blog-post-header">
-                <div class="blog-post-meta">
+    <main class="py-5">
+        <div class="container-fluid">
+            <div class="row justify-content-center">
+                <article class="blog-post-content animate-up">
+                    <header class="blog-post-header">
+                        <div class="blog-post-meta">
                     <span class="me-3">
                         <i class="bi bi-calendar3 me-2"></i> {{ page.publish_date|date:"d F, Y" }}
                     </span>
-                    {% if page.owner %}
-                        <span>
+                            {% if page.owner %}
+                                <span>
                             <i class="bi bi-person me-2"></i> {{ page.owner.get_full_name|default:page.owner.username }}
                         </span>
+                            {% endif %}
+                        </div>
+                        <h1 class="display-4 fw-bold mb-4">{{ page.title }}</h1>
+                        {% if page.excerpt %}
+                            <div class="lead text-muted mb-4">
+                                {{ page.excerpt|richtext }}
+                            </div>
+                        {% endif %}
+                    </header>
+
+                    {% if page.featured_image %}
+                        <div class="mb-5 rounded-4 overflow-hidden shadow-lg">
+                            {% image page.featured_image width-1200 as img %}
+                            <img src="{{ img.url }}" alt="{{ img.alt }}" class="w-100">
+                        </div>
                     {% endif %}
-                </div>
-                <h1 class="display-4 fw-bold mb-4">{{ page.title }}</h1>
-                {% if page.excerpt %}
-                    <div class="lead text-muted mb-4">
-                        {{ page.excerpt|richtext }}
+
+                    <div class="blog-post-body">
+                        {% for block in page.body %}
+                            {% include_block block %}
+                        {% endfor %}
                     </div>
-                {% endif %}
-            </header>
 
-            {% if page.featured_image %}
-                <div class="mb-5 rounded-4 overflow-hidden shadow-lg">
-                    {% image page.featured_image width-1200 as img %}
-                    <img src="{{ img.url }}" alt="{{ img.alt }}" class="w-100">
+                    <footer class="mt-5 pt-5 border-top text-center">
+                        <a href="{% pageurl page.get_parent %}" class="btn btn-outline-primary rounded-pill px-4">
+                            <i class="bi bi-arrow-left me-2"></i> {% trans "Volver al Blog" %}
+                        </a>
+                    </footer>
+                </article>
+                <div class="col-lg-4 animate-up delay-1 mx-auto">
+                    {% include 'pyve_site/includes/signup_form.html' with subscriber_form=subscriber_form %}
                 </div>
-            {% endif %}
-
-            <div class="blog-post-body">
-                {% for block in page.body %}
-                    {% include_block block %}
-                {% endfor %}
             </div>
-
-            <footer class="mt-5 pt-5 border-top text-center">
-                <a href="{% pageurl page.get_parent %}" class="btn btn-outline-primary rounded-pill px-4">
-                    <i class="bi bi-arrow-left me-2"></i> {% trans "Volver al Blog" %}
-                </a>
-            </footer>
-        </article>
-    </div>
-</main>
+        </div>
+    </main>
 {% endblock %}

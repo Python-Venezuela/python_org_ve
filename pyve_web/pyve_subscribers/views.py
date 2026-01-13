@@ -71,6 +71,10 @@ def subscriber_new(request):
                     messages.error(request, _('Hubo un error en el formulario. Por favor, revisa los datos.'))
             else:
                 messages.error(request, _('Hubo un error en el formulario. Por favor, revisa los datos.'))
+
+    next = request.GET.get('next') or request.POST.get('next') or None
+    if next:
+        return redirect(next)
     return redirect('/')
 
 

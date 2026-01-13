@@ -2,13 +2,14 @@
 {% load static wagtailcore_tags i18n %}
 {% load django_bootstrap5 %}
 
-{% block title %}{% trans "Python Venezuela - Próximamente" %}{% endblock %}
+{% block title %}{% trans "Python Venezuela - Comunidad Venezolana de Pythonistas" %}{% endblock %}
 {% block title_suffix %}{% endblock %}
 
-{% block meta_description %}{% trans "Comunidad de Python en Venezuela. Únete para aprender, compartir y crecer con la tecnología Python en nuestro país." %}{% endblock %}
+{% block meta_description %}
+    {% trans "Comunidad de Python en Venezuela. Únete para aprender, compartir y crecer con la tecnología Python en nuestro país." %}{% endblock %}
 
-{% block og_title %}{% trans "Python Venezuela - Próximamente" %}{% endblock %}
-{% block twitter_title %}{% trans "Python Venezuela - Próximamente" %}{% endblock %}
+{% block og_title %}{% trans "Python Venezuela - Comunidad Venezolana de Pythonistas" %}{% endblock %}
+{% block twitter_title %}{% trans "Python Venezuela - Comunidad Venezolana de Pythonistas" %}{% endblock %}
 
 {% block extra_head %}
     <script type="application/ld+json">
@@ -28,76 +29,29 @@
 {% endblock %}
 
 {% block content %}
-<main class="hero-section">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-6 text-center text-lg-start mb-5 mb-lg-0">
-                <div class="video-container mx-auto animate-up">
-                    <video autoplay loop muted playsinline
-                           aria-label="{% trans 'Video animado del logo de Python Venezuela' %}">
-                        <source src="{% static 'pyve_web/assets/guacamaya_video.mp4' %}" type="video/mp4">
-                        {% trans "Tu navegador no soporta el elemento de video." %}
-                    </video>
-                </div>
-                <div class="animate-up delay-1">
-                    <h1 class="display-3 mb-3 fw-bold">Python <span class="python-gradient-text">Venezuela</span></h1>
-                    <p class="lead mb-4 fs-4 opacity-75">{% trans "Estamos construyendo algo increíble para la comunidad Pythonista en Venezuela." %}</p>
-                </div>
-            </div>
-            <div class="col-lg-5 offset-lg-1 animate-up delay-2">
-                <div class="glass-card p-4 p-md-5">
-                    <div class="row justify-content-center">
-                        <div class="col-4">
-                            <img src="{% static 'pyve_web/assets/pyve_logo_256.png' %}" alt="Python Venezuela Logo"
-                                 class="img-fluid mb-4">
-                        </div>
-
-                        <h2 class="h3 mb-4 text-center fw-bold">{% trans "¡Mantente Informado!" %}</h2>
-                        <p class="text-muted text-center mb-4">{% trans "Únete a nuestra lista de espera y sé el primero en enterarte de nuestras novedades y eventos." %}</p>
-
-                        {% if messages %}
-                            {% for message in messages %}
-                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-3"
-                                     role="alert">
-                                    {{ message }}
-                                    <button type="button"
-                                            class="btn-close"
-                                            data-bs-dismiss="alert"
-                                            aria-label="Close"></button>
-                                </div>
-                            {% endfor %}
-                        {% endif %}
-
-                        <form action="{% url 'pyve_subscribers:subscribe-new' %}" method="post">
-                            {% csrf_token %}
-                            <div class="mb-3">
-                                {% bootstrap_form subscriber_form show_label=False %}
-                            </div>
-                            <div class="d-grid mt-4">
-                                <button type="submit" class="btn btn-modern shadow-sm">
-                                    {% trans "Quiero Participar" %}
-                                </button>
-                            </div>
-                        </form>
-
-                        <div class="mt-5 pt-2">
-                            <div class="text-center social-links">
-                                <p class="text-muted small mb-3 text-uppercase fw-bold letter-spacing-1">{% trans "Síguenos y Contáctanos" %}</p>
-                                <a href="https://x.com/PyVEOficial" target="_blank" title="X (Twitter)">
-                                    <i class="bi bi-twitter-x"></i>
-                                </a>
-                                <a href="https://github.com/Python-Venezuela" target="_blank" title="GitHub">
-                                    <i class="bi bi-github"></i>
-                                </a>
-                                <a href="mailto:admin@python.org.ve" title="Email">
-                                    <i class="bi bi-envelope-fill"></i>
-                                </a>
-                            </div>
-                        </div>
+    <main class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 text-center text-lg-start mb-5 mb-lg-0">
+                    <div class="video-container mx-auto animate-up">
+                        <video autoplay loop muted playsinline
+                               aria-label="{% trans 'Video animado del logo de Python Venezuela' %}">
+                            <source src="{% static 'pyve_web/assets/guacamaya_video.mp4' %}" type="video/mp4">
+                            {% trans "Tu navegador no soporta el elemento de video." %}
+                        </video>
+                    </div>
+                    <div class="animate-up delay-1">
+                        <h1 class="display-3 mb-3 fw-bold">Python <span class="python-gradient-text">Venezuela</span>
+                        </h1>
+                        <p class="lead mb-4 fs-4 opacity-75">{% trans "Estamos construyendo algo increíble para la comunidad Pythonista en Venezuela." %}</p>
                     </div>
                 </div>
+
+                <div class="col-lg-5 offset-lg-1 animate-up delay-2">
+                    {% include 'pyve_site/includes/signup_form.html' with subscriber_form=subscriber_form %}
+                </div>
+
             </div>
         </div>
-    </div>
-</main>
+    </main>
 {% endblock %}

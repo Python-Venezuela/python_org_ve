@@ -121,3 +121,8 @@ class PyVEBlogPostPageModel(Page):
     class Meta:
         verbose_name = _('PyVE Blog Post')
         verbose_name_plural = _('PyVE Blog Posts')
+
+    def get_context(self, request, *args, **kwargs):
+        context = super().get_context(request, *args, **kwargs)
+        context['subscriber_form'] = PyVESubscriberModelForm(initial={'source': 'blog-post'})
+        return context
