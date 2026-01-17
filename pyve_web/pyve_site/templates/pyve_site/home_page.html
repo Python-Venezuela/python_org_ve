@@ -54,4 +54,66 @@
             </div>
         </div>
     </main>
+
+    <section class="latest-section py-5">
+        <div class="container">
+            <div class="row">
+
+                <div class="col-lg-8 mb-5 mb-lg-0 animate-up">
+                    <h2 class="display-5 fw-bold mb-4">{% trans "Últimas" %} <span
+                            class="python-gradient-text">{% trans "Publicaciones" %}</span></h2>
+
+                    <div class="row g-4">
+                        {% for post in featured_posts %}
+                            <div class="col-md-6">
+                                <article class="blog-card h-100">
+                                    {% if post.featured_image %}
+                                        <div class="blog-card-img-wrapper">
+                                            {% load wagtailimages_tags %}
+                                            {% image post.featured_image fill-800x450 class="blog-card-img" %}
+                                        </div>
+                                    {% endif %}
+                                    <div class="card-body p-4">
+                                        <div class="blog-post-meta mb-2 d-flex align-items-center justify-content-between">
+                                            <small>{{ post.publish_date|date:"d M, Y" }}</small>
+                                            {% if post.owner %}
+                                                <div class="d-flex align-items-center">
+                                                    {% if post.owner.wagtail_userprofile.avatar %}
+                                                        <img src="{{ post.owner.wagtail_userprofile.avatar.url }}" alt="{{ post.owner.get_full_name|default:post.owner.username }}" class="author-avatar">
+                                                    {% endif %}
+                                                    <small class="opacity-75">{{ post.owner.get_full_name|default:post.owner.username }}</small>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        <h3 class="h4 mb-3">
+                                            <a href="{% pageurl post %}"
+                                               class="text-decoration-none text-inherit stretched-link">{{ post.title }}</a>
+                                        </h3>
+                                        <div class="opacity-75 mb-3">
+                                            {{ post.excerpt|richtext }}
+                                        </div>
+                                    </div>
+                                </article>
+                            </div>
+                        {% empty %}
+                            <div class="col-12">
+                                <p class="lead opacity-50">{% trans "Próximamente más contenido..." %}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="col-lg-4 animate-up delay-1">
+                    <h2 class="display-5 fw-bold mb-4">X <span class="python-gradient-text">Feed</span></h2>
+                    <div class="glass-card p-3 twitter-feed-container">
+                        <a class="twitter-timeline" data-height="600"
+                           data-theme="{% if request.COOKIES.theme == 'dark' %}dark{% else %}light{% endif %}"
+                           href="https://twitter.com/PyVEOficial?ref_src=twsrc%5Etfw">Tweets by PyVEOficial</a>
+                        <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
 {% endblock %}
