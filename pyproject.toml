@@ -17,6 +17,7 @@ web = [
     "psycopg[binary,pool]>=3.3.2",
     "python-dotenv>=1.2.1",
     "gunicorn>=23.0.0",
+    "granian>=2.6.1",
     "django-countries>=8.2.0",
 ]
 
@@ -37,5 +38,7 @@ line-length = 120
 quote-style = "single"
 
 [project.scripts]
-run_wsgi_server = "entrypoints:run_wsgi_server"
-run_wsgi_server_docker = "entrypoints:run_wsgi_server_docker"
+run_wsgi_server = "entrypoints:cli_run_wsgi_server"
+run_wsgi_server_docker = "entrypoints:cli_run_wsgi_server_docker"
+run_granian_wsgi_server = "entrypoints:cli_run_granian_wsgi_server"
+run_granian_wsgi_server_docker = "entrypoints:cli_run_granian_wsgi_server_docker"

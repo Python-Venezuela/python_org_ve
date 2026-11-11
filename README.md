@@ -29,7 +29,26 @@ Conoce más en [Bienvenidos a Python Venezuela](https://www.python.org.ve/blog/b
 
 Este sitio es de código abierto y está construido con Python, Django Web Framework y Wagtail. Es un punto de encuentro pensado para evolucionar junto con la comunidad.
 
-Para desplegar sin Docker, ejecuta `run_wsgi_server`: Gunicorn escucha en `127.0.0.1:8054`, adecuado para un proxy inverso local. En Docker, `run_wsgi_server_docker` escucha en `0.0.0.0:8054` para permitir el acceso al contenedor.
+### Despliegue 🚀
+
+El proyecto requiere Python 3.14 o superior y usa [uv](https://docs.astral.sh/uv/) para gestionar sus dependencias. Instálalas con `uv sync --locked` y ejecuta los comandos con `uv run`.
+
+| Servidor | Sin Docker | Para Docker |
+| --- | --- | --- |
+| Gunicorn | `run_wsgi_server` | `run_wsgi_server_docker` |
+| Granian | `run_granian_wsgi_server` | `run_granian_wsgi_server_docker` |
+
+Todos aceptan `--host`, `--port`, `--workers` y `--threads`. Por defecto escuchan en el puerto `8000`, en `127.0.0.1` sin Docker y en `0.0.0.0` con el comando para Docker. El número de procesos se ajusta a las CPU disponibles, con un máximo de dos, y se usan dos hilos por proceso. Por ejemplo:
+
+```bash
+uv run run_wsgi_server --host 127.0.0.1 --port 8001 --workers 2 --threads 4
+```
+
+Los valores de `--workers` y `--threads` deben ser enteros positivos; ajústalos según la carga y la memoria disponible. En Granian, `--threads` configura los hilos bloqueantes de WSGI.
+
+La imagen Docker inicia Gunicorn en `0.0.0.0:8000`. No ejecuta migraciones ni recopila archivos estáticos al arrancar: realiza estas tareas por separado antes de servir tráfico.
+
+Tanto los servidores como `manage.py` usan la configuración de desarrollo por defecto. Para producción, establece `DJANGO_SETTINGS_MODULE=pyve_web.settings.prod` y configura las variables requeridas para la base de datos, el correo y el almacenamiento antes de ejecutar, por ejemplo, `uv run python manage.py migrate --noinput` y `uv run python manage.py collectstatic --noinput`. Consulta `pyve_web/settings/base.py` y `pyve_web/settings/prod.py` para conocer las variables necesarias.
 
 ### Internacionalización 🌍
 

@@ -20,6 +20,7 @@ IS_DEV = False
 SECRET_KEY = os.environ['PROD_SECRET_KEY']
 
 ALLOWED_HOSTS = ['www.python.org.ve']
+
 APP_NAME = os.environ.get('FLY_APP_NAME')
 if APP_NAME:
     ALLOWED_HOSTS += [f'{APP_NAME}.fly.dev']
