@@ -3,8 +3,8 @@ FROM python:3.15-slim-bookworm
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
 
-# Add user that will be used in the container.
-RUN useradd python_org_ve
+# Add the application user and its home for Gunicorn's control socket.
+RUN useradd --create-home python_org_ve
 
 # Port used by this container to serve HTTP.
 EXPOSE 8054

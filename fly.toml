@@ -18,7 +18,7 @@ primary_region = 'iad'
   auto_stop_machines = 'stop'
   force_https = true
   internal_port = 8054
-  min_machines_running = 0
+  min_machines_running = 2
   processes = ['app']
 
 [[statics]]
