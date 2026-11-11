@@ -19,13 +19,15 @@ Conoce más en [Bienvenidos a Python Venezuela](https://www.python.org.ve/blog/b
 
 ¿Usas Python en tu trabajo o en tus proyectos? Comparte tu experiencia. ¿Tienes una idea para resolver un problema o fortalecer la comunidad? ¡Queremos conocerla!
 
-1. **Suscríbete a la lista de correo** en [python.org.ve](https://www.python.org.ve/) para recibir anuncios, noticias y oportunidades de participación.
+1. **¡Agrégate a nuestra lista de contactos!** Suscríbete en [python.org.ve](https://www.python.org.ve/) para recibir anuncios, noticias y oportunidades de participación.
 2. **Síguenos en X:** [@PyVEOficial](https://x.com/PyVEOficial).
 3. **Conoce la convocatoria para el primer Comité Organizador** en [esta publicación](https://www.python.org.ve/blog/convocatoria-abierta-comit%C3%A9-organizador-de-pyve/). Está dirigida a venezolanos, dondequiera que vivan, con más de cinco años de experiencia en Python o experiencia liderando proyectos donde Python sea la herramienta principal. Consulta allí los detalles para postularte por correo a [admin@python.org.ve](mailto:admin@python.org.ve).
 
+**Contacto principal:** Miguel Sanda · [miguel@python.org.ve](mailto:miguel@python.org.ve)
+
 ## Sobre este sitio 🛠️
 
-Este sitio es de código abierto y está construido con Python, Django y Wagtail. Es un punto de encuentro pensado para evolucionar junto con la comunidad.
+Este sitio es de código abierto y está construido con Python, Django Web Framework y Wagtail. Es un punto de encuentro pensado para evolucionar junto con la comunidad.
 
 ### Internacionalización 🌍
 
