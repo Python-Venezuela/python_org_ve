@@ -2,10 +2,27 @@ from django.test import TestCase
 from django.urls import reverse
 from django.core import mail
 from django.core.signing import TimestampSigner
+from django.utils import translation
 from pyve_web.pyve_subscribers.models import PyVESubscriberModel
 
 
 class SubscriberTests(TestCase):
+    def setUp(self):
+        translation.activate('es')
+        self.addCleanup(translation.deactivate)
+
+    def test_english_actions_redirect_to_english_home(self):
+        response = self.client.post('/en/subscribers/new/', {'email': 'not-an-email'})
+        self.assertRedirects(response, '/en/', fetch_redirect_response=False)
+
+        response = self.client.get('/en/subscribers/verify/invalid-token/')
+        self.assertRedirects(response, '/en/', fetch_redirect_response=False)
+
+    def test_english_signup_sends_localized_verification_link(self):
+        response = self.client.post('/en/subscribers/new/', {'email': 'john@example.com'})
+        self.assertRedirects(response, '/en/', fetch_redirect_response=False)
+        self.assertIn('/en/subscribers/verify/', mail.outbox[0].body)
+
     def test_subscribe_success_sends_verification(self):
         url = reverse('pyve_subscribers:subscribe-new')
         data = {'first_name': 'John', 'last_name': 'Doe', 'email': 'john@example.com'}
@@ -17,10 +34,11 @@ class SubscriberTests(TestCase):
         subscriber = PyVESubscriberModel.objects.first()
         self.assertFalse(subscriber.verified)
 
-        # Verification email should have been sent
-        self.assertEqual(len(mail.outbox), 1)
+        # Verification and administrator notification emails should have been sent
+        self.assertEqual(len(mail.outbox), 2)
         self.assertIn('Verifica tu correo electrónico', mail.outbox[0].subject)
         self.assertIn('john@example.com', mail.outbox[0].to)
+        self.assertIn('Nuevo Suscriptor', mail.outbox[1].subject)
 
     def test_subscribe_invalid_email(self):
         url = reverse('pyve_subscribers:subscribe-new')

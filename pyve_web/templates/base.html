@@ -67,10 +67,11 @@
 </head>
 <body class="{% block body_class %}{% endblock %}">
 {% wagtailuserbar %}
+{% wagtail_site as current_site %}
 
 <nav class="navbar navbar-expand-lg navbar-light glass-navbar sticky-top">
     <div class="container">
-        <a class="navbar-brand d-flex align-items-center" href="/">
+        <a class="navbar-brand d-flex align-items-center" href="{% url 'wagtail_serve' '' %}">
             <img src="{% static 'pyve_web/assets/pyve_logo_256.png' %}" alt="PyVE Logo" width="40" height="40"
                  class="d-inline-block align-top me-2">
             <span class="fw-bold python-gradient-text">Python Venezuela</span>
@@ -82,10 +83,12 @@
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto align-items-center">
                 <li class="nav-item">
-                    <a class="nav-link px-3" href="/">{% trans "Inicio" %}</a>
+                    <a class="nav-link px-3" href="{% url 'wagtail_serve' '' %}">{% trans "Inicio" %}</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link px-3" href="/blog">{% trans "Blog" %}</a>
+                    {% with blog_page=current_site.root_page.localized.specific.get_blog_page %}
+                        <a class="nav-link px-3" href="{% if blog_page %}{% pageurl blog_page %}{% else %}{% url 'wagtail_serve' 'blog/' %}{% endif %}">{% trans "Blog" %}</a>
+                    {% endwith %}
                 </li>
                 <li class="nav-item ms-lg-3">
                     <div class="language-widget-nav">
@@ -110,7 +113,16 @@
                                         <li>
                                             <form action="{% url 'set_language' %}" method="post">
                                                 {% csrf_token %}
-                                                <input name="next" type="hidden" value="{{ request.get_full_path }}">
+                                                {% if page %}
+                                                    {% language lang_code %}
+                                                        {% if page.localized.locale.language_code == lang_code %}
+                                                            {% pageurl page.localized as translated_url %}
+                                                        {% else %}
+                                                            {% url 'wagtail_serve' '' as translated_url %}
+                                                        {% endif %}
+                                                    {% endlanguage %}
+                                                {% endif %}
+                                                <input name="next" type="hidden" value="{% if translated_url %}{{ translated_url }}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}{% else %}{{ request.get_full_path }}{% endif %}">
                                                 <input name="language" type="hidden" value="{{ lang_code }}">
                                                 <button type="submit" class="dropdown-item py-2">
                                                     {% if lang_code == 'es' %}

@@ -66,9 +66,14 @@ class PyVEHomePageModel(Page):
         FieldPanel('featured_posts'),
     ]
 
+    def get_blog_page(self):
+        return PyVEBlogPageModel.objects.live().child_of(self).first()
+
     def get_featured_posts(self):
         return (
-            PyVEBlogPostPageModel.objects.live().filter(featured=True).order_by('-publish_date')[: self.featured_posts]
+            PyVEBlogPostPageModel.objects.live()
+            .filter(featured=True, locale=self.locale)
+            .order_by('-publish_date')[: self.featured_posts]
         )
 
     def get_context(self, request, *args, **kwargs):
