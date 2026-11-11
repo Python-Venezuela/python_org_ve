@@ -1,28 +1,26 @@
-import logging
 import os
 import subprocess
 
-logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
-
 
 def run_wsgi_server():
-    CPU_COUNT = os.cpu_count()
-    # THREADS = CPU_COUNT * 2 + 1 if not LOCAL else 4
+    CPU_COUNT = os.process_cpu_count() or os.cpu_count() or 1
     THREADS = CPU_COUNT * 2 + 1
     subprocess.run(
         [
             'granian',
             '--host',
-            '192.2.0.201',
+            '0.0.0.0',
             '--port',
-            '8000',
+            '8054',
             '--backpressure',
-            f'{THREADS}',
+            str(THREADS),
             '--interface',
             'wsgi',
             '--workers',
-            f'{CPU_COUNT}',
+            str(CPU_COUNT),
+            '--blocking-threads',
+            '4',
             'pyve_web.wsgi:application',
-        ]
+        ],
+        check=True,
     )
