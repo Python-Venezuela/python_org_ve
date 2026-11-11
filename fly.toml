@@ -11,7 +11,7 @@ primary_region = 'iad'
   release_command = 'python manage.py migrate --noinput'
 
 [env]
-  PORT = '8000'
+  PORT = '8054'
 
 [http_service]
   auto_start_machines = true
