@@ -37,4 +37,11 @@ El español es el idioma predeterminado y utiliza URLs sin prefijo; las páginas
 
 Después del despliegue, ejecuta las migraciones de Django y añade el idioma inglés en Wagtail, en **Settings > Locales**. Traduce y publica la página de inicio y sus páginas hijas en Wagtail; mientras tanto, se usará el árbol de páginas predeterminado. Las cadenas de la interfaz se mantienen en `pyve_web/locale` y deben compilarse con `manage.py compilemessages` después de modificar los catálogos.
 
+### SEO 🔎
+
+- En **Settings > Sites**, configura el sitio predeterminado con el dominio público `www.python.org.ve`, el puerto `443` y la página raíz correcta. Wagtail usa esta configuración para las URLs canónicas, las traducciones, el sitemap y el enlace del sitemap en `robots.txt`; comprueba también la configuración de los sitios de otros entornos.
+- En la pestaña **Promote** de cada página, escribe un título y una descripción de búsqueda específicos y fieles al contenido, en cada idioma. Los artículos sin descripción usan su extracto; su imagen destacada se usa al compartirlos. Publica las traducciones para que aparezcan como alternativas de idioma.
+- Wagtail genera `/sitemap.xml` para páginas públicas y publicadas. Envía esa URL a [Google Search Console](https://search.google.com/search-console/) y revisa la indexación; verifica los datos estructurados con la [prueba de resultados enriquecidos](https://search.google.com/test/rich-results). Los resultados enriquecidos no están garantizados.
+- Mide la experiencia real con [Core Web Vitals](https://developers.google.com/search/docs/appearance/core-web-vitals) y mejora el contenido y la accesibilidad de forma continua. Consulta también las guías de Google sobre [SEO](https://developers.google.com/search/docs/fundamentals/seo-starter-guide), [URLs canónicas](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) y [artículos](https://developers.google.com/search/docs/appearance/structured-data/article).
+
 **¡Construyamos PyVE juntos, sin fronteras!** 💪🐍

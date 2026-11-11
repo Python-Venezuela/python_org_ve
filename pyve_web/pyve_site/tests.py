@@ -1,10 +1,17 @@
 from datetime import date
+from importlib.metadata import PackageNotFoundError, version
+import json
+import re
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from django.conf import settings
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
-from wagtail.models import Locale, Page, Site
+from wagtail.images import get_image_model
+from wagtail.models import Locale, Page, PageViewRestriction, Site
 
 from pyve_web.pyve_site.models import PyVEBlogPageModel, PyVEBlogPostPageModel, PyVEHomePageModel
 
@@ -52,6 +59,107 @@ class SEOTests(TestCase):
         response = self.client.get('/sitemap.xml')
         self.assertEqual(response.status_code, 200)
         self.assertIn('http://www.sitemaps.org/schemas/sitemap/0.9', response.content.decode())
+
+
+class PageSEOTests(TestCase):
+    def setUp(self):
+        root = Page.objects.get(id=1)
+        self.home = root.add_child(instance=PyVEHomePageModel(
+            title='Home', slug='home-page', seo_title='Custom home title', search_description='Home description',
+        ))
+        Site.objects.all().delete()
+        Site.objects.create(hostname='www.example.com', root_page=self.home, is_default_site=True, port=443)
+        self.blog = self.home.add_child(instance=PyVEBlogPageModel(title='Blog', slug='blog'))
+        self.post = self.blog.add_child(instance=PyVEBlogPostPageModel(
+            title='Article', slug='article', seo_title='Search title', search_description='Article description',
+            excerpt='<p>Excerpt with <b>formatting</b></p>', publish_date=date(2026, 1, 1),
+        ))
+
+    def test_editor_fields_and_canonical_social_metadata(self):
+        response = self.client.get('/blog/article/?utm_source=test')
+        self.assertContains(response, '<title>Search title</title>', html=True)
+        self.assertContains(response, '<meta name="description" content="Article description">', html=True)
+        self.assertContains(response, '<link rel="canonical" href="https://www.example.com/blog/article/">', html=True)
+        self.assertContains(response, '<meta property="og:url" content="https://www.example.com/blog/article/">', html=True)
+        self.assertContains(response, '<meta property="og:title" content="Search title">', html=True)
+        self.assertContains(response, '<meta property="og:type" content="article">', html=True)
+        self.assertNotContains(response, 'name="keywords"')
+
+    def test_home_editor_fields_are_not_overridden(self):
+        response = self.client.get('/')
+        self.assertContains(response, '<title>Custom home title</title>', html=True)
+        self.assertContains(response, '<meta name="description" content="Home description">', html=True)
+
+    def test_shared_footer_shows_installed_version(self):
+        """Muestra la versión instalada tanto en la portada como en los artículos."""
+        installed_version = version('python-venezuela')
+        for path in ('/', '/blog/article/'):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertContains(response, f'Python Venezuela · v{installed_version}')
+
+    def test_footer_is_hidden_when_package_metadata_is_unavailable(self):
+        """Evita mostrar una versión inventada si falta la información del paquete."""
+        with patch('pyve_web.pyve_site.templatetags.site_tags.version', side_effect=PackageNotFoundError):
+            response = self.client.get('/')
+        self.assertNotContains(response, 'Python Venezuela · v')
+
+    def test_excerpt_fallback_and_safe_article_json(self):
+        self.post.search_description = ''
+        self.post.title = 'Article </script> & more'
+        self.post.save()
+        response = self.client.get('/blog/article/')
+        self.assertContains(response, '<meta name="description" content="Excerpt with formatting">', html=True)
+        scripts = re.findall(r'<script type="application/ld\+json">(.*?)</script>', response.content.decode(), re.S)
+        article = next(json.loads(script) for script in scripts if 'BlogPosting' in script)
+        self.assertEqual(article['headline'], 'Article </script> & more')
+        self.assertEqual(article['datePublished'], '2026-01-01')
+        self.assertEqual(article['mainEntityOfPage'], 'https://www.example.com/blog/article/')
+        self.assertNotIn('</script>', next(script for script in scripts if 'BlogPosting' in script))
+
+    def test_featured_image_used_for_social_and_article_data(self):
+        with TemporaryDirectory(dir=settings.BASE_DIR) as media_root, override_settings(MEDIA_ROOT=media_root):
+            image_data = (settings.PROJECT_DIR / 'static/pyve_web/assets/pyve_logo_256.png').read_bytes()
+            image = get_image_model().objects.create(
+                title='Featured', file=SimpleUploadedFile(name='featured.png', content=image_data, content_type='image/png'),
+                width=256, height=256,
+            )
+            self.post.featured_image = image
+            self.post.save()
+            response = self.client.get('/blog/article/')
+            image_url = 'https://www.example.com' + image.get_rendition('fill-1200x630').url
+            self.assertContains(response, f'<meta property="og:image" content="{image_url}">', html=True)
+            scripts = re.findall(r'<script type="application/ld\+json">(.*?)</script>', response.content.decode(), re.S)
+            article = next(json.loads(script) for script in scripts if 'BlogPosting' in script)
+            self.assertEqual(article['image'], image_url)
+
+    def test_only_live_public_translations_are_advertised(self):
+        english = Locale.objects.create(language_code='en')
+        translated_home = self.home.copy_for_translation(english)
+        translated_home.live = True
+        translated_home.save()
+        translated_blog = self.blog.copy_for_translation(english)
+        translated_blog.live = True
+        translated_blog.save()
+        translated_post = self.post.copy_for_translation(english)
+        translated_post.slug = 'translated'
+        translated_post.live = True
+        translated_post.save()
+        response = self.client.get('/blog/article/')
+        self.assertContains(response, '<link rel="alternate" hreflang="es" href="https://www.example.com/blog/article/">', html=True)
+        self.assertContains(response, '<link rel="alternate" hreflang="en" href="https://www.example.com/en/blog/translated/">', html=True)
+        PageViewRestriction.objects.create(page=translated_post, restriction_type='login')
+        response = self.client.get('/blog/article/')
+        self.assertNotContains(response, 'hreflang="en"')
+        PageViewRestriction.objects.filter(page=translated_post).delete()
+        translated_post.live = False
+        translated_post.save()
+        response = self.client.get('/blog/article/')
+        self.assertNotContains(response, 'hreflang="en"')
+
+    def test_robots_uses_configured_site(self):
+        response = self.client.get('/robots.txt')
+        self.assertContains(response, 'Sitemap: https://www.example.com/sitemap.xml')
 
 
 class InternationalizationTests(TestCase):

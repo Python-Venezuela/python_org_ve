@@ -2,31 +2,6 @@
 {% load static wagtailcore_tags i18n %}
 {% load django_bootstrap5 %}
 
-{% block title %}{% trans "Python Venezuela - Comunidad Venezolana de Pythonistas" %}{% endblock %}
-{% block title_suffix %}{% endblock %}
-
-{% block meta_description %}
-    {% trans "Comunidad de Python en Venezuela. Únete para aprender, compartir y crecer con la tecnología Python en nuestro país." %}{% endblock %}
-
-{% block og_title %}{% trans "Python Venezuela - Comunidad Venezolana de Pythonistas" %}{% endblock %}
-{% block twitter_title %}{% trans "Python Venezuela - Comunidad Venezolana de Pythonistas" %}{% endblock %}
-
-{% block extra_head %}
-    <script type="application/ld+json">
-        {
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          "name": "Python Venezuela",
-          "url": "{{ request.scheme }}://{{ request.get_host }}",
-      "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'pyve_web/assets/pyve_logo_256.png' %}",
-      "sameAs": [
-        "https://x.com/PyVEOficial",
-        "https://github.com/Python-Venezuela"
-      ],
-      "description": "{% trans 'Comunidad de Python en Venezuela. Únete para aprender, compartir y crecer con la tecnología Python en nuestro país.' %}"
-    }
-    </script>
-{% endblock %}
 
 {% block content %}
     <main class="hero-section">

@@ -11,16 +11,23 @@ from wagtail import urls as wagtail_urls
 from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.contrib.sitemaps.views import sitemap
 from wagtail.documents import urls as wagtaildocs_urls
+from wagtail.models import Site
 
 
 def robots_txt(request):
+    """Indica a los buscadores las rutas administrativas y el sitemap del sitio."""
+    site = Site.find_for_request(request)
+    if site:
+        sitemap_url = f'{site.root_url}/sitemap.xml'
+    else:
+        sitemap_url = request.build_absolute_uri('/sitemap.xml')
     lines = [
         'User-agent: *',
         f'Disallow: /{os.environ["DJANGO_ADMIN_URL_PATH"]}/',
         f'Disallow: /{os.environ["WAGTAIL_ADMIN_URL_PATH"]}/',
-        f'Sitemap: {request.build_absolute_uri("/sitemap.xml")}',
+        f'Sitemap: {sitemap_url}',
     ]
-    return HttpResponse('\n'.join(lines), content_type='text/plain')
+    return HttpResponse(content='\n'.join(lines), content_type='text/plain')
 
 
 def set_language(request):
