@@ -29,6 +29,8 @@ Conoce más en [Bienvenidos a Python Venezuela](https://www.python.org.ve/blog/b
 
 Este sitio es de código abierto y está construido con Python, Django Web Framework y Wagtail. Es un punto de encuentro pensado para evolucionar junto con la comunidad.
 
+Para desplegar sin Docker, ejecuta `run_wsgi_server`: Gunicorn escucha en `127.0.0.1:8054`, adecuado para un proxy inverso local. En Docker, `run_wsgi_server_docker` escucha en `0.0.0.0:8054` para permitir el acceso al contenedor.
+
 ### Internacionalización 🌍
 
 El español es el idioma predeterminado y utiliza URLs sin prefijo; las páginas en inglés usan `/en/`. Las URLs sin prefijo siempre usan español, independientemente del idioma del navegador o de la cookie de idioma. El selector enlaza a las traducciones publicadas y, si una página no tiene traducción publicada, dirige al inicio del idioma elegido.

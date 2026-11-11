@@ -16,7 +16,7 @@ web = [
     "dj-database-url>=3.1.0",
     "psycopg[binary,pool]>=3.3.2",
     "python-dotenv>=1.2.1",
-    "granian>=2.6.1",
+    "gunicorn>=23.0.0",
     "django-countries>=8.2.0",
 ]
 
@@ -38,3 +38,4 @@ quote-style = "single"
 
 [project.scripts]
 run_wsgi_server = "entrypoints:run_wsgi_server"
+run_wsgi_server_docker = "entrypoints:run_wsgi_server_docker"

@@ -2,25 +2,28 @@ import os
 import subprocess
 
 
-def run_wsgi_server():
+def _run_wsgi_server(bind):
     CPU_COUNT = os.process_cpu_count() or os.cpu_count() or 1
-    THREADS = CPU_COUNT * 2 + 1
     subprocess.run(
         [
-            'granian',
-            '--host',
-            '0.0.0.0',
-            '--port',
-            '8054',
-            '--backpressure',
-            str(THREADS),
-            '--interface',
-            'wsgi',
+            'gunicorn',
+            '--bind',
+            bind,
             '--workers',
             str(CPU_COUNT),
-            '--blocking-threads',
+            '--worker-class',
+            'gthread',
+            '--threads',
             '4',
             'pyve_web.wsgi:application',
         ],
         check=True,
     )
+
+
+def run_wsgi_server():
+    _run_wsgi_server('127.0.0.1:8054')
+
+
+def run_wsgi_server_docker():
+    _run_wsgi_server('0.0.0.0:8054')

@@ -51,4 +51,4 @@ USER python_org_ve
 #   PRACTICE. The database should be migrated manually or using the release
 #   phase facilities of your hosting platform. This is used only so the
 #   Wagtail instance can be started with a simple "docker run" command.
-CMD ["sh", "-c", "set -e; python manage.py collectstatic --noinput; python manage.py migrate --noinput; exec run_wsgi_server"]
+CMD ["sh", "-c", "set -e; python manage.py collectstatic --noinput; python manage.py migrate --noinput; exec run_wsgi_server_docker"]
