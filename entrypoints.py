@@ -22,8 +22,8 @@ def _run_wsgi_server(bind):
 
 
 def run_wsgi_server():
-    _run_wsgi_server('127.0.0.1:8054')
+    _run_wsgi_server(bind='127.0.0.1:8054')
 
 
 def run_wsgi_server_docker():
-    _run_wsgi_server('0.0.0.0:8054')
+    _run_wsgi_server(bind='0.0.0.0:8054')

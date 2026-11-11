@@ -41,14 +41,5 @@ RUN uv sync --locked --no-dev
 # Use user "python_org_ve" to run the application.
 USER python_org_ve
 
-# Runtime command that executes when "docker run" is called, it does the
-# following:
-#   1. Collect static files using the runtime settings.
-#   2. Migrate the database.
-#   3. Start the application server.
-# WARNING:
-#   Migrating database at the same time as starting the server IS NOT THE BEST
-#   PRACTICE. The database should be migrated manually or using the release
-#   phase facilities of your hosting platform. This is used only so the
-#   Wagtail instance can be started with a simple "docker run" command.
-CMD ["sh", "-c", "set -e; python manage.py collectstatic --noinput; python manage.py migrate --noinput; exec run_wsgi_server_docker"]
+# Start the application server when the container runs.
+CMD ["run_wsgi_server_docker"]
