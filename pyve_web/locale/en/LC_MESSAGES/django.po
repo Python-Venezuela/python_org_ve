@@ -533,6 +533,12 @@ msgstr "Menu"
 msgid "Secciones"
 msgstr "Sections"
 
+msgid "Activar tema oscuro"
+msgstr "Turn on dark theme"
+
+msgid "Activar tema claro"
+msgstr "Turn on light theme"
+
 #~ msgid "¡Mantente Informado!"
 #~ msgstr "Stay Informed!"
 

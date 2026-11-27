@@ -1,15 +1,16 @@
 /*
 Public stylesheet for python.org.ve.
 
-The public site is dark. Tokens live on :root, and Tailwind utilities such as
-bg-paper read them through @theme inline. Component classes (buttons, cards,
-fields) use those names, so a template never carries a raw hex value.
+Light tokens live on :root. The same names are overridden under .dark, which
+the theme toggle puts on the html element. Tailwind utilities such as bg-paper
+read those variables, so a template never carries a raw hex value.
 
 Source Sans 3 and Newsreader are self-hosted under the SIL Open Font License.
 See pyve_web/static/pyve_web/fonts/OFL.txt.
 */
 
 @import "tailwindcss" source(none);
+@custom-variant dark (&:where(.dark, .dark *));
 
 @source "../pyve_web/templates";
 @source "../pyve_web/pyve_site";
@@ -73,6 +74,27 @@ See pyve_web/static/pyve_web/fonts/OFL.txt.
 }
 
 :root {
+  color-scheme: light;
+  --paper: #f3efe4;
+  --raised: #fffdf8;
+  --ink: #132338;
+  --muted: #3e5166;
+  --line: #8d7d68;
+  --blue: #1a5f92;
+  --blue-hover: #123f63;
+  --solid: #164e7a;
+  --solid-hover: #123f63;
+  --on-solid: #f7f4ee;
+  --on-gold: #1c1608;
+  --gold: #d9a441;
+  --flag-blue: #164e7a;
+  --flag-red: #a33b3b;
+  --danger: #8e2d2d;
+  --focus: #164e7a;
+  --shadow: 0 16px 40px rgba(19, 35, 56, 0.06);
+}
+
+.dark {
   color-scheme: dark;
   --paper: #141210;
   --raised: #221f1a;
@@ -83,6 +105,7 @@ See pyve_web/static/pyve_web/fonts/OFL.txt.
   --blue-hover: #8ee8db;
   --solid: #fcd116;
   --solid-hover: #e3b400;
+  --on-solid: #1c1608;
   --on-gold: #1c1608;
   --gold: #fcd116;
   --flag-blue: #3e8ca8;
@@ -172,7 +195,7 @@ See pyve_web/static/pyve_web/fonts/OFL.txt.
   z-index: 50;
   transform: translateY(-150%);
   background: var(--solid);
-  color: var(--on-gold);
+  color: var(--on-solid);
   padding: 0.55rem 0.9rem;
   border-radius: 999px;
   font-weight: 600;
@@ -361,6 +384,44 @@ html.js .nav-panel.is-open {
   color: var(--blue);
 }
 
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.theme-icon-sun {
+  display: none;
+}
+
+.dark .theme-icon-moon {
+  display: none;
+}
+
+.dark .theme-icon-sun {
+  display: block;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+@media (min-width: 768px) {
+  .header-actions .theme-toggle {
+    display: none;
+  }
+}
+
 .language-switcher {
   display: inline-flex;
   align-items: center;
@@ -473,12 +534,12 @@ html.js .nav-panel.is-open {
 
 .btn-primary {
   background: var(--solid);
-  color: var(--on-gold);
+  color: var(--on-solid);
 }
 
 .btn-primary:hover {
   background: var(--solid-hover);
-  color: var(--on-gold);
+  color: var(--on-solid);
 }
 
 .btn-secondary {

@@ -44,11 +44,14 @@ class PaletteSheet:
     SOURCE = Path(__file__).resolve().parents[2] / 'tailwind' / 'input.css'
     TOKEN = re.compile(r'--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\s*;')
 
+    LIGHT = ':root {'
+    DARK = '.dark {'
+
     @classmethod
-    def tokens(cls) -> dict[str, str]:
-        """Reads the hex custom properties from the first :root block."""
+    def tokens(cls, *, marker: str = ':root {') -> dict[str, str]:
+        """Reads the hex custom properties from one theme block."""
         text = cls.SOURCE.read_text(encoding='utf-8')
-        start = text.index(':root {')
+        start = text.index(marker)
         root = text[start:].split('}', maxsplit=1)[0]
         found: dict[str, str] = {}
         for name, color in cls.TOKEN.findall(root):
@@ -79,8 +82,9 @@ class PaletteCheck:
         ('blue', 'raised', 'Links on a card', TEXT_CONTRAST),
         ('blue-hover', 'paper', 'Link hover on the page', TEXT_CONTRAST),
         ('blue-hover', 'raised', 'Link hover on a card', TEXT_CONTRAST),
-        ('on-gold', 'solid', 'Label on a yellow button', TEXT_CONTRAST),
-        ('on-gold', 'solid-hover', 'Label on a hovered yellow button', TEXT_CONTRAST),
+        ('on-solid', 'solid', 'Label on the main button', TEXT_CONTRAST),
+        ('on-solid', 'solid-hover', 'Label on the hovered main button', TEXT_CONTRAST),
+        ('on-gold', 'gold', 'Text on the yellow accent', TEXT_CONTRAST),
         ('ink', 'paper', 'Field text on the field', BODY_CONTRAST),
         ('danger', 'paper', 'Error text on the page', TEXT_CONTRAST),
         ('danger', 'raised', 'Error text on a card', TEXT_CONTRAST),
