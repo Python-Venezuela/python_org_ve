@@ -1,10 +1,9 @@
 /*
 Public stylesheet for python.org.ve.
 
-Tokens live on :root so a dark color scheme can swap them. Tailwind utilities
-such as bg-paper read those variables through @theme inline. Component classes
-(buttons, cards, fields) are written out here, so templates and Python can
-refer to them by name without a build step guessing dynamic class strings.
+The public site is dark. Tokens live on :root, and Tailwind utilities such as
+bg-paper read them through @theme inline. Component classes (buttons, cards,
+fields) use those names, so a template never carries a raw hex value.
 
 Source Sans 3 and Newsreader are self-hosted under the SIL Open Font License.
 See pyve_web/static/pyve_web/fonts/OFL.txt.
@@ -29,6 +28,7 @@ See pyve_web/static/pyve_web/fonts/OFL.txt.
   --color-solid: var(--solid);
   --color-gold: var(--gold);
   --color-flag: var(--flag-red);
+  --color-on-gold: var(--on-gold);
   --spacing-section: 4.5rem;
 }
 
@@ -73,39 +73,23 @@ See pyve_web/static/pyve_web/fonts/OFL.txt.
 }
 
 :root {
-  color-scheme: light;
-  --paper: #f3efe4;
-  --raised: #fffdf8;
-  --ink: #132338;
-  --muted: #3e5166;
-  --line: #e2d8c6;
-  --blue: #1a5f92;
-  --solid: #164e7a;
-  --solid-hover: #123f63;
-  --gold: #d9a441;
-  --flag-red: #a33b3b;
-  --danger: #8e2d2d;
-  --focus: #164e7a;
-  --shadow: 0 16px 40px rgba(19, 35, 56, 0.06);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --paper: #101820;
-    --raised: #182430;
-    --ink: #f4f0e6;
-    --muted: #c5d0db;
-    --line: #2d3d4e;
-    --blue: #9ec9e8;
-    --solid: #1d6ca3;
-    --solid-hover: #2a7eb8;
-    --gold: #e0b34a;
-    --flag-red: #e08a86;
-    --danger: #ffb4ae;
-    --focus: #f0c56a;
-    --shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
-  }
+  color-scheme: dark;
+  --paper: #141210;
+  --raised: #221f1a;
+  --ink: #f4f0e6;
+  --muted: #b7afa0;
+  --line: #7a7264;
+  --blue: #5dcfc2;
+  --blue-hover: #8ee8db;
+  --solid: #fcd116;
+  --solid-hover: #e3b400;
+  --on-gold: #1c1608;
+  --gold: #fcd116;
+  --flag-blue: #3e8ca8;
+  --flag-red: #e25b4a;
+  --danger: #ffb4a2;
+  --focus: #8ee8db;
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
 }
 
 @layer base {
@@ -117,7 +101,7 @@ See pyve_web/static/pyve_web/fonts/OFL.txt.
     margin: 0;
     min-height: 100vh;
     background-color: var(--paper);
-    background-image: linear-gradient(180deg, color-mix(in srgb, var(--gold) 22%, transparent), transparent 22rem);
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--gold) 12%, transparent), transparent 18rem);
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 1.05rem;
@@ -188,7 +172,7 @@ See pyve_web/static/pyve_web/fonts/OFL.txt.
   z-index: 50;
   transform: translateY(-150%);
   background: var(--solid);
-  color: #fff;
+  color: var(--on-gold);
   padding: 0.55rem 0.9rem;
   border-radius: 999px;
   font-weight: 600;
@@ -204,7 +188,7 @@ See pyve_web/static/pyve_web/fonts/OFL.txt.
   background: linear-gradient(
     90deg,
     var(--gold) 0 33.33%,
-    var(--solid) 33.33% 66.66%,
+    var(--flag-blue) 33.33% 66.66%,
     var(--flag-red) 66.66%
   );
 }
@@ -218,7 +202,7 @@ See pyve_web/static/pyve_web/fonts/OFL.txt.
   background: linear-gradient(
     90deg,
     var(--gold) 0 33.33%,
-    var(--solid) 33.33% 66.66%,
+    var(--flag-blue) 33.33% 66.66%,
     var(--flag-red) 66.66%
   );
 }
@@ -489,11 +473,12 @@ html.js .nav-panel.is-open {
 
 .btn-primary {
   background: var(--solid);
-  color: #fff;
+  color: var(--on-gold);
 }
 
 .btn-primary:hover {
   background: var(--solid-hover);
+  color: var(--on-gold);
 }
 
 .btn-secondary {
@@ -504,7 +489,7 @@ html.js .nav-panel.is-open {
 
 .btn-secondary:hover {
   border-color: var(--solid);
-  color: var(--blue);
+  color: var(--blue-hover);
 }
 
 .btn-quiet {
@@ -515,6 +500,18 @@ html.js .nav-panel.is-open {
   border-radius: 0;
   text-decoration: underline;
   text-underline-offset: 0.2rem;
+}
+
+.btn-quiet:hover,
+.rich-text a:hover,
+.nav-link:hover,
+.hub-menu > summary:hover,
+.hub-menu a:hover,
+.social-links a:hover,
+.site-footer a:hover,
+.post-card h2 a:hover,
+.post-card h3 a:hover {
+  color: var(--blue-hover);
 }
 
 .btn-block {
@@ -598,7 +595,7 @@ html.js .nav-panel.is-open {
 
 .post-card h2 a:hover,
 .post-card h3 a:hover {
-  color: var(--blue);
+  color: var(--blue-hover);
 }
 
 .post-meta {
@@ -717,7 +714,7 @@ html.js .nav-panel.is-open {
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
-  background: #1a1408;
+  background: var(--paper);
   border-radius: 1.25rem;
   border: 1px solid var(--line);
 }
@@ -771,6 +768,16 @@ html.js .nav-panel.is-open {
   font: inherit;
 }
 
+.field-control::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+
 .field-error {
   margin: 0.35rem 0 0;
   color: var(--danger);
@@ -818,7 +825,7 @@ html.js .nav-panel.is-open {
 }
 
 .social-links a:hover {
-  color: var(--blue);
+  color: var(--blue-hover);
   border-color: var(--solid);
 }
 
@@ -892,7 +899,7 @@ html.js .nav-panel.is-open {
 .rich-text code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.92em;
-  background: color-mix(in srgb, var(--solid) 8%, var(--raised));
+  background: color-mix(in srgb, var(--blue) 16%, var(--raised));
   padding: 0.1em 0.35em;
   border-radius: 0.35rem;
 }
