@@ -269,6 +269,17 @@ body {
     text-align: center;
 }
 
+.author-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 0.5rem;
+    background-color: var(--py-blue);
+    display: inline-block;
+    vertical-align: middle;
+}
+
 .blog-post-meta {
     font-size: 0.9rem;
     color: #64748b;
@@ -360,6 +371,27 @@ body {
     box-shadow: 0 0 0 4px rgba(55, 118, 171, 0.15);
     border-color: var(--py-blue);
     background: rgba(255, 255, 255, 0.1);
+}
+
+.twitter-feed-container {
+    max-height: 600px;
+    overflow-y: hidden;
+    border-radius: 1.5rem;
+}
+
+.text-inherit {
+    color: inherit !important;
+}
+
+.latest-section {
+    position: relative;
+    z-index: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+    .twitter-feed-container {
+        background: rgba(15, 23, 42, 0.9);
+    }
 }
 
 @media (prefers-color-scheme: dark) {

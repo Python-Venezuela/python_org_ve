@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from pyve_web.pyve_subscribers.forms import PyVESubscriberModelForm
@@ -75,7 +76,7 @@ def subscriber_new(request):
     next = request.GET.get('next') or request.POST.get('next') or None
     if next:
         return redirect(next)
-    return redirect('/')
+    return redirect(reverse('wagtail_serve', args=['']))
 
 
 def verify_email(request, token):
@@ -93,4 +94,4 @@ def verify_email(request, token):
     except (BadSignature, SignatureExpired, PyVESubscriberModel.DoesNotExist):
         messages.error(request, _('El enlace de verificación es inválido o ha expirado.'))
 
-    return redirect('/')
+    return redirect(reverse('wagtail_serve', args=['']))

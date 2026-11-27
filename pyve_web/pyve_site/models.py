@@ -60,9 +60,26 @@ class BodyStreamBlock(StreamBlock):
 class PyVEHomePageModel(Page):
     template = 'pyve_site/home_page.html'
 
+    featured_posts = models.PositiveIntegerField(default=3)
+
+    content_panels = Page.content_panels + [
+        FieldPanel('featured_posts'),
+    ]
+
+    def get_blog_page(self):
+        return PyVEBlogPageModel.objects.live().child_of(self).first()
+
+    def get_featured_posts(self):
+        return (
+            PyVEBlogPostPageModel.objects.live()
+            .filter(featured=True, locale=self.locale)
+            .order_by('-publish_date')[: self.featured_posts]
+        )
+
     def get_context(self, request, *args, **kwargs):
         context = super().get_context(request, *args, **kwargs)
         context['subscriber_form'] = PyVESubscriberModelForm(initial={'source': 'home-page'})
+        context['featured_posts'] = self.get_featured_posts()
         return context
 
     class Meta:
@@ -105,10 +122,11 @@ class PyVEBlogPostPageModel(Page):
 
     content_panels = Page.content_panels + [
         FieldPanel('excerpt'),
-        FieldPanel('body'),
+        FieldPanel('featured'),
+        FieldPanel('featured_image'),
         FieldPanel('publish_date'),
         FieldPanel('owner'),
-        FieldPanel('featured_image'),
+        FieldPanel('body'),
     ]
 
     search_fields = Page.search_fields + [
@@ -117,6 +135,8 @@ class PyVEBlogPostPageModel(Page):
         index.SearchField('owner'),
         index.FilterField('publish_date'),
     ]
+
+    featured = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = _('PyVE Blog Post')

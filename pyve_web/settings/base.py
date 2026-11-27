@@ -14,6 +14,7 @@ INSTALLED_APPS = [
     'wagtail.contrib.forms',
     'wagtail.contrib.redirects',
     'wagtail.contrib.sitemaps',
+    'wagtail.locales',
     'django.contrib.sitemaps',
     'wagtail.embeds',
     'wagtail.sites',
@@ -71,6 +72,7 @@ TEMPLATES = [
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.debug',
+                'django.template.context_processors.i18n',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
@@ -109,6 +111,8 @@ LANGUAGES = [
     ('es', 'Español'),
     ('en', 'English'),
 ]
+WAGTAIL_I18N_ENABLED = True
+WAGTAIL_CONTENT_LANGUAGES = LANGUAGES
 
 LOCALE_PATHS = [
     PROJECT_DIR / 'locale',
@@ -167,6 +171,7 @@ WAGTAILDOCS_EXTENSIONS = ['csv', 'docx', 'key', 'odt', 'pdf', 'pptx', 'rtf', 'tx
 
 
 PYVE_FROM_EMAIL = os.environ['PYVE_FROM_EMAIL']
+DEFAULT_FROM_EMAIL = PYVE_FROM_EMAIL
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = os.environ['EMAIL_HOST']
