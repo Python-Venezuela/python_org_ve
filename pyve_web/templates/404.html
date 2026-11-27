@@ -1,12 +1,19 @@
 {% extends "base.html" %}
+{% load i18n %}
 
-{% block title %}Page not found{% endblock %}
+{% block title %}{% trans "No encontramos esta página" %}{% endblock %}
 
 {% block body_class %}template-404{% endblock %}
 
 {% block content %}
-<div class="container mt-5">
-    <h1>Page not found</h1>
-    <h2>Sorry, this page could not be found.</h2>
+<div class="mx-auto w-full max-w-3xl px-5 py-24">
+    <span class="flag-rule" aria-hidden="true"></span>
+    <h1 class="page-title">{% trans "No encontramos esta página" %}</h1>
+    <p class="hero-lead">{% trans "El enlace no llega a ninguna página publicada. Puedes volver al inicio." %}</p>
+    <p class="mt-6">
+        {% url 'wagtail_serve' '' as home_url %}
+        {% trans "Volver al inicio" as home_label %}
+        {% include "components/button.html" with label=home_label url=home_url variant="primary" %}
+    </p>
 </div>
 {% endblock %}

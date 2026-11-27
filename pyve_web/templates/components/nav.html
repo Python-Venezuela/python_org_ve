@@ -1,0 +1,37 @@
+{% load i18n static wagtailcore_tags navigation_tags %}
+{# Inicio and Blog are real pages. The Comunidad menu lists hub slots from SiteNavigation. #}
+{% url 'wagtail_serve' '' as home_url %}
+{% blog_href as blog_url %}
+{% navigation_hub as hub_links %}
+
+<header class="site-header">
+    <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
+        <a class="brand" href="{{ home_url }}">
+            <img src="{% static 'pyve_web/assets/pyve_logo_256.png' %}" alt="" width="40" height="40">
+            <span>
+                <span class="brand-name">Python Venezuela</span>
+                <span class="flag-rule" aria-hidden="true"></span>
+            </span>
+        </a>
+        <button type="button" class="nav-toggle" data-nav-toggle aria-controls="site-nav-panel" aria-expanded="false">
+            {% trans "Menú" %}
+        </button>
+        <nav id="site-nav-panel" class="nav-panel" aria-label="{% trans 'Secciones' %}">
+            <a class="nav-link" href="{{ home_url }}" {% if request.path == home_url %}aria-current="page"{% endif %}>{% trans "Inicio" %}</a>
+            <a class="nav-link" href="{{ blog_url }}" {% if request.path == blog_url %}aria-current="page"{% endif %}>{% trans "Blog" %}</a>
+            {% if hub_links %}
+                <details class="hub-menu">
+                    <summary>{% trans "Comunidad" %}</summary>
+                    <ul>
+                        {% for link in hub_links %}
+                            <li>
+                                <a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>{{ link.label }}</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </details>
+            {% endif %}
+            {% include "components/language_switcher.html" %}
+        </nav>
+    </div>
+</header>

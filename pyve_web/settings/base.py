@@ -1,3 +1,5 @@
+"""Shared Django settings for the Python Venezuela site."""
+
 import os
 from pathlib import Path
 
@@ -36,7 +38,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.postgres',
     'debug_toolbar',
-    'django_bootstrap5',
     'django_countries',
     'pyve_web.pyve_users',
     'pyve_web.pyve_subscribers',

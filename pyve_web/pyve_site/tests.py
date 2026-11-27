@@ -1,3 +1,5 @@
+"""Tests for public pages, SEO, and language switching."""
+
 from datetime import date
 from importlib.metadata import PackageNotFoundError, version
 import json
@@ -176,11 +178,11 @@ class InternationalizationTests(TestCase):
     def test_homepage_uses_url_language(self):
         spanish = self.client.get('/', HTTP_ACCEPT_LANGUAGE='en')
         self.assertContains(spanish, '<html lang="es">')
-        self.assertContains(spanish, 'Estamos construyendo algo increíble')
+        self.assertContains(spanish, 'La comunidad pythonista venezolana está viva')
 
         english = self.client.get('/en/', HTTP_ACCEPT_LANGUAGE='es')
         self.assertContains(english, '<html lang="en">')
-        self.assertContains(english, 'We are building something amazing')
+        self.assertContains(english, 'The Venezuelan Python community is alive')
         self.assertContains(english, 'action="/en/subscribers/new/?next=/en/"')
         self.assertContains(english, 'href="/en/"')
         self.assertContains(english, 'href="/en/blog/"')
