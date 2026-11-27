@@ -63,4 +63,18 @@ Después del despliegue, ejecuta las migraciones de Django y añade el idioma in
 - Wagtail genera `/sitemap.xml` para páginas públicas y publicadas. Envía esa URL a [Google Search Console](https://search.google.com/search-console/) y revisa la indexación; verifica los datos estructurados con la [prueba de resultados enriquecidos](https://search.google.com/test/rich-results). Los resultados enriquecidos no están garantizados.
 - Mide la experiencia real con [Core Web Vitals](https://developers.google.com/search/docs/appearance/core-web-vitals) y mejora el contenido y la accesibilidad de forma continua. Consulta también las guías de Google sobre [SEO](https://developers.google.com/search/docs/fundamentals/seo-starter-guide), [URLs canónicas](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) y [artículos](https://developers.google.com/search/docs/appearance/structured-data/article).
 
+### Autoría de los commits
+
+Cada commit de este repositorio es de Miguel Sanda (`msanda@edmagroup.com`). El mensaje no lleva el trailer `Co-authored-by: Miguel Sanda <masl9@pm.me>` ni una línea que mencione a Cursor.
+
+`scripts/git-hooks/commit-msg` borra esa línea exacta, cualquier otro trailer `Co-authored-by` de `masl9@pm.me`, y cualquier línea que mencione a Cursor. El resto del mensaje se queda. Instálalo en un clon con:
+
+```bash
+sh scripts/git-hooks/install.sh
+```
+
+Eso copia el script a `.git/hooks/commit-msg`. Esa carpeta no se versiona, y un `core.hooksPath` propio no sirve en un Cloud Agent: Cursor lo sustituye por su dispatcher. El dispatcher ejecuta el hook del repositorio y después vuelve a escribir el trailer (`commit-msg.cursor.co-author`). El hook no puede ganar en esas máquinas.
+
+El control que sí corre es `.github/workflows/commit-attribution.yml`. En cada pull request revisa los commits entre el merge-base con la rama base y la cabeza, y falla si el autor o el committer no es Miguel Sanda, si el mensaje menciona a Cursor o si trae ese trailer. Un merge cuyo mensaje incluye un nombre de rama con `cursor/` también falla.
+
 **¡Construyamos PyVE juntos, sin fronteras!** 💪🐍

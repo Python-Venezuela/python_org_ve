@@ -1,0 +1,79 @@
+name: Commit attribution
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  attribution:
+    name: Author, committer, and trailers
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the pull request head
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Reject foreign authors and injected trailers
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          EXPECTED: Miguel Sanda <msanda@edmagroup.com>
+        run: |
+          set -eu
+
+          git fetch origin "$BASE_REF"
+          merge_base=$(git merge-base "origin/${BASE_REF}" "$HEAD_SHA")
+          echo "Scanning ${merge_base}..${HEAD_SHA}"
+
+          commits=$(git rev-list "${merge_base}..${HEAD_SHA}")
+          if [ -z "$commits" ]; then
+            echo "No commits to scan."
+            exit 0
+          fi
+
+          failed=0
+          for sha in $commits; do
+            author=$(git log -1 --format='%an <%ae>' "$sha")
+            committer=$(git log -1 --format='%cn <%ce>' "$sha")
+            body=$(git log -1 --format='%B' "$sha")
+            problems=0
+
+            if [ "$author" != "$EXPECTED" ]; then
+              echo "${sha}: author is '${author}'"
+              problems=1
+            fi
+            if [ "$committer" != "$EXPECTED" ]; then
+              echo "${sha}: committer is '${committer}'"
+              problems=1
+            fi
+
+            cursor_lines=$(printf '%s\n' "$body" | grep -ni 'cursor' || true)
+            if [ -n "$cursor_lines" ]; then
+              echo "${sha}: message mentions Cursor"
+              printf '%s\n' "$cursor_lines" | sed 's/^/  /'
+              problems=1
+            fi
+
+            trailer_lines=$(printf '%s\n' "$body" | grep -niE '^[[:space:]]*co-authored-by:.*masl9@pm\.me' || true)
+            if [ -n "$trailer_lines" ]; then
+              echo "${sha}: Co-authored-by trailer contains masl9@pm.me"
+              printf '%s\n' "$trailer_lines" | sed 's/^/  /'
+              problems=1
+            fi
+
+            if [ "$problems" -ne 0 ]; then
+              failed=1
+            fi
+          done
+
+          if [ "$failed" -ne 0 ]; then
+            echo "Commit attribution check failed."
+            exit 1
+          fi
+
+          echo "Commit attribution check passed."
