@@ -1,56 +1,60 @@
-{% load static %}
-{% load i18n %}
-{% load django_bootstrap5 %}
+{% load static i18n %}
 
-<div class="glass-card p-4 p-md-5">
-    <div class="row justify-content-center">
-        <div class="col-4">
-            <img src="{% static 'pyve_web/assets/pyve_logo_256.png' %}"
-                 alt="Python Venezuela Logo"
-                 class="img-fluid mb-4">
-        </div>
+<div class="signup-card">
+    <img class="signup-logo" src="{% static 'pyve_web/assets/pyve_logo_256.png' %}" alt="" width="48" height="48">
+    <h2>{% trans "Súmate a la lista" %}</h2>
+    <p class="signup-intro">{% trans "Deja tu nombre y tu correo. Avisamos de encuentros, convocatorias y novedades." %}</p>
 
-        <h2 class="h3 mb-4 text-center fw-bold">{% trans "¡Mantente Informado!" %}</h2>
-        <p class="text-muted text-center mb-4">{% trans "Únete a nuestra lista de espera y sé el primero en enterarte de nuestras novedades y eventos." %}</p>
-
-        {% if messages %}
+    {% if messages %}
+        <ul class="messages">
             {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-3"
-                     role="alert">
+                <li class="message message-{{ message.tags }}" {% if 'error' in message.tags %}role="alert"{% else %}role="status"{% endif %}>
                     {{ message }}
-                    <button type="button"
-                            class="btn-close"
-                            data-bs-dismiss="alert"
-                            aria-label="Close"></button>
-                </div>
+                </li>
             {% endfor %}
-        {% endif %}
+        </ul>
+    {% endif %}
 
-        <form action="{% url 'pyve_subscribers:subscribe-new' %}?next={{ request.path }}" method="post">
-            {% csrf_token %}
-            <div class="mb-3">
-                {% bootstrap_form subscriber_form show_label=False %}
-            </div>
-            <div class="d-grid mt-4">
-                <button type="submit" class="btn btn-modern shadow-sm">
-                    {% trans "Quiero Participar" %}
-                </button>
-            </div>
-        </form>
-
-        <div class="mt-5 pt-2">
-            <div class="text-center social-links">
-                <p class="text-muted small mb-3 text-uppercase fw-bold letter-spacing-1">{% trans "Síguenos y Contáctanos" %}</p>
-                <a href="https://x.com/PyVEOficial" target="_blank" title="X (Twitter)">
-                    <i class="bi bi-twitter-x"></i>
-                </a>
-                <a href="https://github.com/Python-Venezuela" target="_blank" title="GitHub">
-                    <i class="bi bi-github"></i>
-                </a>
-                <a href="mailto:admin@python.org.ve" title="Email">
-                    <i class="bi bi-envelope-fill"></i>
-                </a>
-            </div>
+    <form action="{% url 'pyve_subscribers:subscribe-new' %}?next={{ request.path }}" method="post">
+        {% csrf_token %}
+        {% for field in subscriber_form %}
+            {% if field.is_hidden %}
+                {{ field }}
+            {% else %}
+                <div class="field">
+                    <label class="field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <p class="field-error">{{ field.errors|striptags }}</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+        <div class="signup-actions">
+            {% trans "Quiero Participar" as submit_label %}
+            {% include "components/button.html" with label=submit_label variant="primary" button_type="submit" block="yes" %}
         </div>
-    </div>
+    </form>
+
+    <p class="eyebrow signup-kicker">{% trans "Síguenos y Contáctanos" %}</p>
+    <ul class="social-links">
+        <li>
+            <a href="https://x.com/PyVEOficial" target="_blank" rel="noopener noreferrer">
+                {% include "components/icon.html" with name="x" %}
+                <span class="sr-only">X</span>
+            </a>
+        </li>
+        <li>
+            <a href="https://github.com/Python-Venezuela" target="_blank" rel="noopener noreferrer">
+                {% include "components/icon.html" with name="github" %}
+                <span class="sr-only">GitHub</span>
+            </a>
+        </li>
+        <li>
+            <a href="mailto:admin@python.org.ve">
+                {% include "components/icon.html" with name="mail" %}
+                <span class="sr-only">{% trans "Correo" %}</span>
+            </a>
+        </li>
+    </ul>
 </div>

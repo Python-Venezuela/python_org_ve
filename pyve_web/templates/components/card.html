@@ -1,0 +1,8 @@
+<article class="card">
+    {% if kicker %}<p class="card-kicker">{{ kicker }}</p>{% endif %}
+    <h3>{{ title }}</h3>
+    {% if text %}<p>{{ text }}</p>{% endif %}
+    {% if url and link_label %}
+        <p class="card-link"><a href="{{ url }}">{{ link_label }}</a></p>
+    {% endif %}
+</article>

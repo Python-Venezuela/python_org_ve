@@ -1,0 +1,34 @@
+{% load i18n wagtailcore_tags wagtailimages_tags %}
+<article class="card post-card">
+    {% if post.featured_image %}
+        <a href="{% pageurl post %}" tabindex="-1" aria-hidden="true">
+            {% image post.featured_image fill-800x450 loading="lazy" decoding="async" class="post-card-image" %}
+        </a>
+    {% endif %}
+    <div class="post-card-body">
+        <p class="post-meta">
+            {% if post.publish_date %}
+                <time datetime="{{ post.publish_date|date:'Y-m-d' }}">{{ post.publish_date|date:"j F Y" }}</time>
+            {% endif %}
+            {% if post.owner %}
+                <span class="inline-flex items-center gap-2">
+                    {% if post.owner.wagtail_userprofile.avatar %}
+                        <img class="avatar" src="{{ post.owner.wagtail_userprofile.avatar.url }}" alt="" width="32" height="32" loading="lazy">
+                    {% endif %}
+                    {{ post.owner.get_full_name|default:post.owner.username }}
+                </span>
+            {% endif %}
+        </p>
+        {% if heading_level == "h2" %}
+            <h2><a href="{% pageurl post %}">{{ post.title }}</a></h2>
+        {% else %}
+            <h3><a href="{% pageurl post %}">{{ post.title }}</a></h3>
+        {% endif %}
+        {% if post.excerpt %}
+            <div class="rich-text post-excerpt">{{ post.excerpt|richtext }}</div>
+        {% endif %}
+        <p class="mt-4">
+            <a class="btn btn-quiet" href="{% pageurl post %}">{% trans "Leer artículo" %}</a>
+        </p>
+    </div>
+</article>

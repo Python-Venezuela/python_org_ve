@@ -1,0 +1,47 @@
+{% load i18n static site_tags navigation_tags %}
+{% url 'wagtail_serve' '' as home_url %}
+{% blog_href as blog_url %}
+{% navigation_hub as hub_links %}
+
+<footer class="site-footer">
+    <div class="mx-auto grid w-full max-w-6xl gap-8 px-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+            <a class="brand" href="{{ home_url }}">
+                <img src="{% static 'pyve_web/assets/pyve_logo_256.png' %}" alt="" width="40" height="40">
+                <span class="brand-name">Python Venezuela</span>
+            </a>
+            <p class="footer-blurb">{% trans "Código, comunidad y oficio. En Venezuela y en la diáspora." %}</p>
+        </div>
+        <div>
+            <h2>{% trans "Comunidad" %}</h2>
+            <ul>
+                {% for link in hub_links %}
+                    <li><a href="{{ link.url }}">{{ link.label }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div>
+            <h2>{% trans "Sitio" %}</h2>
+            <ul>
+                <li><a href="{{ home_url }}">{% trans "Inicio" %}</a></li>
+                <li><a href="{{ blog_url }}">{% trans "Blog" %}</a></li>
+                <li><a href="{{ home_url }}#participar">{% trans "Únete a la lista" %}</a></li>
+            </ul>
+        </div>
+        <div>
+            <h2>{% trans "Contacto" %}</h2>
+            <ul>
+                <li><a href="mailto:admin@python.org.ve">admin@python.org.ve</a></li>
+                <li><a href="https://x.com/PyVEOficial">X · @PyVEOficial</a></li>
+                <li><a href="https://github.com/Python-Venezuela">GitHub</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-6">
+        {% app_version as version %}
+        {% if version %}
+            <p class="site-version">Python Venezuela · v{{ version }}</p>
+        {% endif %}
+    </div>
+    <div class="flag-bar" aria-hidden="true"></div>
+</footer>

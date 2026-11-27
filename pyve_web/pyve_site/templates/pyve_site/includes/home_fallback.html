@@ -1,0 +1,70 @@
+{% load i18n %}
+{% trans "Comunidad en marcha" as hero_eyebrow %}
+{% trans "Python Venezuela sigue adelante" as hero_title %}
+{% trans "La comunidad pythonista venezolana está viva. Nos reunimos, compartimos lo que vamos aprendiendo y armamos proyectos juntos, aquí y en la diáspora." as hero_text %}
+{% include "pyve_site/includes/hero.html" with eyebrow=hero_eyebrow title=hero_title text=hero_text use_default_links="yes" show_signup="yes" show_video="yes" %}
+
+<section class="band" id="comunidad">
+    <div class="mx-auto w-full max-w-6xl px-5">
+        {% trans "Lo que sigue" as features_eyebrow %}
+        {% trans "Lo que estamos moviendo" as features_title %}
+        {% trans "Esto no es una página de espera. Es el sitio de una comunidad que sigue trabajando." as features_intro %}
+        {% include "components/section_header.html" with eyebrow=features_eyebrow title=features_title intro=features_intro %}
+        <div class="feature-grid mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {% trans "Encuentros" as feature_meet_title %}
+            {% trans "Charlas, talleres y espacios para vernos, aunque estemos en ciudades distintas." as feature_meet_text %}
+            {% include "components/card.html" with kicker="01" title=feature_meet_title text=feature_meet_text %}
+            {% trans "Aprendizaje en público" as feature_learn_title %}
+            {% trans "Artículos y notas para que lo que una persona aprende le sirva a las demás." as feature_learn_text %}
+            {% include "components/card.html" with kicker="02" title=feature_learn_title text=feature_learn_text %}
+            {% trans "Proyectos con sentido" as feature_build_title %}
+            {% trans "Ideas que atienden problemas reales, con Python como herramienta." as feature_build_text %}
+            {% include "components/card.html" with kicker="03" title=feature_build_title text=feature_build_text %}
+            {% trans "Una casa cuidada" as feature_home_title %}
+            {% trans "Acuerdos claros para participar y puertas abiertas para quien quiera sumar." as feature_home_text %}
+            {% include "components/card.html" with kicker="04" title=feature_home_title text=feature_home_text %}
+        </div>
+    </div>
+</section>
+
+<section class="band band-follow">
+    <div class="mx-auto w-full max-w-6xl px-5">
+        {% trans "Sin fronteras" as callout_title %}
+        {% trans "Python Venezuela es de quien participa: de quien vive en el país y de quien se fue, de quien está empezando y de quien lleva años en el oficio." as callout_text %}
+        {% include "components/callout.html" with title=callout_title text=callout_text %}
+        <dl class="stat-grid">
+            <div>
+                <dt>ES / EN</dt>
+                <dd>{% trans "Hablamos en español y en inglés" %}</dd>
+            </div>
+            <div>
+                <dt>{% trans "Abierta" %}</dt>
+                <dd>{% trans "La lista sigue recibiendo gente" %}</dd>
+            </div>
+            <div>
+                <dt>{% trans "En marcha" %}</dt>
+                <dd>{% trans "Blog, encuentros y convocatorias" %}</dd>
+            </div>
+            <div>
+                <dt>{% trans "Diáspora" %}</dt>
+                <dd>{% trans "También la hacemos desde fuera" %}</dd>
+            </div>
+        </dl>
+    </div>
+</section>
+
+<section class="band band-follow" id="encuentros">
+    <div class="mx-auto grid w-full max-w-6xl items-start gap-8 px-5 lg:grid-cols-2">
+        <div>
+            {% trans "Calendario" as events_eyebrow %}
+            {% trans "Encuentros" as events_title %}
+            {% trans "El calendario va a tener su página. Mientras tanto, avisamos la próxima fecha por la lista y por el blog." as events_intro %}
+            {% include "components/section_header.html" with eyebrow=events_eyebrow title=events_title intro=events_intro %}
+        </div>
+        {% trans "Próxima fecha por anunciar" as event_when %}
+        {% trans "Calendario en preparación" as event_title %}
+        {% trans "En línea, y presenciales cuando se pueda" as event_where %}
+        {% trans "Te avisamos por la lista y por el blog." as event_summary %}
+        {% include "components/event_card.html" with when=event_when title=event_title where=event_where summary=event_summary %}
+    </div>
+</section>

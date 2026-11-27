@@ -1,0 +1,13 @@
+{% load static i18n %}
+<figure class="video-frame">
+    <video poster="{% static 'pyve_web/assets/pyve_guacamaya.jpg' %}"
+           preload="none"
+           playsinline
+           controls
+           width="640"
+           height="640"
+           aria-label="{% trans 'Video animado del logo de Python Venezuela' %}">
+        <source src="{% static 'pyve_web/assets/guacamaya_video.mp4' %}" type="video/mp4">
+        {% trans "Tu navegador no soporta el elemento de video." %}
+    </video>
+</figure>

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pyve_web\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-01-11 14:08-0400\n"
+"POT-Creation-Date: 2026-11-27 13:37-0400\n"
 "PO-Revision-Date: 2026-01-10 15:55-0400\n"
 "Last-Translator: Junie\n"
 "Language-Team: English\n"
@@ -14,10 +14,321 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:11
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:19
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:28
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:46
+msgid "Mostrar el video"
+msgstr "Show the video"
+
+msgid "Sin video"
+msgstr "No video"
+
+msgid "Etiqueta"
+msgstr "Label"
+
+msgid "Enlace"
+msgstr "Link"
+
+msgid "Ruta (/blog/), ancla (#participar) o dirección completa."
+msgstr "A path (/blog/), an anchor (#participar), or a full address."
+
+msgid "Encabezado corto"
+msgstr "Short heading"
+
+msgid "Título"
+msgstr "Title"
+
+msgid "Texto"
+msgstr "Text"
+
+msgid "Enlaces"
+msgstr "Links"
+
+msgid "Video"
+msgstr "Video"
+
+msgid "Ancla"
+msgstr "Anchor"
+
+msgid "Opcional. Sin el símbolo #. Se guarda en minúsculas y guiones."
+msgstr "Optional. Without the #. Stored as lowercase letters and hyphens."
+
+msgid "Hero"
+msgstr "Hero"
+
+msgid "Portada"
+msgstr "Home"
+
+msgid "Etiqueta del enlace"
+msgstr "Link label"
+
+msgid "Idea"
+msgstr "Idea"
+
+msgid "Introducción"
+msgstr "Introduction"
+
+msgid "Ideas"
+msgstr "Ideas"
+
+msgid "Rejilla"
+msgstr "Grid"
+
+msgid "Botón"
+msgstr "Button"
+
+msgid "Destino del botón"
+msgstr "Button destination"
+
+msgid "Llamado"
+msgstr "Call to action"
+
+msgid "Valor"
+msgstr "Value"
+
+msgid "Detalle"
+msgstr "Detail"
+
+msgid "Cifra"
+msgstr "Figure"
+
+msgid "Cifras"
+msgstr "Figures"
+
+msgid "Cifras y nota"
+msgstr "Figures and note"
+
+msgid "Secciones de la portada"
+msgstr "Home page sections"
+
+msgid "Alineado a la izquierda"
+msgstr "Aligned left"
+
+msgid "Alineado a la derecha"
+msgstr "Aligned right"
+
+msgid "Centrado"
+msgstr "Centered"
+
+msgid ""
+"Secciones de la portada. Si queda vacío, se muestra la portada "
+"predeterminada."
+msgstr "Home page sections. If this stays empty, the default home page is shown."
+
+msgid "PyVE Home Page"
+msgstr ""
+
+msgid "PyVE Home Pages"
+msgstr ""
+
+msgid "PyVE Blog Page"
+msgstr ""
+
+msgid "PyVE Blog Pages"
+msgstr ""
+
+msgid "Fecha de publicación."
+msgstr ""
+
+msgid "Imagen destacada opcional para el post."
+msgstr ""
+
+msgid "PyVE Blog Post"
+msgstr ""
+
+msgid "PyVE Blog Posts"
+msgstr ""
+
+msgid "Acerca de"
+msgstr "About"
+
+msgid "Código de conducta"
+msgstr "Code of conduct"
+
+msgid "Cómo contribuir"
+msgstr "How to contribute"
+
+msgid "Gobernanza"
+msgstr "Governance"
+
+msgid "Eventos"
+msgstr "Events"
+
+msgid "Organizadores"
+msgstr "Organizers"
+
+msgid "Recursos"
+msgstr "Resources"
+
+msgid "Blog"
+msgstr "Blog"
+
+msgid ""
+"Noticias, tutoriales y artículos sobre la comunidad Python en Venezuela."
+msgstr "News, tutorials, and articles about the Python community in Venezuela."
+
+msgid "Todavía no hay artículos publicados. Vuelve pronto."
+msgstr "Nothing published yet. Come back soon."
+
+msgid "Volver al blog"
+msgstr "Back to the blog"
+
+msgid "Del blog"
+msgstr "From the blog"
+
+msgid "Lo que la comunidad ha publicado"
+msgstr "What the community has published"
+
+msgid "Leer el blog"
+msgstr "Read the blog"
+
+msgid ""
+"Todavía no hay artículos destacados. El blog está en pie: vuelve pronto."
+msgstr "There are no featured articles yet. The blog is up: come back soon."
+
+msgid "Video animado del logo de Python Venezuela"
+msgstr "Animated video of Python Venezuela logo"
+
+msgid "Tu navegador no soporta el elemento de video."
+msgstr "Your browser does not support the video element."
+
+msgid "Únete a la lista"
+msgstr "Join the list"
+
+msgid "Ver encuentros"
+msgstr "See meetups"
+
+msgid "Escribir a la comunidad"
+msgstr "Write to the community"
+
+msgid "Comunidad en marcha"
+msgstr "Community in motion"
+
+msgid "Python Venezuela sigue adelante"
+msgstr "Python Venezuela is moving forward"
+
+msgid ""
+"La comunidad pythonista venezolana está viva. Nos reunimos, compartimos lo "
+"que vamos aprendiendo y armamos proyectos juntos, aquí y en la diáspora."
+msgstr ""
+"The Venezuelan Python community is alive. We meet, share what we're"
+"learning, and build projects together, at home and in the diaspora."
+
+msgid "Lo que sigue"
+msgstr "What's next"
+
+msgid "Lo que estamos moviendo"
+msgstr "What we're working on"
+
+msgid ""
+"Esto no es una página de espera. Es el sitio de una comunidad que sigue "
+"trabajando."
+msgstr "This is not a waiting page. It is the home of a community that is still at work."
+
+msgid "Encuentros"
+msgstr "Meetups"
+
+msgid ""
+"Charlas, talleres y espacios para vernos, aunque estemos en ciudades "
+"distintas."
+msgstr ""
+"Talks, workshops, and rooms to see each other, even when we live in"
+"different cities."
+
+msgid "Aprendizaje en público"
+msgstr "Learning in public"
+
+msgid ""
+"Artículos y notas para que lo que una persona aprende le sirva a las demás."
+msgstr "Articles and notes so that what one person learns is useful to everyone else."
+
+msgid "Proyectos con sentido"
+msgstr "Projects that matter"
+
+msgid "Ideas que atienden problemas reales, con Python como herramienta."
+msgstr "Ideas aimed at real problems, with Python as the tool."
+
+msgid "Una casa cuidada"
+msgstr "A careful community"
+
+msgid ""
+"Acuerdos claros para participar y puertas abiertas para quien quiera sumar."
+msgstr "Clear agreements for taking part, and an open door for anyone who wants to help."
+
+msgid "Sin fronteras"
+msgstr "Without borders"
+
+msgid ""
+"Python Venezuela es de quien participa: de quien vive en el país y de quien "
+"se fue, de quien está empezando y de quien lleva años en el oficio."
+msgstr ""
+"Python Venezuela belongs to the people who show up: those who live in the"
+"country and those who left, those just starting and those who have been at"
+"the craft for years."
+
+msgid "Hablamos en español y en inglés"
+msgstr "We speak Spanish and English"
+
+msgid "Abierta"
+msgstr "Open"
+
+msgid "La lista sigue recibiendo gente"
+msgstr "The list is still welcoming people"
+
+msgid "En marcha"
+msgstr "In motion"
+
+msgid "Blog, encuentros y convocatorias"
+msgstr "Blog, meetups, and calls for help"
+
+msgid "Diáspora"
+msgstr "Diaspora"
+
+msgid "También la hacemos desde fuera"
+msgstr "We build it from abroad, too"
+
+msgid "Calendario"
+msgstr "Calendar"
+
+msgid ""
+"El calendario va a tener su página. Mientras tanto, avisamos la próxima "
+"fecha por la lista y por el blog."
+msgstr ""
+"The calendar will have its own page. Until then, we announce the next date"
+"on the list and on the blog."
+
+msgid "Próxima fecha por anunciar"
+msgstr "Next date still to be announced"
+
+msgid "Calendario en preparación"
+msgstr "Calendar in the works"
+
+msgid "En línea, y presenciales cuando se pueda"
+msgstr "Online, and in person when we can"
+
+msgid "Te avisamos por la lista y por el blog."
+msgstr "We'll tell you on the list and on the blog."
+
+msgid "Leer artículo"
+msgstr "Read article"
+
+msgid "Súmate a la lista"
+msgstr "Join the list"
+
+msgid ""
+"Deja tu nombre y tu correo. Avisamos de encuentros, convocatorias y "
+"novedades."
+msgstr "Leave your name and email. We send meetups, calls, and news."
+
+msgid "Quiero Participar"
+msgstr "I want to participate"
+
+msgid "Síguenos y Contáctanos"
+msgstr "Follow and Contact Us:"
+
+msgid "Correo"
+msgstr "Email"
+
+msgid "Python Venezuela - Comunidad Venezolana de Pythonistas"
+msgstr "Python Venezuela - Venezuelan Community of Pythonistas"
+
 msgid ""
 "Comunidad de Python en Venezuela. Únete para aprender, compartir y crecer "
 "con la tecnología Python en nuestro país."
@@ -25,173 +336,216 @@ msgstr ""
 "Python Community in Venezuela. Join us to learn, share and grow with Python "
 "technology in our country."
 
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:17
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:26
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:32
-msgid "Python Venezuela - Próximamente"
-msgstr "Python Venezuela - Coming Soon"
-
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:102
-msgid "Video animado del logo de Python Venezuela"
-msgstr "Animated video of Python Venezuela logo"
-
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:104
-msgid "Tu navegador no soporta el elemento de video."
-msgstr "Your browser does not support the video element."
-
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:109
-msgid ""
-"Estamos construyendo algo increíble para la comunidad Pythonista en "
-"Venezuela."
+msgid "Panel de Administración de PyVE"
 msgstr ""
-"We are building something amazing for the Pythonista community in Venezuela."
 
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:114
-msgid "¡Mantente Informado!"
-msgstr "Stay Informed!"
-
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:115
-msgid ""
-"Únete a nuestra lista de espera y sé el primero en enterarte de nuestras "
-"novedades y eventos."
-msgstr ""
-"Join our waiting list and be the first to know about our news and events."
-
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:137
-msgid "Quiero Participar"
-msgstr "I want to participate"
-
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:144
-msgid "Síguenos y Contáctanos"
-msgstr "Follow and Contact Us:"
-
-#: pyve_web/pyve_subscribers/admin.py:21
 msgid "Enviar email de bienvenida"
 msgstr ""
 
-#: pyve_web/pyve_subscribers/forms.py:12 pyve_web/pyve_subscribers/forms.py:17
+msgid "Enviar email de verificación"
+msgstr ""
+
+msgid "Enviar notificación de nuevo suscriptor al administrador"
+msgstr ""
+
 msgid "Nombre"
 msgstr "First Name"
 
-#: pyve_web/pyve_subscribers/forms.py:13 pyve_web/pyve_subscribers/forms.py:18
 msgid "Apellido"
 msgstr "Last Name"
 
-#: pyve_web/pyve_subscribers/forms.py:14 pyve_web/pyve_subscribers/forms.py:19
 msgid "Correo Electrónico"
 msgstr "Email Address"
 
-#: pyve_web/pyve_subscribers/models.py:49
-msgid "[PyVE] Verifica tu correo electrónico"
+msgid "País"
 msgstr ""
 
-#: pyve_web/pyve_subscribers/models.py:62
+msgid "Verificado"
+msgstr ""
+
+msgid "Activo"
+msgstr ""
+
+msgid "Origen del suscriptor"
+msgstr ""
+
+msgid "Fecha de creación"
+msgstr ""
+
+msgid "Fecha de actualización"
+msgstr ""
+
+msgid "Datos adicionales"
+msgstr ""
+
+msgid "Suscriptor PyVE"
+msgstr ""
+
+msgid "Suscriptores PyVE"
+msgstr ""
+
 #, fuzzy
-#| msgid "Video animado del logo de Python Venezuela"
-msgid "[PyVE] ¡Bienvenido a Python Venezuela!"
-msgstr "Animated video of Python Venezuela logo"
+#| msgid "Correo Electrónico"
+msgid "Verifica tu correo electrónico"
+msgstr "Email Address"
 
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.html:11
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.txt:2
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.html:11
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.txt:2
-#, python-format
-msgid "Hola %(name)s,"
-msgstr ""
-
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.html:12
-msgid ""
-"Gracias por registrarte en Python Venezuela. Por favor, haz clic en el botón "
-"de abajo para verificar tu correo electrónico:"
-msgstr ""
-
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.html:13
-msgid "Verificar Correo"
-msgstr ""
-
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.html:14
-msgid ""
-"Si el botón no funciona, copia y pega el siguiente enlace en tu navegador:"
-msgstr ""
-
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.html:16
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.txt:8
-msgid "Si no te registraste en nuestro sitio, puedes ignorar este correo."
-msgstr ""
-
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.html:17
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.txt:10
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.html:15
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.txt:8
-msgid "¡Saludos!"
-msgstr ""
-
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.html:18
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.txt:11
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.html:16
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.txt:9
-#, fuzzy
-#| msgid "Video animado del logo de Python Venezuela"
-msgid "El equipo de Python Venezuela"
-msgstr "Animated video of Python Venezuela logo"
-
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.txt:4
-msgid ""
-"Gracias por registrarte en Python Venezuela. Por favor, haz clic en el "
-"siguiente enlace para verificar tu correo electrónico:"
-msgstr ""
-
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.html:12
 #, fuzzy
 #| msgid "Video animado del logo de Python Venezuela"
 msgid "¡Bienvenido a Python Venezuela!"
 msgstr "Animated video of Python Venezuela logo"
 
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.html:13
+msgid "Nuevo Suscriptor"
+msgstr ""
+
+msgid "Nuevo subscriptor de python.org.ve!"
+msgstr ""
+
+#, fuzzy
+#| msgid "Nombre"
+msgid "Nombre:"
+msgstr "First Name"
+
+#, fuzzy
+#| msgid "Apellido"
+msgid "Apellido:"
+msgstr "Last Name"
+
+msgid "Email:"
+msgstr ""
+
+msgid "País:"
+msgstr ""
+
+msgid "Origen:"
+msgstr ""
+
+#, python-format
+msgid "Hola %(name)s,"
+msgstr ""
+
+msgid ""
+"Gracias por registrarte en Python Venezuela. Por favor, haz clic en el botón "
+"de abajo para verificar tu correo electrónico:"
+msgstr ""
+
+msgid "Verificar Correo"
+msgstr ""
+
+msgid ""
+"Si el botón no funciona, copia y pega el siguiente enlace en tu navegador:"
+msgstr ""
+
+msgid "Si no te registraste en nuestro sitio, puedes ignorar este correo."
+msgstr ""
+
+msgid "¡Saludos!"
+msgstr ""
+
+#, fuzzy
+#| msgid "Video animado del logo de Python Venezuela"
+msgid "El equipo de Python Venezuela"
+msgstr "Animated video of Python Venezuela logo"
+
+msgid ""
+"Gracias por registrarte en Python Venezuela. Por favor, haz clic en el "
+"siguiente enlace para verificar tu correo electrónico:"
+msgstr ""
+
 msgid "Tu correo electrónico ha sido verificado con éxito."
 msgstr ""
 
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.html:14
 msgid ""
 "Estamos muy emocionados de tenerte en nuestra comunidad. Te mantendremos "
 "informado sobre nuestras próximas actividades, eventos y lanzamientos."
 msgstr ""
 
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.txt:4
 msgid "¡Tu correo electrónico ha sido verificado con éxito!"
 msgstr ""
 
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.txt:6
 msgid ""
 "Bienvenido oficialmente a la comunidad de Python Venezuela. Te mantendremos "
 "informado sobre nuestras próximas actividades y lanzamientos."
 msgstr ""
 
-#: pyve_web/pyve_subscribers/views.py:25 pyve_web/pyve_subscribers/views.py:54
 msgid ""
 "¡Gracias por registrarte! Por favor, revisa tu correo para verificar tu "
 "cuenta."
 msgstr ""
 
-#: pyve_web/pyve_subscribers/views.py:27 pyve_web/pyve_subscribers/views.py:56
 msgid "Tus datos han sido actualizados. ¡Gracias por seguir con nosotros!"
 msgstr ""
 
-#: pyve_web/pyve_subscribers/views.py:58 pyve_web/pyve_subscribers/views.py:60
 msgid "Hubo un error en el formulario. Por favor, revisa los datos."
 msgstr "There was an error in the form. Please check the data."
 
-#: pyve_web/pyve_subscribers/views.py:74
 msgid "¡Tu correo ha sido verificado! Bienvenido a Python Venezuela."
 msgstr ""
 
-#: pyve_web/pyve_subscribers/views.py:76
 msgid "Tu correo ya ha sido verificado anteriormente."
 msgstr ""
 
-#: pyve_web/pyve_subscribers/views.py:78
 msgid "El enlace de verificación es inválido o ha expirado."
 msgstr ""
+
+msgid "No encontramos esta página"
+msgstr "We can't find this page"
+
+msgid "El enlace no llega a ninguna página publicada. Puedes volver al inicio."
+msgstr "This link doesn't lead to a published page. You can go back home."
+
+msgid "Volver al inicio"
+msgstr "Back home"
+
+msgid "Algo salió mal"
+msgstr "Something went wrong"
+
+msgid ""
+"Tuvimos un problema al abrir esta página. Inténtalo de nuevo en un momento."
+msgstr "We hit a problem opening this page. Try again in a moment."
+
+msgid "Saltar al contenido"
+msgstr "Skip to content"
+
+msgid "Ver detalle"
+msgstr "See details"
+
+msgid "Código, comunidad y oficio. En Venezuela y en la diáspora."
+msgstr "Code, community, and craft. In Venezuela and in the diaspora."
+
+msgid "Comunidad"
+msgstr "Community"
+
+msgid "Sitio"
+msgstr "Site"
+
+msgid "Inicio"
+msgstr "Home"
+
+msgid "Contacto"
+msgstr "Contact"
+
+msgid "Idioma"
+msgstr "Language"
+
+msgid "Menú"
+msgstr "Menu"
+
+msgid "Secciones"
+msgstr "Sections"
+
+#~ msgid "¡Mantente Informado!"
+#~ msgstr "Stay Informed!"
+
+#~ msgid ""
+#~ "Únete a nuestra lista de espera y sé el primero en enterarte de nuestras "
+#~ "novedades y eventos."
+#~ msgstr ""
+#~ "Join our waiting list and be the first to know about our news and events."
+
+#, fuzzy
+#~| msgid "Video animado del logo de Python Venezuela"
+#~ msgid "[PyVE] ¡Bienvenido a Python Venezuela!"
+#~ msgstr "Animated video of Python Venezuela logo"
 
 #~ msgid "Python Venezuela Logo"
 #~ msgstr "Python Venezuela Logo"

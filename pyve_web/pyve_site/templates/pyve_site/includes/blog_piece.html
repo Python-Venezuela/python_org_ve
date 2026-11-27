@@ -1,0 +1,28 @@
+{% load wagtailcore_tags wagtailimages_tags %}
+{% if child.block_type == "heading" %}
+    <h2>{{ child.value }}</h2>
+{% elif child.block_type == "pullquote" %}
+    <blockquote class="pullquote">
+        <p>{{ child.value.quote }}</p>
+        {% if child.value.attribution %}<footer>{{ child.value.attribution }}</footer>{% endif %}
+    </blockquote>
+{% elif child.block_type == "list" %}
+    <ul class="stream-list">
+        {% for item in child.value %}
+            <li>{{ item }}</li>
+        {% endfor %}
+    </ul>
+{% elif child.block_type == "image" and child.value.image %}
+    <figure class="stream-figure stream-figure-{{ child.value.alignment }}">
+        {% image child.value.image width-1200 loading="lazy" decoding="async" %}
+        {% if child.value.caption %}
+            <figcaption>{{ child.value.caption|richtext }}</figcaption>
+        {% endif %}
+    </figure>
+{% elif child.block_type == "embed" %}
+    <div class="stream-embed">{% include_block child %}</div>
+{% elif child.block_type == "document" %}
+    <p class="stream-document">{% include_block child %}</p>
+{% else %}
+    {% include_block child %}
+{% endif %}
