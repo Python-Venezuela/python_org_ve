@@ -5,7 +5,26 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#164e7a">
+    <meta name="theme-color" content="#f3efe4">
+    <script>
+        // Set the theme before the stylesheet paints. A saved choice wins; otherwise follow the system.
+        (function () {
+            var root = document.documentElement;
+            var stored = null;
+            try {
+                stored = localStorage.getItem('pyve-theme');
+            } catch (error) {
+                stored = null;
+            }
+            var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            var useDark = stored === 'dark' || (stored !== 'light' && prefersDark);
+            root.classList.toggle('dark', useDark);
+            var themeColor = document.querySelector('meta[name="theme-color"]');
+            if (themeColor) {
+                themeColor.setAttribute('content', useDark ? '#141210' : '#f3efe4');
+            }
+        })();
+    </script>
     <script>document.documentElement.classList.add('js')</script>
 
     {% page_seo page as seo %}

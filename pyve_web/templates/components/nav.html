@@ -13,9 +13,12 @@
                 <span class="flag-rule" aria-hidden="true"></span>
             </span>
         </a>
-        <button type="button" class="nav-toggle" data-nav-toggle aria-controls="site-nav-panel" aria-expanded="false">
-            {% trans "Menú" %}
-        </button>
+        <div class="header-actions">
+            {% include "components/theme_toggle.html" %}
+            <button type="button" class="nav-toggle" data-nav-toggle aria-controls="site-nav-panel" aria-expanded="false">
+                {% trans "Menú" %}
+            </button>
+        </div>
         <nav id="site-nav-panel" class="nav-panel" aria-label="{% trans 'Secciones' %}">
             <a class="nav-link" href="{{ home_url }}" {% if request.path == home_url %}aria-current="page"{% endif %}>{% trans "Inicio" %}</a>
             <a class="nav-link" href="{{ blog_url }}" {% if request.path == blog_url %}aria-current="page"{% endif %}>{% trans "Blog" %}</a>
@@ -32,6 +35,7 @@
                 </details>
             {% endif %}
             {% include "components/language_switcher.html" %}
+            {% include "components/theme_toggle.html" %}
         </nav>
     </div>
 </header>

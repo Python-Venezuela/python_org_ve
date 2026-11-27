@@ -86,6 +86,16 @@ class HomePageDesignTests(PublicSiteMixin, TestCase):
         """Starts each test from the default home page."""
         self.home = self.make_home()
 
+    def test_base_template_renders_the_theme_toggle_and_head_script(self) -> None:
+        """The header can switch themes, and the head script applies the choice before paint."""
+        response = self.client.get(path='/')
+        self.assertContains(response=response, text='data-theme-toggle')
+        self.assertContains(response=response, text="localStorage.getItem('pyve-theme')")
+        self.assertContains(response=response, text='aria-pressed="false"')
+        self.assertContains(response=response, text='Activar tema oscuro')
+        english = self.client.get(path='/en/')
+        self.assertContains(response=english, text='Turn on dark theme')
+
     def test_empty_home_says_the_community_is_alive(self) -> None:
         """Without stream content, the page still invites people in."""
         response = self.client.get(path='/')

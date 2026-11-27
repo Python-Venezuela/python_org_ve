@@ -34,3 +34,52 @@ const navPanel = document.getElementById('site-nav-panel');
 if (navButton && navPanel) {
   new MobileNavigation(navButton, navPanel);
 }
+
+// Remembers the light or dark choice and keeps the header buttons in sync.
+class ThemeToggle {
+  constructor(buttons) {
+    this.buttons = Array.from(buttons);
+    this.root = document.documentElement;
+    this.buttons.forEach((button) => {
+      button.addEventListener('click', () => this.flip());
+    });
+    this.sync();
+  }
+
+  isDark() {
+    return this.root.classList.contains('dark');
+  }
+
+  sync() {
+    const dark = this.isDark();
+    this.buttons.forEach((button) => {
+      button.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      const label = button.getAttribute(dark ? 'data-label-dark' : 'data-label-light');
+      if (label) {
+        button.setAttribute('aria-label', label);
+      }
+    });
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) {
+      themeColor.setAttribute('content', dark ? '#141210' : '#f3efe4');
+    }
+  }
+
+  flip() {
+    const next = this.isDark() ? 'light' : 'dark';
+    this.root.classList.toggle('dark', next === 'dark');
+    try {
+      localStorage.setItem(ThemeToggle.STORAGE_KEY, next);
+    } catch (error) {
+      // Private browsing can refuse storage. The choice still applies for this visit.
+    }
+    this.sync();
+  }
+}
+
+ThemeToggle.STORAGE_KEY = 'pyve-theme';
+
+const themeButtons = document.querySelectorAll('[data-theme-toggle]');
+if (themeButtons.length) {
+  new ThemeToggle(themeButtons);
+}
