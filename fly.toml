@@ -12,12 +12,9 @@ kill_timeout = 20
   dockerfile = 'Dockerfile'
 
 [deploy]
-  release_command = 'run_release_dev'
+  release_command = 'run_release'
   release_command_timeout = '10m'
   strategy = 'rolling'
-
-[processes]
-  app = 'run_granian_dev'
 
 [env]
   PORT = '8000'

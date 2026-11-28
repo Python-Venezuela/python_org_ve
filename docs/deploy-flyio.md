@@ -4,7 +4,7 @@ El sitio público sigue en el Linode `172.235.149.136`, detrás de Caddy y Grani
 
 La región primaria es `mia` (Miami). Es la región de Fly más cercana a Venezuela. `iad` (Ashburn) sirve si Miami no tiene capacidad: cambia `primary_region` en `fly.toml` y vuelve a desplegar.
 
-La imagen no sube estáticos durante `docker build`. No hay credenciales de Spaces en el build. En cada deploy, Fly ejecuta `run_release_dev` (migraciones y `collectstatic` con `pyve_web.settings.dev`) en una máquina temporal que sí tiene los secretos, y solo después arranca `run_granian_dev`. El Linode usa `run_release_prod` y `run_granian_prod`.
+La imagen no sube estáticos durante `docker build`. No hay credenciales de Spaces en el build. En cada deploy, Fly ejecuta `run_release` (migraciones y `collectstatic`) en una máquina temporal que sí tiene los secretos, y solo después arranca `run_granian_wsgi_server_docker`. Los dos leen `DJANGO_SETTINGS_MODULE` del entorno. En Fly ese valor es `pyve_web.settings.dev`. En el Linode, el servicio define `pyve_web.settings.prod`. El comando no cambia.
 
 Hay una sola imagen. No hace falta otra para producción. El módulo de ajustes lo pone el despliegue, no el Dockerfile: Fly usa `pyve_web.settings.dev` (secretos `DEV_*`) y el Linode usa `pyve_web.settings.prod` (secretos `PROD_*`). `DJANGO_DEBUG=false` en Fly deja el almacenamiento en Spaces. Con debug encendido, `collectstatic` escribiría en el disco de la máquina y se perdería.
 

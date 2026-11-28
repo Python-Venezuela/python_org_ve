@@ -5,8 +5,8 @@ del entorno, para que Fly.io los cambie sin reconstruir la imagen. Las
 migraciones y collectstatic se quedan en el comando de release: al
 construir la imagen no están las credenciales de DigitalOcean Spaces.
 
-Los comandos de dev y de prod fijan DJANGO_SETTINGS_MODULE y después
-llaman al arranque que les toca. La imagen no elige el módulo.
+Estos comandos no eligen el módulo de Django. El despliegue define
+DJANGO_SETTINGS_MODULE. Si no está, manage.py y wsgi.py usan dev.
 """
 
 import argparse
@@ -24,8 +24,6 @@ DEFAULT_THREAD_COUNT = 2
 MAX_WORKER_COUNT = 2
 HEALTHCHECK_TIMEOUT_SECONDS = 4
 WSGI_APPLICATION = 'pyve_web.wsgi:application'
-DEV_SETTINGS_MODULE = 'pyve_web.settings.dev'
-PROD_SETTINGS_MODULE = 'pyve_web.settings.prod'
 PORT_ENV = 'PORT'
 WORKERS_ENV = 'WEB_WORKERS'
 THREADS_ENV = 'WEB_THREADS'
@@ -159,16 +157,6 @@ def run_server_cli(start: Callable[..., None], default_host: str) -> None:
     start(host=args.host, port=args.port, workers=args.workers, threads=args.threads)
 
 
-def use_dev_settings() -> None:
-    """Apunta este proceso a pyve_web.settings.dev."""
-    os.environ['DJANGO_SETTINGS_MODULE'] = DEV_SETTINGS_MODULE
-
-
-def use_prod_settings() -> None:
-    """Apunta este proceso a pyve_web.settings.prod."""
-    os.environ['DJANGO_SETTINGS_MODULE'] = PROD_SETTINGS_MODULE
-
-
 def run_manage(arguments: Sequence[str]) -> None:
     """Corre un comando de manage.py en el directorio de la aplicación."""
     run_command(command=['python', 'manage.py', *arguments])
@@ -215,36 +203,12 @@ def cli_run_granian_wsgi_server() -> None:
 
 
 def cli_run_granian_wsgi_server_docker() -> None:
-    """Arranca Granian en todas las interfaces."""
+    """Arranca Granian en todas las interfaces. Es el comando del contenedor."""
     run_server_cli(start=run_granian, default_host=DOCKER_BIND_HOST)
 
 
-def cli_run_granian_dev() -> None:
-    """Arranca Granian para el despliegue de desarrollo, en todas las interfaces."""
-    use_dev_settings()
-    cli_run_granian_wsgi_server_docker()
-
-
-def cli_run_granian_prod() -> None:
-    """Arranca Granian para producción, en todas las interfaces."""
-    use_prod_settings()
-    cli_run_granian_wsgi_server_docker()
-
-
 def cli_run_release() -> None:
-    """Migra y recoge los estáticos. Usa el módulo que ya tenga el entorno."""
-    run_release()
-
-
-def cli_run_release_dev() -> None:
-    """Migra y recoge los estáticos con pyve_web.settings.dev."""
-    use_dev_settings()
-    run_release()
-
-
-def cli_run_release_prod() -> None:
-    """Migra y recoge los estáticos con pyve_web.settings.prod."""
-    use_prod_settings()
+    """Migra y recoge los estáticos con el módulo que ya tenga el entorno."""
     run_release()
 
 
