@@ -1,5 +1,7 @@
 """Fails if either theme drops below the contrast it promises."""
 
+import json
+
 from django.conf import settings
 from django.test import SimpleTestCase
 
@@ -21,8 +23,11 @@ class PaletteContrastTests(SimpleTestCase):
         self.assertEqual(PaletteCheck.failures(tokens=dark), [])
 
     def test_compiled_stylesheet_carries_both_themes(self) -> None:
-        """The CSS file collectstatic ships contains the light base and the dark override."""
-        css = (settings.PROJECT_DIR / 'static/pyve_web/css/pyve_web.css').read_text(encoding='utf-8')
+        """The CSS Vite writes contains the light base and the dark override."""
+        manifest_path = settings.BASE_DIR / 'pyve_styles' / 'dist' / 'manifest.json'
+        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+        css_name = manifest['src/main.js']['css'][0]
+        css = (manifest_path.parent / css_name).read_text(encoding='utf-8')
         self.assertIn('#f3efe4', css)
         self.assertIn('#132338', css)
         self.assertIn('#fcd116', css)

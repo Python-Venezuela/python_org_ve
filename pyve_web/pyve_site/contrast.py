@@ -45,7 +45,7 @@ class ContrastRatio:
 class PaletteSheet:
     """Color tokens declared on :root in the Tailwind source."""
 
-    SOURCE = Path(__file__).resolve().parents[2] / 'tailwind' / 'input.css'
+    SOURCE = Path(__file__).resolve().parents[2] / 'pyve_styles' / 'src' / 'main.css'
     TOKEN = re.compile(r'--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\s*;')
 
     LIGHT = ':root {'

@@ -5,21 +5,22 @@ Light tokens live on :root. The same names are overridden under .dark, which
 the theme toggle puts on the html element. Tailwind utilities such as bg-paper
 read those variables, so a template never carries a raw hex value.
 
-Source Sans 3 and Newsreader are self-hosted under the SIL Open Font License.
-See pyve_web/static/pyve_web/fonts/OFL.txt.
+Newsreader, Source Sans 3, and JetBrains Mono are loaded from Google Fonts
+in the base template. fonts.bunny.net is a drop-in swap of that host.
 */
 
 @import "tailwindcss" source(none);
 @custom-variant dark (&:where(.dark, .dark *));
 
-@source "../pyve_web/templates";
-@source "../pyve_web/pyve_site";
-@source "../pyve_web/pyve_subscribers";
-@source "../pyve_web/pyve_users";
+@source "../../pyve_web/templates";
+@source "../../pyve_web/pyve_site";
+@source "../../pyve_web/pyve_subscribers";
+@source "../../pyve_web/pyve_users";
 
 @theme inline {
   --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Newsreader", "Iowan Old Style", Palatino, "Palatino Linotype", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --color-paper: var(--paper);
   --color-raised: var(--raised);
   --color-ink: var(--ink);
@@ -31,46 +32,6 @@ See pyve_web/static/pyve_web/fonts/OFL.txt.
   --color-flag: var(--flag-red);
   --color-on-gold: var(--on-gold);
   --spacing-section: 4.5rem;
-}
-
-@font-face {
-  font-family: "Source Sans 3";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../fonts/source-sans-3-latin-400-normal.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Source Sans 3";
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url("../fonts/source-sans-3-latin-400-italic.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Source Sans 3";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("../fonts/source-sans-3-latin-600-normal.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Newsreader";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("../fonts/newsreader-latin-600-normal.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Newsreader";
-  font-style: italic;
-  font-weight: 500;
-  font-display: swap;
-  src: url("../fonts/newsreader-latin-500-italic.woff2") format("woff2");
 }
 
 :root {
@@ -958,7 +919,7 @@ html.js .nav-panel.is-open {
 }
 
 .rich-text code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.92em;
   background: color-mix(in srgb, var(--blue) 16%, var(--raised));
   padding: 0.1em 0.35em;

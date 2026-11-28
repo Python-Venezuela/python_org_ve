@@ -46,34 +46,31 @@ uv run run_wsgi_server --host 127.0.0.1 --port 8001 --workers 2 --threads 4
 
 Los valores de `--workers` y `--threads` deben ser enteros positivos; ajústalos según la carga y la memoria disponible. En Granian, `--threads` configura los hilos bloqueantes de WSGI.
 
-La imagen Docker inicia Gunicorn en `0.0.0.0:8000`. No ejecuta migraciones ni recopila archivos estáticos al arrancar: realiza estas tareas por separado antes de servir tráfico. Durante el build sí compila el CSS de Tailwind, para que `collectstatic` encuentre el archivo ya minificado.
+La imagen Docker inicia Gunicorn en `0.0.0.0:8000`. No ejecuta migraciones ni recopila archivos estáticos al arrancar: realiza estas tareas por separado antes de servir tráfico. Durante el build sí compila los estilos con Vite, y deja `pyve_styles/dist` dentro de la imagen para que `collectstatic` lo encuentre. Node no queda instalado en la imagen que sirve el sitio.
 
-### Tailwind
+### Estilos
 
-El sitio público usa [Tailwind CSS](https://tailwindcss.com/) mediante el CLI independiente, un solo binario. No hace falta Node ni en desarrollo ni en la imagen de producción. El CLI lee `tailwind/input.css` y escribe `pyve_web/static/pyve_web/css/pyve_web.css`. Ese archivo entra en el repositorio para que `collectstatic` pueda subirlo a DigitalOcean Spaces aunque el entorno no tenga el CLI, y el Dockerfile lo vuelve a generar minificado en cada build (versión fijada: 4.3.5).
+El CSS y el script del sitio viven en `pyve_styles`. Tailwind 4 corre dentro de Vite. Django los incluye con django-vite.
 
-Las rutas de contenido están en `@source` dentro de `tailwind/input.css`. Cubren las plantillas de Django y Wagtail y los módulos Python que escriben nombres de clase. Los tokens de color, tipo y espaciado viven en `:root` y en `@theme`.
-
-Descarga el binario una vez. En Linux arm64 cambia el nombre por `tailwindcss-linux-arm64`.
+Para trabajar con recarga del CSS, abre dos terminales:
 
 ```bash
-curl -fsSL -o tailwindcss https://github.com/tailwindlabs/tailwindcss/releases/download/v4.3.5/tailwindcss-linux-x64
-chmod +x tailwindcss
+cd pyve_styles && npm ci && npm run dev
 ```
-
-Mientras cambias plantillas, deja el compilador observando:
 
 ```bash
-./tailwindcss --input tailwind/input.css --output pyve_web/static/pyve_web/css/pyve_web.css --watch
+DJANGO_VITE_DEV_MODE=true uv run python manage.py runserver
 ```
 
-Antes de commitear el CSS, genera la versión minificada:
+El servidor de Vite escucha en `http://localhost:5173`. Sin esa variable, Django lee el manifiesto de producción y no intenta hablar con Vite.
+
+Antes de las pruebas o de `collectstatic`, genera los archivos:
 
 ```bash
-./tailwindcss --input tailwind/input.css --output pyve_web/static/pyve_web/css/pyve_web.css --minify
+cd pyve_styles && npm ci && npm run build
 ```
 
-Source Sans 3 y Newsreader se sirven desde `pyve_web/static/pyve_web/fonts/` bajo la licencia SIL Open Font License (`OFL.txt` en esa carpeta). Si el navegador no las carga, el sitio usa la pila del sistema.
+Eso escribe `pyve_styles/dist/manifest.json` y los archivos con hash. No se versionan. Newsreader, Source Sans 3 y JetBrains Mono llegan desde Google Fonts. `fonts.bunny.net` es un reemplazo directo del host si se prefiere.
 
 Tanto los servidores como `manage.py` usan la configuración de desarrollo por defecto. Para producción, establece `DJANGO_SETTINGS_MODULE=pyve_web.settings.prod` y configura las variables requeridas para la base de datos, el correo y el almacenamiento antes de ejecutar, por ejemplo, `uv run python manage.py migrate --noinput` y `uv run python manage.py collectstatic --noinput`. Consulta `pyve_web/settings/base.py` y `pyve_web/settings/prod.py` para conocer las variables necesarias.
 
