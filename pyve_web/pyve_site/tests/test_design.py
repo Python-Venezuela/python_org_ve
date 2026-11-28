@@ -9,6 +9,7 @@ from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from wagtail.models import Page, Site
 
+from pyve_web.pyve_site.core.privacy import PrivacyLedger
 from pyve_web.pyve_site.models import PyVEBlogPageModel, PyVEBlogPostPageModel, PyVEHomePageModel
 
 
@@ -91,14 +92,21 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
 
     def test_home_page_does_not_query_once_per_navigation_slot(self) -> None:
         """El encabezado y el pie comparten una sola búsqueda de hijas, no una consulta por enlace."""
+        PrivacyLedger.forget()
         with CaptureQueriesContext(connection) as captured:
             response = self.client.get(path='/')
         self.assertEqual(response.status_code, 200)
         restriction_queries = [
             query for query in captured if 'wagtailcore_pageviewrestriction' in query['sql']
         ]
-        self.assertLessEqual(len(restriction_queries), 4)
-        self.assertLess(len(captured), 30)
+        locale_queries = [
+            query for query in captured
+            if 'FROM "wagtailcore_locale"' in query['sql'] and 'JOIN' not in query['sql']
+        ]
+        # Una sola lectura de "¿hay páginas privadas?" y el idioma español una sola vez.
+        self.assertEqual(len(restriction_queries), 1)
+        self.assertLessEqual(len(locale_queries), 2)
+        self.assertLess(len(captured), 16)
 
     def test_base_template_renders_the_theme_toggle_and_head_script(self) -> None:
         """El encabezado cambia el tema, y el script del head lo aplica antes de pintar."""

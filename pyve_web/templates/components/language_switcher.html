@@ -1,4 +1,4 @@
-{% load i18n wagtailcore_tags %}
+{% load i18n navigation_tags %}
 {% get_current_language as LANGUAGE_CODE %}
 {% get_available_languages as LANGUAGES %}
 
@@ -12,16 +12,8 @@
         {% else %}
             <form action="{% url 'set_language' %}" method="post">
                 {% csrf_token %}
-                {% if page %}
-                    {% language lang_code %}
-                        {% if page.localized.locale.language_code == lang_code %}
-                            {% pageurl page.localized as translated_url %}
-                        {% else %}
-                            {% url 'wagtail_serve' '' as translated_url %}
-                        {% endif %}
-                    {% endlanguage %}
-                {% endif %}
-                <input name="next" type="hidden" value="{% if translated_url %}{{ translated_url }}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}{% else %}{{ request.get_full_path }}{% endif %}">
+                {% translation_target lang_code as translated_url %}
+                <input name="next" type="hidden" value="{{ translated_url }}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
                 <input name="language" type="hidden" value="{{ lang_code }}">
                 <button type="submit" class="language-option">
                     <span aria-hidden="true">{{ lang_code|upper }}</span>

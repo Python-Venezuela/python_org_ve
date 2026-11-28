@@ -20,6 +20,7 @@ from wagtail.models import Page
 from wagtail.search import index
 
 from pyve_web.pyve_site.core.blocks import HomePageStreamBlock
+from pyve_web.pyve_site.core.privacy import PrivacyLedger, PublicPageMixIn
 from pyve_web.pyve_subscribers.forms import PyVESubscriberModelForm
 
 
@@ -104,7 +105,7 @@ class CommunitySignupMixIn:
         return context
 
 
-class PyVEHomePageModel(CommunitySignupMixIn, Page):
+class PyVEHomePageModel(PublicPageMixIn, CommunitySignupMixIn, Page):
     """La portada pública, con secciones opcionales y un tope de posts destacados."""
 
     template = 'pyve_site/home_page.html'
@@ -132,8 +133,8 @@ class PyVEHomePageModel(CommunitySignupMixIn, Page):
         """Devuelve los posts destacados en el idioma de esta página, del más nuevo al más viejo."""
         posts = list(
             PyVEBlogPostPageModel.objects.live()
-            .filter(featured=True, locale=self.locale)
-            .select_related('locale', 'owner', 'owner__wagtail_userprofile')
+            .filter(featured=True, locale_id=self.locale_id)
+            .select_related('owner', 'owner__wagtail_userprofile')
             .order_by('-publish_date')[: self.featured_posts]
         )
         attach_image_renditions(posts=posts, spec='fill-800x450')
@@ -152,7 +153,7 @@ class PyVEHomePageModel(CommunitySignupMixIn, Page):
         verbose_name_plural = _('PyVE Home Pages')
 
 
-class PyVEBlogPageModel(Page):
+class PyVEBlogPageModel(PublicPageMixIn, Page):
     """El índice del blog. Los posts son las únicas hijas que acepta."""
 
     template = 'pyve_site/blog_page.html'
@@ -162,11 +163,12 @@ class PyVEBlogPageModel(Page):
     def get_posts(self) -> list:
         """Devuelve los posts públicos de este blog, del más nuevo al más viejo."""
         posts = list(
-            PyVEBlogPostPageModel.objects.live()
-            .public()
-            .child_of(self)
-            .select_related('locale', 'owner', 'owner__wagtail_userprofile')
-            .order_by('-publish_date', '-id')
+            PrivacyLedger.only_public(
+                PyVEBlogPostPageModel.objects.live()
+                .child_of(self)
+                .select_related('owner', 'owner__wagtail_userprofile')
+                .order_by('-publish_date', '-id')
+            )
         )
         attach_image_renditions(posts=posts, spec='fill-800x450')
         return posts
@@ -178,7 +180,7 @@ class PyVEBlogPageModel(Page):
         verbose_name_plural = _('PyVE Blog Pages')
 
 
-class PyVEBlogPostPageModel(CommunitySignupMixIn, Page):
+class PyVEBlogPostPageModel(PublicPageMixIn, CommunitySignupMixIn, Page):
     """Un post, con extracto, fecha y un stream en el cuerpo."""
 
     template = 'pyve_site/blog_post_page.html'

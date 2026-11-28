@@ -11,6 +11,8 @@ from django.utils.html import strip_tags
 from django.utils.safestring import SafeString, mark_safe
 from django.utils.translation import gettext as _
 
+from pyve_web.pyve_site.core.locales import LocaleShelf
+from pyve_web.pyve_site.core.translations import PageTranslations
 from pyve_web.pyve_site.models import PyVEBlogPageModel, PyVEBlogPostPageModel, PyVEHomePageModel
 
 
@@ -70,8 +72,18 @@ class PageSEO:
 
     def page_url(self, *, page) -> str | None:
         """Resuelve la URL pública en el idioma de esa página, sin cambiar el idioma actual."""
-        with translation.override(page.locale.language_code):
+        with translation.override(self.language_of(page)):
             return page.get_full_url(request=self.request)
+
+    @staticmethod
+    def language_of(page) -> str:
+        """El código de idioma de la página. Si esta petición ya lo leyó, no vuelve a la base."""
+        shelf = LocaleShelf.current()
+        if shelf is not None:
+            found = shelf.by_id.get(page.locale_id)
+            if found is not None:
+                return found.language_code
+        return page.locale.language_code
 
     def image_url(self, *, canonical: str) -> str:
         """Usa la imagen del artículo o, si no hay, el logo de la comunidad."""
@@ -82,9 +94,8 @@ class PageSEO:
 
     def alternate_urls(self) -> list[tuple[str, str]]:
         """Incluye solo las traducciones publicadas que la gente puede abrir."""
-        translations = self.page.get_translations(inclusive=True).live().public().select_related('locale')
         alternates = []
-        for translated_page in translations:
+        for translated_page in PageTranslations.pages(page=self.page, request=self.request):
             url = self.page_url(page=translated_page)
             if url:
                 alternates.append((translated_page.locale.language_code, url))

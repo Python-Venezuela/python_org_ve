@@ -11,6 +11,7 @@ from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 from wagtail.models import Page, Site
 
+from pyve_web.pyve_site.core.privacy import PrivacyLedger
 from pyve_web.pyve_site.models import PyVEBlogPageModel
 
 
@@ -120,7 +121,7 @@ class SiteNavigation:
         """Devuelve las hijas públicas y en vivo de la portada, en una sola consulta."""
         if home_page is None:
             return []
-        return list(home_page.get_children().live().public().select_related('locale'))
+        return list(PrivacyLedger.only_public(home_page.get_children().live()))
 
     @staticmethod
     def blog_among(*, children: list[Page]) -> Page | None:
@@ -139,7 +140,8 @@ class SiteNavigation:
         site = Site.find_for_request(request=request)
         if site is None or site.root_page_id is None:
             return None
-        return site.root_page.localized.specific
+        # La base de la página alcanza para listar hijas. .specific volvería a leer la portada.
+        return site.root_page.localized
 
     @classmethod
     def url_for_slot(cls, *, slot: NavigationSlot, pages: dict, request: HttpRequest) -> str:
