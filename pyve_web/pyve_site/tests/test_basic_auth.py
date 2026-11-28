@@ -5,7 +5,7 @@ from base64 import b64encode
 
 from django.test import SimpleTestCase, override_settings
 
-from pyve_web.basic_auth import place_after_health
+from pyve_web.middleware import place_after_health
 
 
 class DevelopmentPasswordTests(SimpleTestCase):
@@ -27,7 +27,7 @@ class DevelopmentPasswordTests(SimpleTestCase):
         env = {'DEV_BASIC_AUTH_USER': '', 'DEV_BASIC_AUTH_PASSWORD': ''}
         with override_settings(MIDDLEWARE=self.stack()):
             with self.settings_env(env=env):
-                response = self.client.get('/healthz/')
+                response = self.client.get('/health/')
         self.assertEqual(response.status_code, 200)
         self.assertNotIn('WWW-Authenticate', response)
 
@@ -58,10 +58,10 @@ class DevelopmentPasswordTests(SimpleTestCase):
         self.assertNotEqual(response.status_code, 401)
 
     def test_health_check_stays_open(self) -> None:
-        """Fly puede llamar /healthz/ sin la contraseña."""
+        """Fly puede llamar /health/ sin la contraseña."""
         with override_settings(MIDDLEWARE=self.stack()):
             with self.settings_env(env=self.closed()):
-                response = self.client.get('/healthz/')
+                response = self.client.get('/health/')
         self.assertEqual(response.status_code, 200)
 
     def closed(self) -> dict[str, str]:

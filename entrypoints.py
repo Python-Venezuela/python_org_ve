@@ -43,7 +43,7 @@ GITHUB_REF_ENV = 'GITHUB_REF'
 WORKERS_ENV = 'WEB_WORKERS'
 THREADS_ENV = 'WEB_THREADS'
 # La misma ruta que sirve pyve_web.health.HealthcheckView.
-HEALTHCHECK_PATH = '/healthz/'
+HEALTHCHECK_PATH = '/health/'
 
 
 def worker_count() -> int:
@@ -189,7 +189,7 @@ def run_release() -> None:
 
 
 def healthcheck_status(port: int | None = None, timeout_seconds: float = HEALTHCHECK_TIMEOUT_SECONDS) -> int:
-    """Devuelve 0 si /healthz/ responde 200, y 1 en cualquier otro caso."""
+    """Devuelve 0 si /health/ responde 200, y 1 en cualquier otro caso."""
     listen_port = configured_port() if port is None else port
     url = f'http://127.0.0.1:{listen_port}{HEALTHCHECK_PATH}'
     request = urllib.request.Request(url=url, method='GET')
