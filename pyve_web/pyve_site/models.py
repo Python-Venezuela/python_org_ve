@@ -19,7 +19,7 @@ from wagtail.images.blocks import ImageChooserBlock
 from wagtail.models import Page
 from wagtail.search import index
 
-from pyve_web.pyve_site.blocks import HomePageStreamBlock
+from pyve_web.pyve_site.core.blocks import HomePageStreamBlock
 from pyve_web.pyve_subscribers.forms import PyVESubscriberModelForm
 
 

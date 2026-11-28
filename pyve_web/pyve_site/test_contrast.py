@@ -3,7 +3,7 @@
 from django.conf import settings
 from django.test import SimpleTestCase
 
-from pyve_web.pyve_site.contrast import PaletteCheck, PaletteSheet
+from pyve_web.pyve_site.core.contrast import PaletteCheck, PaletteSheet
 
 
 class PaletteContrastTests(SimpleTestCase):
