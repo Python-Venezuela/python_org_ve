@@ -5,7 +5,7 @@ from base64 import b64encode
 
 from django.test import SimpleTestCase, override_settings
 
-from pyve_web.basic_auth import place_after_health
+from pyve_web.middleware import place_after_health
 
 
 class DevelopmentPasswordTests(SimpleTestCase):

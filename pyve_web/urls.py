@@ -1,6 +1,6 @@
 """Rutas públicas del sitio de Python Venezuela.
 
-/healthz/ también lo responde HealthcheckMiddleware, antes de revisar el host.
+/healthz/ también lo responde el middleware de pyve_web.middleware, antes de revisar el host.
 La ruta queda aquí para que el camino forme parte del URLconf.
 """
 

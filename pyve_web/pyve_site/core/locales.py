@@ -25,6 +25,16 @@ class LocaleShelf:
         self.by_code[locale.language_code] = locale
         self.by_id[locale.pk] = locale
 
+    def bind(self, request) -> contextvars.Token:
+        """Cuelga este estante de la petición hasta que se suelte."""
+        request.pyve_locale_shelf = self
+        return _request.set(request)
+
+    @staticmethod
+    def unbind(token: contextvars.Token) -> None:
+        """Suelta el estante al terminar la respuesta."""
+        _request.reset(token)
+
     @classmethod
     def current(cls) -> 'LocaleShelf | None':
         """El estante de la petición que está en curso, si la hay."""
@@ -67,20 +77,3 @@ class LocaleShelf:
 
         Locale.objects.__class__.get = get
         Locale.objects.__class__._pyve_shelf_installed = True
-
-
-class LocaleShelfMiddleware:
-    """Abre un estante de idiomas nuevo para cada petición."""
-
-    def __init__(self, get_response):
-        """Guarda el siguiente middleware, como cualquier otro de Django."""
-        self.get_response = get_response
-
-    def __call__(self, request):
-        """Activa el estante mientras se arma la respuesta y lo suelta al terminar."""
-        request.pyve_locale_shelf = LocaleShelf()
-        token = _request.set(request)
-        try:
-            return self.get_response(request)
-        finally:
-            _request.reset(token)

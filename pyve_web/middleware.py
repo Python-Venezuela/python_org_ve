@@ -1,9 +1,8 @@
-"""Contraseña HTTP para el despliegue de desarrollo.
+"""Middleware propio del sitio.
 
-Fly define DEV_BASIC_AUTH_USER y DEV_BASIC_AUTH_PASSWORD. Si falta
-cualquiera de las dos, el middleware no hace nada y el checkout local
-sigue abierto. La sonda /healthz/ queda delante y no pide contraseña,
-para que Fly pueda revisar la máquina.
+La sonda responde antes de que Django revise el host. La contraseña
+del sitio de desarrollo va justo después. El estante de idiomas se
+abre más adelante, cuando la petición ya pasó la sesión.
 """
 
 import os
@@ -13,11 +12,13 @@ from collections.abc import Callable
 
 from django.http import HttpRequest, HttpResponse
 
+from pyve_web.health import HEALTHCHECK_PATHS, HealthcheckView
+
 REALM = 'PyVE dev'
 USER_ENV = 'DEV_BASIC_AUTH_USER'
 PASSWORD_ENV = 'DEV_BASIC_AUTH_PASSWORD'
-HEALTH_MIDDLEWARE = 'pyve_web.health.HealthcheckMiddleware'
-GATE_MIDDLEWARE = 'pyve_web.basic_auth.DevelopmentBasicAuthMiddleware'
+HEALTH_MIDDLEWARE = 'pyve_web.middleware.HealthcheckMiddleware'
+GATE_MIDDLEWARE = 'pyve_web.middleware.DevelopmentBasicAuthMiddleware'
 
 
 def place_after_health(middleware: list[str]) -> list[str]:
@@ -28,6 +29,21 @@ def place_after_health(middleware: list[str]) -> list[str]:
         index = middleware.index(HEALTH_MIDDLEWARE) + 1
         return [*middleware[:index], GATE_MIDDLEWARE, *middleware[index:]]
     return [GATE_MIDDLEWARE, *middleware]
+
+
+class HealthcheckMiddleware:
+    """Responde /healthz/ antes de que corran las revisiones de host y de esquema."""
+
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+        """Guarda el siguiente middleware de Django y la vista de la sonda."""
+        self.get_response = get_response
+        self.view = HealthcheckView.as_view()
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        """Sirve la sonda de una vez y deja pasar cualquier otro request."""
+        if request.method == 'GET' and request.path in HEALTHCHECK_PATHS:
+            return self.view(request)
+        return self.get_response(request)
 
 
 class DevelopmentBasicAuthMiddleware:
@@ -45,6 +61,24 @@ class DevelopmentBasicAuthMiddleware:
         response = HttpResponse(content='Authentication required', status=401, content_type='text/plain')
         response['WWW-Authenticate'] = f'Basic realm="{REALM}"'
         return response
+
+
+class LocaleShelfMiddleware:
+    """Abre un estante de idiomas nuevo para cada petición."""
+
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+        """Guarda el siguiente middleware, como cualquier otro de Django."""
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        """Activa el estante mientras se arma la respuesta y lo suelta al terminar."""
+        from pyve_web.pyve_site.core.locales import LocaleShelf
+
+        token = LocaleShelf().bind(request=request)
+        try:
+            return self.get_response(request)
+        finally:
+            LocaleShelf.unbind(token=token)
 
 
 def configured_credentials() -> tuple[str, str] | None:
