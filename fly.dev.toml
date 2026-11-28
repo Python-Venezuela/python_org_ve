@@ -1,0 +1,52 @@
+# App de desarrollo en Fly.io.
+# Despliega con: fly deploy --config fly.dev.toml
+# No hay fly.toml a propósito, para que `fly deploy` sin -c no elija una app.
+# La producción está en fly.prod.toml y no se despliega sola.
+# Miami es la región de Fly más cercana a Venezuela. Ashburn (iad) queda
+# como alternativa si mia no tiene capacidad.
+
+app = 'python-org-ve'
+primary_region = 'mia'
+console_command = 'python /app/manage.py shell'
+kill_signal = 'SIGTERM'
+kill_timeout = 20
+
+[build]
+  dockerfile = 'Dockerfile'
+
+[deploy]
+  release_command = 'run_release'
+  release_command_timeout = '10m'
+  strategy = 'rolling'
+
+[env]
+  PORT = '8000'
+  WEB_WORKERS = '1'
+  WEB_THREADS = '2'
+  DJANGO_SETTINGS_MODULE = 'pyve_web.settings.dev'
+  # false usa Spaces. Con debug encendido los estáticos se quedan en el disco de la máquina.
+  DJANGO_DEBUG = 'false'
+  ALLOWED_HOSTS = 'dev.python.org.ve'
+  CSRF_TRUSTED_ORIGINS = 'https://dev.python.org.ve'
+  WAGTAILADMIN_BASE_URL = 'https://dev.python.org.ve'
+  # La contraseña no va aquí. Son secretos DEV_BASIC_AUTH_USER y DEV_BASIC_AUTH_PASSWORD.
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ['app']
+
+  [[http_service.checks]]
+    grace_period = '40s'
+    interval = '30s'
+    timeout = '5s'
+    method = 'GET'
+    path = '/healthz/'
+
+[[vm]]
+  cpu_kind = 'shared'
+  cpus = 1
+  memory = '1gb'

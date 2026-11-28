@@ -16,7 +16,6 @@ __pycache__
 /.vagrant/
 /Vagrantfile.local
 node_modules/
-pyve_web/static/pyve_web/bundle/
 **/.yarn/cache
 **/.yarn/install-state.gz
 **/.yarn/releases
@@ -44,3 +43,14 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+
+# No hace falta en la imagen, y deja los secretos locales fuera del contexto.
+.github
+.cursor
+.ruff_cache
+.pytest_cache
+.mypy_cache
+htmlcov
+.coverage
+*.pem
+.env.*

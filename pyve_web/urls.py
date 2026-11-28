@@ -1,4 +1,8 @@
-"""Rutas públicas del sitio de Python Venezuela."""
+"""Rutas públicas del sitio de Python Venezuela.
+
+/healthz/ también lo responde HealthcheckMiddleware, antes de revisar el host.
+La ruta queda aquí para que el camino forme parte del URLconf.
+"""
 
 import os
 
@@ -16,6 +20,7 @@ from wagtail.contrib.sitemaps.views import sitemap
 from wagtail.documents import urls as wagtaildocs_urls
 from wagtail.models import Site
 
+from pyve_web.health import HealthcheckView
 from pyve_web.pyve_site.views import EventsICalFeedView
 
 
@@ -44,6 +49,7 @@ def set_language(request):
 
 
 urlpatterns = [
+    path('healthz/', HealthcheckView.as_view(), name='healthcheck'),
     path(f'{os.environ["DJANGO_ADMIN_URL_PATH"]}/', admin.site.urls),
     path(f'{os.environ["WAGTAIL_ADMIN_URL_PATH"]}/', include(wagtailadmin_urls)),
     path('documents/', include(wagtaildocs_urls)),

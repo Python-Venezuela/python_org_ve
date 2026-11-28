@@ -38,7 +38,7 @@ El proyecto requiere Python 3.14 o superior y usa [uv](https://docs.astral.sh/uv
 | Gunicorn | `run_wsgi_server` | `run_wsgi_server_docker` |
 | Granian | `run_granian_wsgi_server` | `run_granian_wsgi_server_docker` |
 
-Todos aceptan `--host`, `--port`, `--workers` y `--threads`. Por defecto escuchan en el puerto `8000`, en `127.0.0.1` sin Docker y en `0.0.0.0` con el comando para Docker. El número de procesos se ajusta a las CPU disponibles, con un máximo de dos, y se usan dos hilos por proceso. Por ejemplo:
+Todos aceptan `--host`, `--port`, `--workers` y `--threads`. Por defecto escuchan en el puerto `8000`, en `127.0.0.1` sin Docker y en `0.0.0.0` con el comando para Docker. Si existe la variable `PORT`, ese es el puerto. `WEB_WORKERS` y `WEB_THREADS` cambian el número de procesos e hilos; si no están definidas, el número de procesos se ajusta a las CPU disponibles, con un máximo de dos, y se usan dos hilos por proceso. Por ejemplo:
 
 ```bash
 uv run run_wsgi_server --host 127.0.0.1 --port 8001 --workers 2 --threads 4
@@ -46,7 +46,7 @@ uv run run_wsgi_server --host 127.0.0.1 --port 8001 --workers 2 --threads 4
 
 Los valores de `--workers` y `--threads` deben ser enteros positivos; ajústalos según la carga y la memoria disponible. En Granian, `--threads` configura los hilos bloqueantes de WSGI.
 
-La imagen Docker inicia Gunicorn en `0.0.0.0:8000`. No ejecuta migraciones ni recopila archivos estáticos al arrancar: realiza estas tareas por separado antes de servir tráfico. Durante el build sí deja `pyve.css` y `pyve.js` en `pyve_web/static/pyve_web/bundle` dentro de la imagen para que `collectstatic` lo encuentre. Node no queda instalado en la imagen que sirve el sitio.
+La imagen Docker inicia Granian en `0.0.0.0` y en el puerto de `PORT` (8000 si no está definida). Es una sola imagen para los dos despliegues y un solo comando, `run_granian_wsgi_server_docker`. No trae `DJANGO_SETTINGS_MODULE` adentro: lo pone el archivo de Fly de cada app. `fly.dev.toml` es desarrollo (`pyve_web.settings.dev`) y `fly.prod.toml` es producción (`pyve_web.settings.prod`). Los dos se despliegan con `--config`. No hay un `fly.toml` por defecto. El mismo valor lo ven Granian, `run_release` y `manage.py`. Si la variable no está, `manage.py` y `wsgi.py` usan dev. El sitio de desarrollo pide contraseña HTTP cuando existen `DEV_BASIC_AUTH_USER` y `DEV_BASIC_AUTH_PASSWORD`. La producción no. No ejecuta migraciones ni recopila archivos estáticos al construir la imagen ni al arrancar el proceso: `run_release` lo hace en el despliegue, cuando ya existen los secretos de la base de datos y de DigitalOcean Spaces. El CSS y el JS compilados entran con el resto del código, desde `pyve_web/static/pyve_web/bundle`. La imagen no corre Node. El staging en Fly.io está descrito en `docs/deploy-flyio.md`.
 
 ### Estilos
 
@@ -64,7 +64,7 @@ Django sigue enlazando esos mismos dos archivos. Antes de las pruebas o de `coll
 cd pyve_styles && corepack enable && yarn install --immutable && yarn build
 ```
 
-Eso escribe `pyve_web/static/pyve_web/bundle/assets/pyve.css` y `assets/pyve.js`. No se versionan. Newsreader, Source Sans 3 y JetBrains Mono llegan desde Google Fonts. `fonts.bunny.net` es un reemplazo directo del host si se prefiere.
+Eso escribe `pyve_web/static/pyve_web/bundle/assets/pyve.css` y `assets/pyve.js`. Esos archivos van en el repositorio, y la imagen Docker los copia tal cual. Newsreader, Source Sans 3 y JetBrains Mono llegan desde Google Fonts. `fonts.bunny.net` es un reemplazo directo del host si se prefiere.
 
 Tanto los servidores como `manage.py` usan la configuración de desarrollo por defecto. Para producción, establece `DJANGO_SETTINGS_MODULE=pyve_web.settings.prod` y configura las variables requeridas para la base de datos, el correo y el almacenamiento antes de ejecutar, por ejemplo, `uv run python manage.py migrate --noinput` y `uv run python manage.py collectstatic --noinput`. Consulta `pyve_web/settings/base.py` y `pyve_web/settings/prod.py` para conocer las variables necesarias.
 
