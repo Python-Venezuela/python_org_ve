@@ -1,3 +1,18 @@
+# Build the public CSS and JS. Node does not stay in the runtime image.
+FROM node:22-slim AS styles
+
+WORKDIR /app
+
+COPY pyve_styles/package.json pyve_styles/package-lock.json pyve_styles/
+RUN npm ci --prefix pyve_styles
+
+COPY pyve_styles/ pyve_styles/
+COPY pyve_web/templates pyve_web/templates
+COPY pyve_web/pyve_site pyve_web/pyve_site
+COPY pyve_web/pyve_subscribers pyve_web/pyve_subscribers
+COPY pyve_web/pyve_users pyve_web/pyve_users
+RUN npm run build --prefix pyve_styles
+
 # Use a Python version compatible with pyproject.toml and uv.lock.
 FROM python:3.15-slim-bookworm
 
@@ -14,11 +29,9 @@ EXPOSE 8000
 ENV PYTHONUNBUFFERED=1 \
     PATH="/app/.venv/bin:$PATH"
 
-# Install system packages required by Wagtail, Django, and the Tailwind CLI download.
+# Install system packages required by Wagtail and Django.
 RUN apt-get update --yes --quiet && apt-get install --yes --quiet --no-install-recommends \
     build-essential \
-    ca-certificates \
-    curl \
     libpq-dev \
     libmariadb-dev \
     libjpeg62-turbo-dev \
@@ -40,22 +53,8 @@ COPY --chown=python_org_ve:python_org_ve . .
 # Install the project and its default web dependencies from the lockfile.
 RUN uv sync --locked --no-dev
 
-# Compile the public stylesheet with the Tailwind standalone CLI.
-# Node is not installed in this image. The CLI is removed after the build;
-# collectstatic publishes the CSS file that this step writes.
-ARG TAILWIND_VERSION=4.3.5
-RUN arch="$(dpkg --print-architecture)" \
- && case "$arch" in \
-      amd64) tw_arch="x64" ;; \
-      arm64) tw_arch="arm64" ;; \
-      *) echo "unsupported architecture: $arch" && exit 1 ;; \
-    esac \
- && curl -fsSL -o /tmp/tailwindcss \
-      "https://github.com/tailwindlabs/tailwindcss/releases/download/v${TAILWIND_VERSION}/tailwindcss-linux-${tw_arch}" \
- && chmod +x /tmp/tailwindcss \
- && /tmp/tailwindcss --input /app/tailwind/input.css --output /app/pyve_web/static/pyve_web/css/pyve_web.css --minify \
- && chown python_org_ve:python_org_ve /app/pyve_web/static/pyve_web/css/pyve_web.css \
- && rm /tmp/tailwindcss
+# The Vite build is produced in the styles stage. collectstatic reads it from disk.
+COPY --from=styles --chown=python_org_ve:python_org_ve /app/pyve_styles/dist /app/pyve_styles/dist
 
 # Use user "python_org_ve" to run the application.
 USER python_org_ve

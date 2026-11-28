@@ -1,5 +1,6 @@
 """Rendering tests for the public design system and the home page blocks."""
 
+import json
 from datetime import date
 
 from django.conf import settings
@@ -111,8 +112,12 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertNotContains(response=response, text='autoplay')
         self.assertNotContains(response=response, text='bootstrap')
         self.assertNotContains(response=response, text='cdn.jsdelivr.net')
-        self.assertNotContains(response=response, text='fonts.googleapis.com')
-        self.assertContains(response=response, text='/static/pyve_web/css/pyve_web.css')
+        self.assertContains(response=response, text='fonts.googleapis.com')
+        self.assertContains(response=response, text='fonts.gstatic.com')
+        manifest = json.loads((settings.BASE_DIR / 'pyve_styles/dist/manifest.json').read_text(encoding='utf-8'))
+        asset = manifest['src/main.js']['file']
+        self.assertContains(response=response, text=f'/static/pyve_styles/{asset}')
+        self.assertNotContains(response=response, text='/static/pyve_web/css/pyve_web.css')
 
     def test_streamfield_blocks_replace_the_fallback_copy(self) -> None:
         """Editor-built sections render, and the waiting-page copy stays out."""
@@ -192,8 +197,8 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='href="/acerca/"')
 
     def test_compiled_stylesheet_includes_the_design_system(self) -> None:
-        """The CSS file committed for collectstatic contains the shared components."""
-        css = (settings.PROJECT_DIR / 'static/pyve_web/css/pyve_web.css').read_text(encoding='utf-8')
+        """The stylesheet Vite compiles still defines the shared components."""
+        css = (settings.BASE_DIR / 'pyve_styles/src/main.css').read_text(encoding='utf-8')
         self.assertIn('.btn-primary', css)
         self.assertIn('--paper', css)
 

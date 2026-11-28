@@ -95,6 +95,8 @@ Thumbs.db
 
 # Dependency directories (if you keep them in repo - rare nowadays)
 node_modules/
+pyve_styles/node_modules/
+pyve_styles/dist/
 bower_components/
 
 # Database backups & logs

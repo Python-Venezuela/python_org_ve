@@ -1,4 +1,4 @@
-{% load static wagtailcore_tags wagtailuserbar i18n seo_tags site_tags navigation_tags %}
+{% load static wagtailcore_tags wagtailuserbar i18n seo_tags site_tags navigation_tags django_vite %}
 
 <!doctype html>
 <html lang="{{ LANGUAGE_CODE }}">
@@ -48,12 +48,15 @@
     {% endif %}
 
     <link rel="icon" type="image/png" href="{% static 'pyve_web/assets/pyve_logo_256.png' %}">
-    <link rel="preload" href="{% static 'pyve_web/fonts/source-sans-3-latin-400-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{% static 'pyve_web/fonts/newsreader-latin-600-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    {# fonts.bunny.net is a drop-in swap of fonts.googleapis.com and fonts.gstatic.com. #}
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,600;1,6..72,500&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
 
     {% block extra_head %}{% endblock %}
 
-    <link rel="stylesheet" href="{% static 'pyve_web/css/pyve_web.css' %}">
+    {% vite_hmr_client %}
+    {% vite_asset 'src/main.js' %}
 
     {% block extra_css %}{% endblock %}
 
@@ -74,8 +77,6 @@
 </main>
 
 {% include "components/footer.html" %}
-
-<script src="{% static 'pyve_web/js/pyve_web.js' %}" defer></script>
 
 {% if not user.is_staff %}
     <!-- Google tag (gtag.js) -->

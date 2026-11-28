@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.postgres',
     'debug_toolbar',
+    'django_vite',
     'django_countries',
     'pyve_web.pyve_users',
     'pyve_web.pyve_subscribers',
@@ -135,7 +136,26 @@ STATICFILES_FINDERS = [
 
 STATICFILES_DIRS = [
     PROJECT_DIR.joinpath('static'),
+    ('pyve_styles', BASE_DIR / 'pyve_styles' / 'dist'),
 ]
+
+# Vite's dev server is opt-in. Production reads the built manifest from disk.
+DJANGO_VITE_DEV_MODE = os.environ.get('DJANGO_VITE_DEV_MODE', 'False') in (
+    'True',
+    'true',
+    '1',
+    'yes',
+    'y',
+)
+VITE_MANIFEST_PATH = BASE_DIR / 'pyve_styles' / 'dist' / 'manifest.json'
+VITE_STATIC_PREFIX = 'pyve_styles'
+DJANGO_VITE = {
+    'default': {
+        'dev_mode': DJANGO_VITE_DEV_MODE,
+        'manifest_path': VITE_MANIFEST_PATH,
+        'static_url_prefix': VITE_STATIC_PREFIX,
+    },
+}
 
 STATIC_ROOT = BASE_DIR / 'static'
 STATIC_URL = '/static/'

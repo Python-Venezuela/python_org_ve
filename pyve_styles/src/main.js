@@ -1,0 +1,87 @@
+import './main.css'
+
+// Opens the site navigation on small screens. Desktop CSS shows the links either way.
+class MobileNavigation {
+  constructor(button, panel) {
+    this.button = button
+    this.panel = panel
+    this.desktop = window.matchMedia('(min-width: 768px)')
+    this.sync()
+    this.desktop.addEventListener('change', () => this.sync())
+    this.button.addEventListener('click', () => this.toggle())
+  }
+
+  sync() {
+    if (this.desktop.matches) {
+      this.panel.classList.add('is-open')
+      this.button.setAttribute('aria-expanded', 'true')
+      return
+    }
+    this.panel.classList.remove('is-open')
+    this.button.setAttribute('aria-expanded', 'false')
+  }
+
+  toggle() {
+    if (this.desktop.matches) {
+      return
+    }
+    const open = this.button.getAttribute('aria-expanded') !== 'true'
+    this.button.setAttribute('aria-expanded', String(open))
+    this.panel.classList.toggle('is-open', open)
+  }
+}
+
+const navButton = document.querySelector('[data-nav-toggle]')
+const navPanel = document.getElementById('site-nav-panel')
+if (navButton && navPanel) {
+  new MobileNavigation(navButton, navPanel)
+}
+
+// Remembers the light or dark choice and keeps the header buttons in sync.
+class ThemeToggle {
+  constructor(buttons) {
+    this.buttons = Array.from(buttons)
+    this.root = document.documentElement
+    this.buttons.forEach((button) => {
+      button.addEventListener('click', () => this.flip())
+    })
+    this.sync()
+  }
+
+  isDark() {
+    return this.root.classList.contains('dark')
+  }
+
+  sync() {
+    const dark = this.isDark()
+    this.buttons.forEach((button) => {
+      button.setAttribute('aria-pressed', dark ? 'true' : 'false')
+      const label = button.getAttribute(dark ? 'data-label-dark' : 'data-label-light')
+      if (label) {
+        button.setAttribute('aria-label', label)
+      }
+    })
+    const themeColor = document.querySelector('meta[name="theme-color"]')
+    if (themeColor) {
+      themeColor.setAttribute('content', dark ? '#141210' : '#f3efe4')
+    }
+  }
+
+  flip() {
+    const next = this.isDark() ? 'light' : 'dark'
+    this.root.classList.toggle('dark', next === 'dark')
+    try {
+      localStorage.setItem(ThemeToggle.STORAGE_KEY, next)
+    } catch (error) {
+      // Private browsing can refuse storage. The choice still applies for this visit.
+    }
+    this.sync()
+  }
+}
+
+ThemeToggle.STORAGE_KEY = 'pyve-theme'
+
+const themeButtons = document.querySelectorAll('[data-theme-toggle]')
+if (themeButtons.length) {
+  new ThemeToggle(themeButtons)
+}

@@ -11,6 +11,7 @@ web = [
     "django>=6.0.1",
     "wagtail>=7.2.1",
     "django-debug-toolbar>=6.1.0",
+    "django-vite>=3.2.0,<4",
     "django-storages[s3]>=1.14.6",
     "dj-database-url>=3.1.0",
     "psycopg[binary,pool]>=3.3.2",
