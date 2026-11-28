@@ -21,10 +21,10 @@ export default defineConfig({
     rollupOptions: {
       input: 'src/main.js',
       output: {
-        // Compiled script and stylesheet are pyve-<hash>, not the source filename.
-        entryFileNames: 'assets/pyve-[hash].js',
-        chunkFileNames: 'assets/pyve-[hash].js',
-        assetFileNames: 'assets/pyve-[hash][extname]',
+        // Compiled script and stylesheet keep these names on every build.
+        entryFileNames: 'assets/pyve.js',
+        chunkFileNames: 'assets/pyve.js',
+        assetFileNames: 'assets/pyve[extname]',
       },
     },
   },
