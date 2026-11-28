@@ -2,11 +2,11 @@
 # Despliega con: fly deploy --config fly.dev.toml
 # No hay fly.toml a propósito, para que `fly deploy` sin -c no elija una app.
 # La producción está en fly.prod.toml y no se despliega sola.
-# Miami es la región de Fly más cercana a Venezuela. Ashburn (iad) queda
-# como alternativa si mia no tiene capacidad.
+# Dallas (dfw). Miami (mia) ya no acepta máquinas nuevas.
+# Ashburn (iad) queda como alternativa si Dallas no tiene capacidad.
 
 app = 'python-org-ve-dev'
-primary_region = 'mia'
+primary_region = 'dfw'
 console_command = 'python /app/manage.py shell'
 kill_signal = 'SIGTERM'
 kill_timeout = 20
