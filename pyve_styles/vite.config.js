@@ -20,6 +20,12 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: 'src/main.js',
+      output: {
+        // Compiled script and stylesheet are pyve-<hash>, not the source filename.
+        entryFileNames: 'assets/pyve-[hash].js',
+        chunkFileNames: 'assets/pyve-[hash].js',
+        assetFileNames: 'assets/pyve-[hash][extname]',
+      },
     },
   },
 })
