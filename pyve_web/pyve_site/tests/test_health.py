@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from django.test import SimpleTestCase, override_settings
 
-from entrypoints import ContainerHealthcheck, cli_run_healthcheck
+from entrypoints import cli_run_healthcheck, healthcheck_status
 from pyve_web.health import HEALTHCHECK_BODY
 
 
@@ -81,7 +81,7 @@ class ContainerHealthcheckTests(SimpleTestCase):
         server = self.listen(status_code=200)
         port = server.server_address[1]
         try:
-            self.assertEqual(ContainerHealthcheck(port=port).run(), 0)
+            self.assertEqual(healthcheck_status(port=port), 0)
             with patch.dict(os.environ, {'PORT': str(port)}):
                 with self.assertRaises(SystemExit) as raised:
                     cli_run_healthcheck()
@@ -95,7 +95,7 @@ class ContainerHealthcheckTests(SimpleTestCase):
         server = self.listen(status_code=500)
         port = server.server_address[1]
         try:
-            self.assertEqual(ContainerHealthcheck(port=port).run(), 1)
+            self.assertEqual(healthcheck_status(port=port), 1)
             with patch.dict(os.environ, {'PORT': str(port)}):
                 with self.assertRaises(SystemExit) as raised:
                     cli_run_healthcheck()
@@ -103,4 +103,4 @@ class ContainerHealthcheckTests(SimpleTestCase):
         finally:
             server.shutdown()
             server.server_close()
-        self.assertEqual(ContainerHealthcheck(port=9).run(), 1)
+        self.assertEqual(healthcheck_status(port=9), 1)

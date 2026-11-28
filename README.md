@@ -37,6 +37,8 @@ El proyecto requiere Python 3.14 o superior y usa [uv](https://docs.astral.sh/uv
 | --- | --- | --- |
 | Gunicorn | `run_wsgi_server` | `run_wsgi_server_docker` |
 | Granian | `run_granian_wsgi_server` | `run_granian_wsgi_server_docker` |
+| Granian, ajustes de dev | | `run_granian_dev` |
+| Granian, ajustes de prod | | `run_granian_prod` |
 
 Todos aceptan `--host`, `--port`, `--workers` y `--threads`. Por defecto escuchan en el puerto `8000`, en `127.0.0.1` sin Docker y en `0.0.0.0` con el comando para Docker. Si existe la variable `PORT`, ese es el puerto. `WEB_WORKERS` y `WEB_THREADS` cambian el número de procesos e hilos; si no están definidas, el número de procesos se ajusta a las CPU disponibles, con un máximo de dos, y se usan dos hilos por proceso. Por ejemplo:
 
@@ -46,7 +48,7 @@ uv run run_wsgi_server --host 127.0.0.1 --port 8001 --workers 2 --threads 4
 
 Los valores de `--workers` y `--threads` deben ser enteros positivos; ajústalos según la carga y la memoria disponible. En Granian, `--threads` configura los hilos bloqueantes de WSGI.
 
-La imagen Docker inicia Granian en `0.0.0.0` y en el puerto de `PORT` (8000 si no está definida). Es una sola imagen para los dos despliegues: no trae `DJANGO_SETTINGS_MODULE` adentro. Fly la arranca con `pyve_web.settings.dev` y el Linode con `pyve_web.settings.prod`. No ejecuta migraciones ni recopila archivos estáticos al construir la imagen ni al arrancar el proceso: el comando `run_release` lo hace en el despliegue, cuando ya existen los secretos de la base de datos y de DigitalOcean Spaces. El CSS y el JS compilados entran con el resto del código, desde `pyve_web/static/pyve_web/bundle`. La imagen no corre Node. El staging en Fly.io está descrito en `docs/deploy-flyio.md`.
+La imagen Docker inicia Granian en `0.0.0.0` y en el puerto de `PORT` (8000 si no está definida). Es una sola imagen para los dos despliegues: no trae `DJANGO_SETTINGS_MODULE` adentro. Fly arranca `run_granian_dev`, que fija `pyve_web.settings.dev`, y el release es `run_release_dev`. El Linode arranca `run_granian_prod`, que fija `pyve_web.settings.prod`, y el release es `run_release_prod`. No ejecuta migraciones ni recopila archivos estáticos al construir la imagen ni al arrancar el proceso: el comando de release lo hace en el despliegue, cuando ya existen los secretos de la base de datos y de DigitalOcean Spaces. El CSS y el JS compilados entran con el resto del código, desde `pyve_web/static/pyve_web/bundle`. La imagen no corre Node. El staging en Fly.io está descrito en `docs/deploy-flyio.md`.
 
 ### Estilos
 
