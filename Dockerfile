@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 
 # Python 3.14 sobre Debian 13 (trixie), la suite estable de ahora.
-# El CSS se arma en la etapa styles, antes de runtime. Node no queda
-# en la imagen que sirve el sitio.
+# El CSS y el JS ya están en pyve_web/static/pyve_web/bundle. La imagen
+# los copia con el resto del código. No hay una etapa de Node.
 
 FROM python:3.14-slim-trixie AS python-deps
 
@@ -38,21 +38,6 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 RUN msgfmt pyve_web/locale/es/LC_MESSAGES/django.po -o pyve_web/locale/es/LC_MESSAGES/django.mo \
     && msgfmt pyve_web/locale/en/LC_MESSAGES/django.po -o pyve_web/locale/en/LC_MESSAGES/django.mo
 
-# Compila el CSS y el JS públicos. Node no se queda en la imagen final.
-FROM node:22-slim AS styles
-
-WORKDIR /app
-
-COPY pyve_styles/package.json pyve_styles/yarn.lock pyve_styles/.yarnrc.yml pyve_styles/
-RUN corepack enable && corepack yarn --cwd pyve_styles install --immutable
-
-COPY pyve_styles/ pyve_styles/
-COPY pyve_web/templates pyve_web/templates
-COPY pyve_web/pyve_site pyve_web/pyve_site
-COPY pyve_web/pyve_subscribers pyve_web/pyve_subscribers
-COPY pyve_web/pyve_users pyve_web/pyve_users
-RUN corepack yarn --cwd pyve_styles build
-
 FROM python:3.14-slim-trixie AS runtime
 
 RUN apt-get update --yes --quiet \
@@ -65,9 +50,6 @@ RUN apt-get update --yes --quiet \
 WORKDIR /app
 
 COPY --from=python-deps --chown=python_org_ve:python_org_ve /app /app
-
-# El CSS y el JS compilados salen de la etapa styles. collectstatic los lee del disco.
-COPY --from=styles --chown=python_org_ve:python_org_ve /app/pyve_web/static/pyve_web/bundle /app/pyve_web/static/pyve_web/bundle
 
 # Una sola imagen para los dos despliegues. El módulo de Django no se
 # hornea aquí: Fly pone pyve_web.settings.dev y el Linode pone
