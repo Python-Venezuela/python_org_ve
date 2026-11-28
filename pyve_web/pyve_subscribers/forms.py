@@ -1,21 +1,36 @@
-from django.forms import EmailInput, ModelForm, Select, TextInput, HiddenInput
+"""Formulario para sumarse a la lista de Python Venezuela.
+
+Pide nombre, correo y país. La página que lo pintó queda en un campo oculto de origen.
+"""
+
+from django.forms import EmailInput, HiddenInput, ModelForm, Select, TextInput
 from django.utils.translation import gettext_lazy as _
 
 from pyve_web.pyve_subscribers.models import PyVESubscriberModel
 
 
 class PyVESubscriberModelForm(ModelForm):
+    """Junta nombre, correo y país para la lista de la comunidad."""
+
+    CONTROL_CLASS = 'field-control'
+
     class Meta:
+        """Campos del modelo que se ven en el formulario público."""
+
         model = PyVESubscriberModel
         fields = ['first_name', 'last_name', 'email', 'country', 'source']
         widgets = {
-            'first_name': TextInput(attrs={'class': 'form-control', 'placeholder': _('Nombre'), 'required': True}),
-            'last_name': TextInput(attrs={'class': 'form-control', 'placeholder': _('Apellido'), 'required': True}),
-            'email': EmailInput(
-                attrs={'class': 'form-control', 'placeholder': _('Correo Electrónico'), 'required': True}
+            'first_name': TextInput(
+                attrs={'placeholder': _('Nombre'), 'required': True, 'autocomplete': 'given-name'}
             ),
-            'country': Select(attrs={'class': 'form-control', 'placeholder': _('País'), 'required': True}),
-            'source': HiddenInput(attrs={'class': 'form-control', 'placeholder': _('Origen del suscriptor')}),
+            'last_name': TextInput(
+                attrs={'placeholder': _('Apellido'), 'required': True, 'autocomplete': 'family-name'}
+            ),
+            'email': EmailInput(
+                attrs={'placeholder': _('Correo Electrónico'), 'required': True, 'autocomplete': 'email'}
+            ),
+            'country': Select(attrs={'autocomplete': 'country'}),
+            'source': HiddenInput(),
         }
         labels = {
             'first_name': _('Nombre'),
@@ -23,3 +38,15 @@ class PyVESubscriberModelForm(ModelForm):
             'email': _('Correo Electrónico'),
             'country': _('País'),
         }
+
+    def __init__(self, *args, **kwargs) -> None:
+        """Arma los campos del modelo y les pone el estilo compartido."""
+        super().__init__(*args, **kwargs)
+        self.present_fields()
+
+    def present_fields(self) -> None:
+        """Le pone la clase del sistema visual a cada control visible."""
+        for field in self.fields.values():
+            if isinstance(field.widget, HiddenInput):
+                continue
+            field.widget.attrs['class'] = self.CONTROL_CLASS

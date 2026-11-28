@@ -1,3 +1,9 @@
+"""Ajustes que comparten desarrollo y producción.
+
+Cada entorno importa este archivo y después cambia la base de datos, el correo
+y el almacenamiento que sí va a usar.
+"""
+
 import os
 from pathlib import Path
 
@@ -36,7 +42,6 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'django.contrib.postgres',
     'debug_toolbar',
-    'django_bootstrap5',
     'django_countries',
     'pyve_web.pyve_users',
     'pyve_web.pyve_subscribers',
@@ -47,6 +52,7 @@ MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',
+    'pyve_web.pyve_site.core.locales.LocaleShelfMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'debug_toolbar.middleware.DebugToolbarMiddleware',
@@ -83,7 +89,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'pyve_web.wsgi.application'
 
-# Password validation
+# Validación de contraseñas
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
 
 AUTH_USER_MODEL = 'pyve_users.PyVEUserModel'
@@ -102,7 +108,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-# Internationalization
+# Internacionalización
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
 
 LANGUAGE_CODE = 'es'
@@ -138,8 +144,8 @@ STATIC_URL = '/static/'
 MEDIA_ROOT = BASE_DIR / 'media'
 MEDIA_URL = '/media/'
 
-# Default storage settings
-# See https://docs.djangoproject.com/en/6.0/ref/settings/#std-setting-STORAGES
+# Almacenamiento por defecto
+# https://docs.djangoproject.com/en/6.0/ref/settings/#std-setting-STORAGES
 STORAGES = {
     'default': {
         'BACKEND': 'django.core.files.storage.FileSystemStorage',
@@ -149,13 +155,13 @@ STORAGES = {
     },
 }
 
-# Django sets a maximum of 1000 fields per form by default, but particularly complex page models
-# can exceed this limit within Wagtail's page editor.
+# Django corta en 1000 campos por formulario. En el editor de Wagtail una página
+# complicada se pasa de ese tope.
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 10_000
 
 
 
-# Search
+# Búsqueda
 # https://docs.wagtail.org/en/stable/topics/search/backends.html
 WAGTAILSEARCH_BACKENDS = {
     'default': {
@@ -163,10 +169,10 @@ WAGTAILSEARCH_BACKENDS = {
     }
 }
 
-# Allowed file extensions for documents in the document library.
-# This can be omitted to allow all files, but note that this may present a security risk
-# if untrusted users are allowed to upload files -
-# see https://docs.wagtail.org/en/stable/advanced_topics/deploying.html#user-uploaded-files
+# Extensiones permitidas en la biblioteca de documentos.
+# Si se quita, entra cualquier archivo, y eso es un riesgo cuando sube gente
+# que no es de confianza.
+# https://docs.wagtail.org/en/stable/advanced_topics/deploying.html#user-uploaded-files
 WAGTAILDOCS_EXTENSIONS = ['csv', 'docx', 'key', 'odt', 'pdf', 'pptx', 'rtf', 'txt', 'xlsx', 'zip']
 
 

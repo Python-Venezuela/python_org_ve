@@ -21,7 +21,7 @@ IS_DEV = True
 SECRET_KEY = os.environ['DEV_SECRET_KEY']
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 
-# sqlite...
+# sqlite, dejado aquí por si hace falta en local
 
 # DATABASES = {
 #     'default': {
@@ -40,8 +40,8 @@ DATABASES = {
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 EMAIL_SUBJECT_PREFIX = '[PyVE DEV ADMIN] '
 
-# Base URL to use when referring to full URLs within the Wagtail admin backend -
-# e.g. in notification emails. Don't include '/admin' or a trailing slash
+# URL base del admin de Wagtail cuando hay que armar un enlace completo,
+# por ejemplo en un correo. Sin /admin y sin barra al final.
 WAGTAILADMIN_BASE_URL = 'https://dev.python.org.ve'
 WAGTAIL_SITE_NAME = '[PyVE DEV] Python Venezuela'
 

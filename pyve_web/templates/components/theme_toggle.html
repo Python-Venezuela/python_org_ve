@@ -1,0 +1,13 @@
+{% load i18n %}
+{% trans "Activar tema oscuro" as label_light %}
+{% trans "Activar tema claro" as label_dark %}
+<button type="button"
+        class="theme-toggle"
+        data-theme-toggle
+        data-label-light="{{ label_light }}"
+        data-label-dark="{{ label_dark }}"
+        aria-pressed="false"
+        aria-label="{{ label_light }}">
+    <span class="theme-icon theme-icon-moon">{% include "components/icon.html" with name="moon" %}</span>
+    <span class="theme-icon theme-icon-sun">{% include "components/icon.html" with name="sun" %}</span>
+</button>

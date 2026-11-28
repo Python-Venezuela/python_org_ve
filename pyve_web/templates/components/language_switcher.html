@@ -1,0 +1,25 @@
+{% load i18n navigation_tags %}
+{% get_current_language as LANGUAGE_CODE %}
+{% get_available_languages as LANGUAGES %}
+
+<div class="language-switcher" role="group" aria-label="{% trans 'Idioma' %}">
+    {% for lang_code, lang_name in LANGUAGES %}
+        {% if lang_code == LANGUAGE_CODE %}
+            <span class="language-option is-current" aria-current="true">
+                <span aria-hidden="true">{{ lang_code|upper }}</span>
+                <span class="sr-only">{{ lang_name }}</span>
+            </span>
+        {% else %}
+            <form action="{% url 'set_language' %}" method="post">
+                {% csrf_token %}
+                {% translation_target lang_code as translated_url %}
+                <input name="next" type="hidden" value="{{ translated_url }}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
+                <input name="language" type="hidden" value="{{ lang_code }}">
+                <button type="submit" class="language-option">
+                    <span aria-hidden="true">{{ lang_code|upper }}</span>
+                    <span class="sr-only">{{ lang_name }}</span>
+                </button>
+            </form>
+        {% endif %}
+    {% endfor %}
+</div>

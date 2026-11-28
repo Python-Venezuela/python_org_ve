@@ -1,0 +1,13 @@
+{% load i18n %}
+<article class="event-card">
+    {% if when %}<p class="event-when">{{ when }}</p>{% endif %}
+    <h3>{{ title }}</h3>
+    {% if where %}<p>{{ where }}</p>{% endif %}
+    {% if summary %}<p>{{ summary }}</p>{% endif %}
+    {% if url %}
+        {% trans "Ver detalle" as default_label %}
+        <p class="mt-4">
+            {% include "components/button.html" with label=link_label|default:default_label url=url variant="secondary" %}
+        </p>
+    {% endif %}
+</article>

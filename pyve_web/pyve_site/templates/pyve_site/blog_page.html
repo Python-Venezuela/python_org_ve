@@ -1,61 +1,19 @@
-{% extends "base.html" %}
-{% load static wagtailcore_tags wagtailimages_tags i18n %}
-
+{% extends "skeleton.html" %}
+{% load i18n %}
 
 {% block content %}
-    <main class="py-5">
-        <div class="container">
-            <header class="text-center mb-5 animate-up">
-                <h1 class="display-4 fw-bold mb-3">{% trans "Nuestro" %} <span
-                        class="python-gradient-text">{% trans "Blog" %}</span></h1>
-                <p class="lead text-muted">{% trans "Noticias, tutoriales y artículos sobre la comunidad Python en Venezuela." %}</p>
-            </header>
-
-            <div class="row g-4">
-                {% for post in page.get_children.live.public.specific %}
-                    <div class="col-md-6 col-lg-4 animate-up delay-{{ forloop.counter|add:0 }}">
-                        <article class="blog-card">
-                            {% if post.featured_image %}
-                                <div class="blog-card-img-wrapper">
-                                    {% image post.featured_image fill-800x450 as img %}
-                                    <img src="{{ img.url }}" alt="{{ img.alt }}" class="blog-card-img">
-                                </div>
-                            {% endif %}
-                            <div class="p-4">
-                                <div class="blog-post-meta d-flex align-items-center justify-content-between mb-3">
-                                    <div>
-                                        <i class="bi bi-calendar3 me-2"></i> {{ post.publish_date|date:"d M, Y" }}
-                                    </div>
-                                    {% if post.owner %}
-                                        <div class="d-flex align-items-center">
-                                            {% if post.owner.wagtail_userprofile.avatar %}
-                                                <img src="{{ post.owner.wagtail_userprofile.avatar.url }}" alt="{{ post.owner.get_full_name|default:post.owner.username }}" class="author-avatar">
-                                            {% endif %}
-                                            <small>{{ post.owner.get_full_name|default:post.owner.username }}</small>
-                                        </div>
-                                    {% endif %}
-                                </div>
-                                <h2 class="h4 fw-bold mb-3">
-                                    <a href="{% pageurl post %}" class="text-decoration-none text-dark">
-                                        {{ post.title }}
-                                    </a>
-                                </h2>
-                                <p class="text-muted mb-4">
-                                    {{ post.excerpt|richtext|striptags|truncatewords:20 }}
-                                </p>
-                                <a href="{% pageurl post %}"
-                                   class="btn btn-link p-0 text-decoration-none fw-bold text-primary">
-                                    {% trans "Leer más" %} <i class="bi bi-arrow-right ms-1"></i>
-                                </a>
-                            </div>
-                        </article>
-                    </div>
-                {% empty %}
-                    <div class="col-12 text-center py-5">
-                        <p class="lead text-muted">{% trans "Próximamente estaremos publicando contenido increíble. ¡Vuelve pronto!" %}</p>
-                    </div>
-                {% endfor %}
-            </div>
+    <div class="mx-auto w-full max-w-6xl px-5 py-16">
+        <header class="section-header">
+            <p class="eyebrow">Python Venezuela</p>
+            <h1 class="page-title">{% trans "Blog" %}</h1>
+            <p class="section-intro">{% trans "Noticias, tutoriales y artículos sobre la comunidad Python en Venezuela." %}</p>
+        </header>
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {% for post in page.get_posts %}
+                {% include "pyve_site/includes/post_card.html" with post=post heading_level="h2" %}
+            {% empty %}
+                <p class="empty-note">{% trans "Todavía no hay artículos publicados. Vuelve pronto." %}</p>
+            {% endfor %}
         </div>
-    </main>
+    </div>
 {% endblock %}

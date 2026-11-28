@@ -1,0 +1,15 @@
+<aside class="callout">
+    {% if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}
+    {% if title %}<h2>{{ title }}</h2>{% endif %}
+    {% if text %}<div class="callout-text">{{ text }}</div>{% endif %}
+    {% if stats %}
+        <dl class="stat-grid">
+            {% for stat in stats %}
+                <div>
+                    <dt>{{ stat.value }}</dt>
+                    <dd>{{ stat.label }}{% if stat.detail %} {{ stat.detail }}{% endif %}</dd>
+                </div>
+            {% endfor %}
+        </dl>
+    {% endif %}
+</aside>

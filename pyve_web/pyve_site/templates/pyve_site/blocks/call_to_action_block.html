@@ -1,0 +1,12 @@
+<section class="band"{% if value.anchor %} id="{{ value.anchor|slugify }}"{% endif %}>
+    <div class="mx-auto w-full max-w-6xl px-5">
+        <div class="callout">
+            {% if value.eyebrow %}<p class="eyebrow">{{ value.eyebrow }}</p>{% endif %}
+            <h2>{{ value.title }}</h2>
+            {% if value.text %}<p class="callout-text">{{ value.text }}</p>{% endif %}
+            <p class="mt-6">
+                {% include "components/button.html" with label=value.button_label url=value.button_url variant="primary" %}
+            </p>
+        </div>
+    </div>
+</section>

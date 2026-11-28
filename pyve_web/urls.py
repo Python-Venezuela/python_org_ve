@@ -32,7 +32,7 @@ def robots_txt(request):
 
 def set_language(request):
     next_url = request.POST.get('next', request.GET.get('next', ''))
-    # Unprefixed utility URLs activate the default language, even for an English next URL.
+    # Las URLs de utilidad sin prefijo activan el idioma por defecto, aunque el next venga en inglés.
     source_language = translation.get_language_from_path(next_url) or settings.LANGUAGE_CODE
     with translation.override(source_language):
         return django_set_language(request)
@@ -53,15 +53,14 @@ if settings.DEBUG:
     from django.conf.urls.static import static
     from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 
-    # Serve static and media files from development server
+    # En desarrollo, Django sirve estáticos y media.
     urlpatterns += staticfiles_urlpatterns()
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 urlpatterns += i18n_patterns(
     path('subscribers/', include('pyve_web.pyve_subscribers.urls', namespace='pyve_subscribers')),
-    # For anything not caught by a more specific rule above, hand over to
-    # Wagtail's page serving mechanism. This should be the last pattern in
-    # the list:
+    # Lo que no agarró una regla de más arriba se lo queda Wagtail.
+    # Tiene que ser el último patrón de la lista:
     path('', include(wagtail_urls)),
     prefix_default_language=False,
 )

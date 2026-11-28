@@ -1,7 +1,9 @@
-from datetime import date
-from importlib.metadata import PackageNotFoundError, version
+"""Pruebas de las páginas públicas, el SEO y el cambio de idioma."""
+
 import json
 import re
+from datetime import date
+from importlib.metadata import PackageNotFoundError, version
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
@@ -17,52 +19,50 @@ from pyve_web.pyve_site.models import PyVEBlogPageModel, PyVEBlogPostPageModel, 
 
 
 class SEOTests(TestCase):
-    def setUp(self):
-        # Create a Wagtail home page
+    """La portada por defecto deja ver las etiquetas que lee un buscador."""
+
+    def setUp(self) -> None:
+        """Publica una portada y la deja como sitio por defecto."""
         self.root_page = Page.objects.get(id=1)
         self.home_page = PyVEHomePageModel(
             title='Home',
             slug='home-page',
         )
         self.root_page.add_child(instance=self.home_page)
-
-        # Set it as the site root
-        Site.objects.all().delete()  # Remove default site
+        Site.objects.all().delete()
         Site.objects.create(hostname='localhost', root_page=self.home_page, is_default_site=True, port=80)
 
-    def test_homepage_seo_meta_tags(self):
+    def test_homepage_seo_meta_tags(self) -> None:
+        """La portada tiene título, descripción y etiquetas para redes."""
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
-
-        # Check title
         self.assertContains(response, '<title>Python Venezuela - Comunidad Venezolana de Pythonistas</title>', html=True)
-
-        # Check meta description
         self.assertContains(response, 'name="description"')
-
-        # Check Open Graph tags
         self.assertContains(response, 'property="og:title"')
         self.assertContains(response, 'property="og:description"')
         self.assertContains(response, 'property="og:image"')
-
-        # Check JSON-LD
         self.assertContains(response, 'type="application/ld+json"')
         self.assertContains(response, '"@type": "Organization"')
 
-    def test_robots_txt(self):
+    def test_robots_txt(self) -> None:
+        """robots.txt nombra un user agent y apunta al sitemap."""
         response = self.client.get('/robots.txt')
         self.assertEqual(response.status_code, 200)
         self.assertIn('User-agent: *', response.content.decode())
         self.assertIn('Sitemap:', response.content.decode())
 
-    def test_sitemap_xml(self):
+    def test_sitemap_xml(self) -> None:
+        """El sitemap usa el namespace XML de siempre."""
         response = self.client.get('/sitemap.xml')
         self.assertEqual(response.status_code, 200)
         self.assertIn('http://www.sitemaps.org/schemas/sitemap/0.9', response.content.decode())
 
 
 class PageSEOTests(TestCase):
-    def setUp(self):
+    """El título y la descripción que escribe el editor le ganan a los generados."""
+
+    def setUp(self) -> None:
+        """Publica una portada, un blog y un artículo en example.com."""
         root = Page.objects.get(id=1)
         self.home = root.add_child(instance=PyVEHomePageModel(
             title='Home', slug='home-page', seo_title='Custom home title', search_description='Home description',
@@ -75,7 +75,8 @@ class PageSEOTests(TestCase):
             excerpt='<p>Excerpt with <b>formatting</b></p>', publish_date=date(2026, 1, 1),
         ))
 
-    def test_editor_fields_and_canonical_social_metadata(self):
+    def test_editor_fields_and_canonical_social_metadata(self) -> None:
+        """Un query de campaña no reemplaza la URL canónica del artículo."""
         response = self.client.get('/blog/article/?utm_source=test')
         self.assertContains(response, '<title>Search title</title>', html=True)
         self.assertContains(response, '<meta name="description" content="Article description">', html=True)
@@ -85,26 +86,28 @@ class PageSEOTests(TestCase):
         self.assertContains(response, '<meta property="og:type" content="article">', html=True)
         self.assertNotContains(response, 'name="keywords"')
 
-    def test_home_editor_fields_are_not_overridden(self):
+    def test_home_editor_fields_are_not_overridden(self) -> None:
+        """La portada usa el título y la descripción escritos en el editor."""
         response = self.client.get('/')
         self.assertContains(response, '<title>Custom home title</title>', html=True)
         self.assertContains(response, '<meta name="description" content="Home description">', html=True)
 
-    def test_shared_footer_shows_installed_version(self):
-        """Muestra la versión instalada tanto en la portada como en los artículos."""
+    def test_shared_footer_shows_installed_version(self) -> None:
+        """El pie muestra la versión instalada en la portada y en un artículo."""
         installed_version = version('python-venezuela')
         for path in ('/', '/blog/article/'):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertContains(response, f'Python Venezuela · v{installed_version}')
 
-    def test_footer_is_hidden_when_package_metadata_is_unavailable(self):
-        """Evita mostrar una versión inventada si falta la información del paquete."""
+    def test_footer_is_hidden_when_package_metadata_is_unavailable(self) -> None:
+        """El pie se queda callado si no se puede leer la metadata del paquete."""
         with patch('pyve_web.pyve_site.templatetags.site_tags.version', side_effect=PackageNotFoundError):
             response = self.client.get('/')
         self.assertNotContains(response, 'Python Venezuela · v')
 
-    def test_excerpt_fallback_and_safe_article_json(self):
+    def test_excerpt_fallback_and_safe_article_json(self) -> None:
+        """Si falta la descripción de búsqueda, se usa el extracto, y el JSON no se sale de su script."""
         self.post.search_description = ''
         self.post.title = 'Article </script> & more'
         self.post.save()
@@ -117,7 +120,8 @@ class PageSEOTests(TestCase):
         self.assertEqual(article['mainEntityOfPage'], 'https://www.example.com/blog/article/')
         self.assertNotIn('</script>', next(script for script in scripts if 'BlogPosting' in script))
 
-    def test_featured_image_used_for_social_and_article_data(self):
+    def test_featured_image_used_for_social_and_article_data(self) -> None:
+        """La imagen destacada es la que se comparte con el artículo."""
         with TemporaryDirectory(dir=settings.BASE_DIR) as media_root, override_settings(MEDIA_ROOT=media_root):
             image_data = (settings.PROJECT_DIR / 'static/pyve_web/assets/pyve_logo_256.png').read_bytes()
             image = get_image_model().objects.create(
@@ -133,7 +137,8 @@ class PageSEOTests(TestCase):
             article = next(json.loads(script) for script in scripts if 'BlogPosting' in script)
             self.assertEqual(article['image'], image_url)
 
-    def test_only_live_public_translations_are_advertised(self):
+    def test_only_live_public_translations_are_advertised(self) -> None:
+        """Las traducciones ocultas o sin publicar no salen como alternativas."""
         english = Locale.objects.create(language_code='en')
         translated_home = self.home.copy_for_translation(english)
         translated_home.live = True
@@ -157,35 +162,42 @@ class PageSEOTests(TestCase):
         response = self.client.get('/blog/article/')
         self.assertNotContains(response, 'hreflang="en"')
 
-    def test_robots_uses_configured_site(self):
+    def test_robots_uses_configured_site(self) -> None:
+        """robots.txt apunta al sitemap del sitio configurado."""
         response = self.client.get('/robots.txt')
         self.assertContains(response, 'Sitemap: https://www.example.com/sitemap.xml')
 
 
 class InternationalizationTests(TestCase):
-    def setUp(self):
+    """El español es el idioma por defecto, y el inglés vive en /en/."""
+
+    def setUp(self) -> None:
+        """Publica una portada en localhost."""
         root = Page.objects.get(id=1)
         self.home = root.add_child(instance=PyVEHomePageModel(title='Home', slug='home-page'))
         Site.objects.all().delete()
         Site.objects.create(hostname='localhost', root_page=self.home, is_default_site=True, port=80)
 
-    def test_language_configuration(self):
+    def test_language_configuration(self) -> None:
+        """Wagtail traduce los mismos idiomas que Django."""
         self.assertTrue(settings.WAGTAIL_I18N_ENABLED)
         self.assertEqual(settings.WAGTAIL_CONTENT_LANGUAGES, settings.LANGUAGES)
 
-    def test_homepage_uses_url_language(self):
+    def test_homepage_uses_url_language(self) -> None:
+        """El idioma lo decide la URL, no el Accept-Language del navegador."""
         spanish = self.client.get('/', HTTP_ACCEPT_LANGUAGE='en')
         self.assertContains(spanish, '<html lang="es">')
-        self.assertContains(spanish, 'Estamos construyendo algo increíble')
+        self.assertContains(spanish, 'La comunidad pythonista venezolana está viva')
 
         english = self.client.get('/en/', HTTP_ACCEPT_LANGUAGE='es')
         self.assertContains(english, '<html lang="en">')
-        self.assertContains(english, 'We are building something amazing')
+        self.assertContains(english, 'The Venezuelan Python community is alive')
         self.assertContains(english, 'action="/en/subscribers/new/?next=/en/"')
         self.assertContains(english, 'href="/en/"')
         self.assertContains(english, 'href="/en/blog/"')
 
-    def test_language_selector_and_public_routes(self):
+    def test_language_selector_and_public_routes(self) -> None:
+        """El formulario de idioma salta entre / y /en/, e ignora un next de otro sitio."""
         response = self.client.post('/i18n/setlang/', {'language': 'en', 'next': '/'})
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.url, '/en/')
@@ -201,7 +213,8 @@ class InternationalizationTests(TestCase):
         response = self.client.post('/i18n/setlang/', {'language': 'en', 'next': '//evil.example/'})
         self.assertEqual(response.url, '/en/')
 
-    def test_translated_pages_and_featured_posts(self):
+    def test_translated_pages_and_featured_posts(self) -> None:
+        """Cada idioma lista sus propios posts destacados y su propia URL del blog."""
         english_locale = Locale.objects.create(language_code='en')
         english_home = self.home.copy_for_translation(english_locale)
         english_home.live = True

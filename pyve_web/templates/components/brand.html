@@ -1,0 +1,9 @@
+{% load static %}
+{% url 'wagtail_serve' '' as home_url %}
+<a class="brand" href="{{ home_url }}">
+    <img src="{% static 'pyve_web/assets/pyve_logo_256.png' %}" alt="" width="40" height="40">
+    <span>
+        <span class="brand-name">Python Venezuela</span>
+        <span class="flag-rule" aria-hidden="true"></span>
+    </span>
+</a>

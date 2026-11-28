@@ -1,0 +1,39 @@
+{% load i18n navigation_tags %}
+<section class="hero"{% if anchor %} id="{{ anchor|slugify }}"{% endif %}>
+    <div class="mx-auto grid w-full max-w-6xl items-start gap-10 px-5{% if show_signup == "yes" %} lg:grid-cols-12{% endif %}">
+        <div class="{% if show_signup == "yes" %}lg:col-span-7{% endif %}">
+            <span class="flag-rule" aria-hidden="true"></span>
+            {% if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}
+            <h1 class="hero-title">{{ title }}</h1>
+            {% if text %}<p class="hero-lead">{{ text }}</p>{% endif %}
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+                {% if use_default_links == "yes" %}
+                    {% blog_href as blog_url %}
+                    {% trans "Únete a la lista" as join_label %}
+                    {% trans "Ver encuentros" as events_label %}
+                    {% trans "Leer el blog" as blog_label %}
+                    {% trans "Escribir a la comunidad" as write_label %}
+                    {% include "components/button.html" with label=join_label url="#participar" variant="primary" %}
+                    {% include "components/button.html" with label=events_label url="#encuentros" variant="secondary" %}
+                    {% include "components/button.html" with label=blog_label url=blog_url variant="secondary" %}
+                    {% include "components/button.html" with label=write_label url="mailto:admin@python.org.ve" variant="quiet" %}
+                {% else %}
+                    {% for link in links %}
+                        {% if forloop.first %}
+                            {% include "components/button.html" with label=link.label url=link.url variant="primary" %}
+                        {% elif forloop.counter < 4 %}
+                            {% include "components/button.html" with label=link.label url=link.url variant="secondary" %}
+                        {% else %}
+                            {% include "components/button.html" with label=link.label url=link.url variant="quiet" %}
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        {% if show_signup == "yes" %}
+            <div class="lg:col-span-5" id="participar">
+                {% include "pyve_site/includes/signup_form.html" %}
+            </div>
+        {% endif %}
+    </div>
+</section>

@@ -1,0 +1,279 @@
+"""Pruebas de render del sistema visual y de los bloques de la portada."""
+
+from datetime import date
+
+from django.conf import settings
+from django.db import connection
+from django.template.loader import render_to_string
+from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
+from wagtail.models import Page, Site
+
+from pyve_web.pyve_site.core.privacy import PrivacyLedger
+from pyve_web.pyve_site.models import PyVEBlogPageModel, PyVEBlogPostPageModel, PyVEHomePageModel
+
+
+class PublicSiteMixIn:
+    """Crea la portada en español y apunta el sitio por defecto hacia ella."""
+
+    def make_home(self) -> PyVEHomePageModel:
+        """Publica una portada en la raíz del sitio por defecto."""
+        root = Page.objects.get(id=1)
+        home = root.add_child(instance=PyVEHomePageModel(title='Home', slug='home-page'))
+        Site.objects.all().delete()
+        Site.objects.create(
+            hostname='localhost',
+            root_page=home,
+            is_default_site=True,
+            port=80,
+        )
+        return home
+
+
+class ComponentRenderingTests(TestCase):
+    """Revisa tarjetas y botones reutilizables sin pasar por una página."""
+
+    def test_person_card_shows_the_name_and_role(self) -> None:
+        """Una tarjeta de persona, lista para la página de organizadores."""
+        html = render_to_string(
+            template_name='components/person_card.html',
+            context={
+                'name': 'Ada',
+                'role': 'Organiza encuentros',
+                'bio': 'Escribe sobre Python.',
+                'url': '/organizadores/ada/',
+                'link_label': 'Ver perfil',
+            },
+        )
+        self.assertIn('Ada', html)
+        self.assertIn('Organiza encuentros', html)
+        self.assertIn('href="/organizadores/ada/"', html)
+
+    def test_event_card_links_to_its_page(self) -> None:
+        """Una tarjeta de evento trae la fecha, el lugar y un enlace."""
+        html = render_to_string(
+            template_name='components/event_card.html',
+            context={
+                'title': 'Taller de Django',
+                'when': '12 de marzo',
+                'where': 'En línea',
+                'summary': 'Un taller corto.',
+                'url': '/eventos/taller/',
+                'link_label': 'Ver el taller',
+            },
+        )
+        self.assertIn('Taller de Django', html)
+        self.assertIn('12 de marzo', html)
+        self.assertIn('href="/eventos/taller/"', html)
+        self.assertIn('Ver el taller', html)
+
+    def test_button_can_be_a_link_or_a_submit(self) -> None:
+        """El mismo parcial de botón sirve para navegar y para el formulario."""
+        link = render_to_string(
+            template_name='components/button.html',
+            context={'label': 'Leer el blog', 'url': '/blog/', 'variant': 'secondary'},
+        )
+        submit = render_to_string(
+            template_name='components/button.html',
+            context={'label': 'Quiero Participar', 'variant': 'primary', 'button_type': 'submit', 'block': 'yes'},
+        )
+        self.assertIn('href="/blog/"', link)
+        self.assertIn('btn-secondary', link)
+        self.assertIn('type="submit"', submit)
+        self.assertIn('btn-block', submit)
+
+
+class HomePageDesignTests(PublicSiteMixIn, TestCase):
+    """La portada sigue sirviendo antes de que un editor llene el stream, y pinta los bloques después."""
+
+    def setUp(self) -> None:
+        """Cada prueba arranca desde la portada por defecto."""
+        self.home = self.make_home()
+
+    def test_home_page_does_not_query_once_per_navigation_slot(self) -> None:
+        """El encabezado y el pie comparten una sola búsqueda de hijas, no una consulta por enlace."""
+        PrivacyLedger.forget()
+        with CaptureQueriesContext(connection) as captured:
+            response = self.client.get(path='/')
+        self.assertEqual(response.status_code, 200)
+        restriction_queries = [
+            query for query in captured if 'wagtailcore_pageviewrestriction' in query['sql']
+        ]
+        locale_queries = [
+            query for query in captured
+            if 'FROM "wagtailcore_locale"' in query['sql'] and 'JOIN' not in query['sql']
+        ]
+        # Una sola lectura de "¿hay páginas privadas?" y el idioma español una sola vez.
+        self.assertEqual(len(restriction_queries), 1)
+        self.assertLessEqual(len(locale_queries), 2)
+        self.assertLess(len(captured), 16)
+
+    def test_base_template_renders_the_theme_toggle_and_head_script(self) -> None:
+        """El encabezado cambia el tema, y el script del head lo aplica antes de pintar."""
+        response = self.client.get(path='/')
+        self.assertContains(response=response, text='data-theme-toggle')
+        self.assertContains(response=response, text="localStorage.getItem('pyve-theme')")
+        self.assertContains(response=response, text='aria-pressed="false"')
+        self.assertContains(response=response, text='Activar tema oscuro')
+        english = self.client.get(path='/en/')
+        self.assertContains(response=english, text='Turn on dark theme')
+
+    def test_empty_home_says_the_community_is_alive(self) -> None:
+        """Sin contenido en el stream, la página igual invita a la gente a entrar."""
+        response = self.client.get(path='/')
+        self.assertContains(response=response, text='Python Venezuela sigue adelante')
+        self.assertContains(response=response, text='La comunidad pythonista venezolana está viva')
+        self.assertContains(response=response, text='name="email"')
+        self.assertContains(response=response, text='field-control')
+        self.assertContains(response=response, text='value="home-page"')
+        self.assertContains(response=response, text='Código de conducta')
+        self.assertNotContains(response=response, text='guacamaya_video.mp4')
+        self.assertNotContains(response=response, text='<video')
+        self.assertNotContains(response=response, text='bootstrap')
+        self.assertNotContains(response=response, text='cdn.jsdelivr.net')
+        self.assertContains(response=response, text='fonts.googleapis.com')
+        self.assertContains(response=response, text='fonts.gstatic.com')
+        self.assertContains(response=response, text='/static/pyve_web/bundle/assets/pyve.css')
+        self.assertContains(response=response, text='/static/pyve_web/bundle/assets/pyve.js')
+        self.assertNotContains(response=response, text='/static/pyve_web/css/pyve_web.css')
+
+    def test_streamfield_blocks_replace_the_fallback_copy(self) -> None:
+        """Las secciones armadas en el editor se pintan, y el texto de espera se queda afuera."""
+        self.home.body = [
+            (
+                'hero',
+                {
+                    'eyebrow': 'En marcha',
+                    'title': 'Un título del bloque',
+                    'text': 'Texto del bloque hero.',
+                    'anchor': 'arriba',
+                    'links': [{'label': 'Ir al blog', 'url': '/blog/'}],
+                },
+            ),
+            (
+                'feature_grid',
+                {
+                    'eyebrow': 'Frentes',
+                    'title': 'Lo que el bloque lista',
+                    'intro': 'Introducción del bloque.',
+                    'anchor': 'frentes',
+                    'features': [
+                        {'title': 'Charlas', 'text': 'Nos vemos.', 'href': '/blog/', 'href_label': 'Ver notas'},
+                    ],
+                },
+            ),
+            (
+                'stats_callout',
+                {
+                    'eyebrow': '',
+                    'title': 'Cifras del bloque',
+                    'text': 'Una nota del bloque.',
+                    'anchor': '',
+                    'stats': [{'value': '2', 'label': 'Idiomas', 'detail': 'ES y EN'}],
+                },
+            ),
+            (
+                'rich_text',
+                {
+                    'eyebrow': '',
+                    'title': 'Nota del bloque',
+                    'body': '<p>Párrafo del bloque de texto.</p>',
+                    'anchor': 'nota',
+                },
+            ),
+            (
+                'call_to_action',
+                {
+                    'eyebrow': '',
+                    'title': 'Súmate desde el bloque',
+                    'text': 'El bloque invita.',
+                    'button_label': 'Ver la lista',
+                    'button_url': '#participar',
+                    'anchor': '',
+                },
+            ),
+        ]
+        self.home.save()
+
+        response = self.client.get(path='/')
+        self.assertContains(response=response, text='Un título del bloque')
+        self.assertContains(response=response, text='Lo que el bloque lista')
+        self.assertContains(response=response, text='Charlas')
+        self.assertContains(response=response, text='Cifras del bloque')
+        self.assertContains(response=response, text='Párrafo del bloque de texto.')
+        self.assertContains(response=response, text='Súmate desde el bloque')
+        self.assertContains(response=response, text='href="#participar"')
+        self.assertContains(response=response, text='id="participar"')
+        self.assertNotContains(response=response, text='Python Venezuela sigue adelante')
+        self.assertNotContains(response=response, text='autoplay')
+
+    def test_hub_slot_uses_a_published_child_page(self) -> None:
+        """Una página en vivo con el slug del espacio reemplaza el ancla de la portada."""
+        self.home.add_child(instance=PyVEBlogPageModel(title='Acerca', slug='acerca'))
+        response = self.client.get(path='/')
+        self.assertContains(response=response, text='href="/acerca/"')
+
+    def test_compiled_stylesheet_includes_the_design_system(self) -> None:
+        """La hoja compilada sigue definiendo los componentes compartidos."""
+        css_path = settings.BASE_DIR / 'pyve_web' / 'static' / 'pyve_web' / 'bundle' / 'assets' / 'pyve.css'
+        css = css_path.read_text(encoding='utf-8')
+        self.assertIn('.btn-primary', css)
+        self.assertIn('--paper', css)
+
+
+class BlogDesignTests(PublicSiteMixIn, TestCase):
+    """El orden del índice y el cuerpo del post usan las plantillas nuevas."""
+
+    def setUp(self) -> None:
+        """Publica un blog con dos posts debajo de la portada."""
+        self.home = self.make_home()
+        self.blog = self.home.add_child(instance=PyVEBlogPageModel(title='Blog', slug='blog'))
+
+    def test_blog_index_lists_newest_posts_first(self) -> None:
+        """Quien lee ve el post más nuevo antes que uno más viejo."""
+        self.blog.add_child(
+            instance=PyVEBlogPostPageModel(
+                title='Viejo',
+                slug='viejo',
+                publish_date=date(2026, 1, 1),
+            )
+        )
+        self.blog.add_child(
+            instance=PyVEBlogPostPageModel(
+                title='Nuevo',
+                slug='nuevo',
+                publish_date=date(2026, 3, 1),
+            )
+        )
+        response = self.client.get(path='/blog/')
+        html = response.content.decode()
+        self.assertLess(html.index('Nuevo'), html.index('Viejo'))
+        self.assertContains(response=response, text='Noticias, tutoriales y artículos')
+
+    def test_post_body_renders_heading_quote_and_list(self) -> None:
+        """La plantilla del artículo le pone estilo al stream que ya existe, no al marcado de fábrica."""
+        post = self.blog.add_child(
+            instance=PyVEBlogPostPageModel(
+                title='Una nota',
+                slug='una-nota',
+                publish_date=date(2026, 2, 2),
+                body=[
+                    (
+                        'content',
+                        [
+                            ('heading', 'Un título de sección'),
+                            ('paragraph', '<p>Un párrafo del artículo.</p>'),
+                            ('pullquote', {'quote': 'Una frase para recordar', 'attribution': 'PyVE'}),
+                            ('list', ['Primero', 'Segundo']),
+                        ],
+                    ),
+                ],
+            )
+        )
+        response = self.client.get(path=post.url)
+        self.assertContains(response=response, text='Un título de sección')
+        self.assertContains(response=response, text='Un párrafo del artículo.')
+        self.assertContains(response=response, text='Una frase para recordar')
+        self.assertContains(response=response, text='Primero')
+        self.assertContains(response=response, text='value="blog-post"')
+        self.assertContains(response=response, text='Volver al blog')

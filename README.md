@@ -46,7 +46,25 @@ uv run run_wsgi_server --host 127.0.0.1 --port 8001 --workers 2 --threads 4
 
 Los valores de `--workers` y `--threads` deben ser enteros positivos; ajústalos según la carga y la memoria disponible. En Granian, `--threads` configura los hilos bloqueantes de WSGI.
 
-La imagen Docker inicia Gunicorn en `0.0.0.0:8000`. No ejecuta migraciones ni recopila archivos estáticos al arrancar: realiza estas tareas por separado antes de servir tráfico.
+La imagen Docker inicia Gunicorn en `0.0.0.0:8000`. No ejecuta migraciones ni recopila archivos estáticos al arrancar: realiza estas tareas por separado antes de servir tráfico. Durante el build sí deja `pyve.css` y `pyve.js` en `pyve_web/static/pyve_web/bundle` dentro de la imagen para que `collectstatic` lo encuentre. Node no queda instalado en la imagen que sirve el sitio.
+
+### Estilos
+
+El CSS y el script del sitio se compilan a `pyve_web/static/pyve_web/bundle/assets/pyve.css` y `assets/pyve.js`. Django solo sirve esos archivos. `skeleton.html` los incluye.
+
+Para recompilar mientras trabajas:
+
+```bash
+cd pyve_styles && corepack enable && yarn install --immutable && yarn build --watch
+```
+
+Django sigue enlazando esos mismos dos archivos. Antes de las pruebas o de `collectstatic`, genera los archivos:
+
+```bash
+cd pyve_styles && corepack enable && yarn install --immutable && yarn build
+```
+
+Eso escribe `pyve_web/static/pyve_web/bundle/assets/pyve.css` y `assets/pyve.js`. No se versionan. Newsreader, Source Sans 3 y JetBrains Mono llegan desde Google Fonts. `fonts.bunny.net` es un reemplazo directo del host si se prefiere.
 
 Tanto los servidores como `manage.py` usan la configuración de desarrollo por defecto. Para producción, establece `DJANGO_SETTINGS_MODULE=pyve_web.settings.prod` y configura las variables requeridas para la base de datos, el correo y el almacenamiento antes de ejecutar, por ejemplo, `uv run python manage.py migrate --noinput` y `uv run python manage.py collectstatic --noinput`. Consulta `pyve_web/settings/base.py` y `pyve_web/settings/prod.py` para conocer las variables necesarias.
 

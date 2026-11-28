@@ -1,0 +1,13 @@
+<article class="person-card">
+    {% if photo_url %}
+        <img src="{{ photo_url }}" alt="" width="72" height="72" loading="lazy" decoding="async">
+    {% endif %}
+    <div>
+        <h3>{{ name }}</h3>
+        {% if role %}<p class="person-role">{{ role }}</p>{% endif %}
+        {% if bio %}<p>{{ bio }}</p>{% endif %}
+        {% if url %}
+            <p><a href="{{ url }}">{{ link_label|default:name }}</a></p>
+        {% endif %}
+    </div>
+</article>
