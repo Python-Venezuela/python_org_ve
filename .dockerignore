@@ -16,6 +16,8 @@ __pycache__
 /.vagrant/
 /Vagrantfile.local
 node_modules/
+**/.yarn/cache
+**/.yarn/install-state.gz
 /npm-debug.log
 /.idea/
 .vscode
