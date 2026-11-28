@@ -1,25 +1,17 @@
 # pyve-styles
 
-Public CSS and the small site script for python.org.ve. Tailwind 4 runs through Vite, and the packages are installed with Yarn 4. Django reads the built files with django-vite.
+Public CSS and the small site script for python.org.ve. Tailwind 4 runs through Vite, and the packages are installed with Yarn 4. Django serves the compiled `pyve-<hash>` files. `skeleton.html` includes them with `{% pyve_styles %}`.
 
 ## Watch while developing
-
-In one terminal:
 
 ```bash
 cd pyve_styles
 corepack enable
 yarn install --immutable
-yarn dev
+yarn build --watch
 ```
 
-In another, with the Vite dev server turned on for Django:
-
-```bash
-DJANGO_VITE_DEV_MODE=true uv run python manage.py runserver
-```
-
-The dev server listens on `http://localhost:5173` and uses the same `/static/pyve_web/bundle/` prefix as production.
+Each rebuild updates `pyve_web/static/pyve_web/bundle/`. The next Django request reads that manifest and links the new files.
 
 ## Production build
 
