@@ -8,7 +8,7 @@ construir la imagen no están las credenciales de DigitalOcean Spaces.
 Estos comandos no eligen el módulo de Django. El despliegue define
 DJANGO_SETTINGS_MODULE. Si no está, manage.py y wsgi.py usan dev.
 
-`run_fly_deploy` es el comando que llama GitHub Actions. Elige
+GitHub Actions lo llama como `uv run run_fly_deploy`. Elige
 fly.dev.toml o fly.prod.toml según el evento y la rama, y luego
 ejecuta flyctl. No hay script de bash en el workflow.
 """
@@ -264,8 +264,9 @@ def fly_deploy_plan() -> tuple[str, str]:
 def cli_run_fly_deploy() -> None:
     """Despliega la app de Fly que corresponde al evento de GitHub.
 
-    GitHub Actions llama este comando. Lee el evento, la rama y
-    FLY_DEPLOY_TARGET, elige el toml y el token, y corre flyctl.
+    GitHub Actions lo llama como ``uv run run_fly_deploy``. Lee el
+    evento, la rama y FLY_DEPLOY_TARGET, elige el toml y el token, y
+    corre flyctl.
     """
     config, token_env = fly_deploy_plan()
     token = os.environ.get(token_env, '').strip()
