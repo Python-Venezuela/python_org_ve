@@ -7,10 +7,7 @@ construir la imagen no están las credenciales de DigitalOcean Spaces.
 
 Estos comandos no eligen el módulo de Django. El despliegue define
 DJANGO_SETTINGS_MODULE. Si no está, manage.py y wsgi.py usan dev.
-
-GitHub Actions lo llama como `uv run run_fly_deploy`. Elige
-fly.dev.toml o fly.prod.toml según el evento y la rama, y luego
-ejecuta flyctl. No hay script de bash en el workflow.
+El deploy de Fly vive en pyve_cicd.flyio, no aquí.
 """
 
 import argparse
@@ -29,17 +26,6 @@ MAX_WORKER_COUNT = 2
 HEALTHCHECK_TIMEOUT_SECONDS = 4
 WSGI_APPLICATION = 'pyve_web.wsgi:application'
 PORT_ENV = 'PORT'
-FLY_DEV_CONFIG = 'fly.dev.toml'
-FLY_PROD_CONFIG = 'fly.prod.toml'
-FLY_DEV_REF = 'refs/heads/dev'
-FLY_PROD_REF = 'refs/heads/main'
-FLY_DEV_TARGET = 'development'
-FLY_PROD_TARGET = 'production'
-FLY_TOKEN_ENV = 'FLY_API_TOKEN'
-FLY_PROD_TOKEN_ENV = 'FLY_API_TOKEN_PROD'
-FLY_TARGET_ENV = 'FLY_DEPLOY_TARGET'
-GITHUB_EVENT_ENV = 'GITHUB_EVENT_NAME'
-GITHUB_REF_ENV = 'GITHUB_REF'
 WORKERS_ENV = 'WEB_WORKERS'
 THREADS_ENV = 'WEB_THREADS'
 # La misma ruta que sirve pyve_web.health.HealthcheckView.
@@ -230,53 +216,3 @@ def cli_run_release() -> None:
 def cli_run_healthcheck() -> None:
     """Sale en 0 si la ruta local de salud responde. El HEALTHCHECK de la imagen usa esto."""
     sys.exit(healthcheck_status())
-
-
-def fly_deploy_target() -> str:
-    """Un push siempre es desarrollo. A mano se usa FLY_DEPLOY_TARGET."""
-    event_name = os.environ.get(GITHUB_EVENT_ENV, '').strip()
-    if event_name == 'push':
-        return FLY_DEV_TARGET
-    return os.environ.get(FLY_TARGET_ENV, '').strip() or FLY_DEV_TARGET
-
-
-def fly_deploy_plan() -> tuple[str, str]:
-    """Devuelve el archivo de Fly y el nombre del secreto que hay que usar.
-
-    Desarrollo solo desde la rama dev. Producción solo a mano y desde main.
-    """
-    event_name = os.environ.get(GITHUB_EVENT_ENV, '').strip()
-    git_ref = os.environ.get(GITHUB_REF_ENV, '').strip()
-    target = fly_deploy_target()
-    if target == FLY_DEV_TARGET:
-        if git_ref != FLY_DEV_REF:
-            raise SystemExit(f'Desarrollo solo se despliega desde la rama dev. Llegó {git_ref}.')
-        return FLY_DEV_CONFIG, FLY_TOKEN_ENV
-    if target == FLY_PROD_TARGET:
-        if event_name != 'workflow_dispatch':
-            raise SystemExit('Producción no se despliega con un push.')
-        if git_ref != FLY_PROD_REF:
-            raise SystemExit(f'Producción solo se despliega desde la rama main. Llegó {git_ref}.')
-        return FLY_PROD_CONFIG, FLY_PROD_TOKEN_ENV
-    raise SystemExit(f'Destino desconocido: {target}')
-
-
-def cli_run_fly_deploy() -> None:
-    """Despliega la app de Fly que corresponde al evento de GitHub.
-
-    GitHub Actions lo llama como ``uv run run_fly_deploy``. Lee el
-    evento, la rama y FLY_DEPLOY_TARGET, elige el toml y el token, y
-    corre flyctl.
-    """
-    config, token_env = fly_deploy_plan()
-    token = os.environ.get(token_env, '').strip()
-    if not token:
-        raise SystemExit(f'Falta el secreto {token_env}.')
-    print(f'Desplegando con {config}.')
-    environment = os.environ.copy()
-    environment[FLY_TOKEN_ENV] = token
-    subprocess.run(
-        ['flyctl', 'deploy', '--config', config, '--remote-only', '--ha=false'],
-        check=True,
-        env=environment,
-    )

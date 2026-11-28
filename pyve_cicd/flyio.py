@@ -1,0 +1,162 @@
+"""The two Fly apps and the command GitHub Actions uses to deploy them.
+
+Development follows the dev branch. Production is a manual run from main.
+`uv run run_fly_deploy` is that command. It does not live in the image
+that serves the site.
+"""
+
+import os
+import subprocess
+
+DEVELOPMENT = 'development'
+PRODUCTION = 'production'
+
+SHARED_SECRETS = (
+    'PYVE_FROM_EMAIL',
+    'EMAIL_HOST',
+    'EMAIL_PORT',
+    'EMAIL_HOST_USER',
+    'EMAIL_HOST_PASSWORD',
+    'DJANGO_ADMIN_URL_PATH',
+    'WAGTAIL_ADMIN_URL_PATH',
+)
+
+SHARED_ENVIRONMENT = {
+    'PORT': '8000',
+    'WEB_WORKERS': '1',
+    'WEB_THREADS': '2',
+}
+
+
+class FlyApp:
+    """One Fly app: where it deploys from, and what it needs to boot."""
+
+    def __init__(
+        self,
+        name: str,
+        config_file: str,
+        git_ref: str,
+        token_env: str,
+        settings_module: str,
+        environment: dict[str, str],
+        secrets: tuple[str, ...],
+    ) -> None:
+        """Store the facts for this app. Nothing here talks to Fly yet."""
+        self.name = name
+        self.config_file = config_file
+        self.git_ref = git_ref
+        self.token_env = token_env
+        self.settings_module = settings_module
+        self.environment = environment
+        self.secrets = secrets
+
+    def github_token(self) -> str:
+        """The deploy token GitHub injected for this app, or an empty string."""
+        return os.environ.get(self.token_env, '').strip()
+
+
+class FlyIODeployments:
+    """Development and production on Fly, and the flyctl calls that ship them."""
+
+    def __init__(self) -> None:
+        """Build the two apps. Values match fly.dev.toml and fly.prod.toml."""
+        self.development = FlyApp(
+            name='python-org-ve-dev',
+            config_file='fly.dev.toml',
+            git_ref='refs/heads/dev',
+            token_env='FLY_API_TOKEN',
+            settings_module='pyve_web.settings.dev',
+            environment={
+                **SHARED_ENVIRONMENT,
+                'DJANGO_SETTINGS_MODULE': 'pyve_web.settings.dev',
+                'DJANGO_DEBUG': 'false',
+                'ALLOWED_HOSTS': 'dev.python.org.ve',
+                'CSRF_TRUSTED_ORIGINS': 'https://dev.python.org.ve',
+                'WAGTAILADMIN_BASE_URL': 'https://dev.python.org.ve',
+            },
+            secrets=SHARED_SECRETS
+            + (
+                'DEV_SECRET_KEY',
+                'DEV_DATABASE_URL',
+                'DEV_AWS_BUCKET',
+                'DEV_AWS_ACCESS_KEY_ID',
+                'DEV_AWS_SECRET_ACCESS_KEY',
+                'DEV_AWS_ENDPOINT_URL',
+                'DEV_BASIC_AUTH_USER',
+                'DEV_BASIC_AUTH_PASSWORD',
+            ),
+        )
+        self.production = FlyApp(
+            name='python-org-ve-prod',
+            config_file='fly.prod.toml',
+            git_ref='refs/heads/main',
+            token_env='FLY_API_TOKEN_PROD',
+            settings_module='pyve_web.settings.prod',
+            environment={
+                **SHARED_ENVIRONMENT,
+                'DJANGO_SETTINGS_MODULE': 'pyve_web.settings.prod',
+                'ALLOWED_HOSTS': 'www.python.org.ve',
+                'CSRF_TRUSTED_ORIGINS': 'https://www.python.org.ve',
+                'WAGTAILADMIN_BASE_URL': 'https://www.python.org.ve',
+            },
+            secrets=SHARED_SECRETS
+            + (
+                'PROD_SECRET_KEY',
+                'PROD_DATABASE_URL',
+                'PROD_AWS_BUCKET',
+                'PROD_AWS_ACCESS_KEY_ID',
+                'PROD_AWS_SECRET_ACCESS_KEY',
+                'PROD_AWS_ENDPOINT_URL',
+            ),
+        )
+
+    def app_for(self, target: str) -> FlyApp:
+        """Return the development or production app."""
+        if target == DEVELOPMENT:
+            return self.development
+        if target == PRODUCTION:
+            return self.production
+        raise SystemExit(f'Unknown Fly target: {target}')
+
+    def target_from_github(self) -> str:
+        """A push is always development. A manual run uses FLY_DEPLOY_TARGET."""
+        event_name = os.environ.get('GITHUB_EVENT_NAME', '').strip()
+        if event_name == 'push':
+            return DEVELOPMENT
+        chosen = os.environ.get('FLY_DEPLOY_TARGET', '').strip()
+        return chosen or DEVELOPMENT
+
+    def app_for_github(self) -> FlyApp:
+        """Pick the app for this GitHub event, or stop if the branch is wrong."""
+        event_name = os.environ.get('GITHUB_EVENT_NAME', '').strip()
+        git_ref = os.environ.get('GITHUB_REF', '').strip()
+        target = self.target_from_github()
+        app = self.app_for(target=target)
+        if target == PRODUCTION and event_name != 'workflow_dispatch':
+            raise SystemExit('Production does not deploy on push.')
+        if git_ref != app.git_ref:
+            raise SystemExit(f'{app.name} only deploys from {app.git_ref}. This ref is {git_ref}.')
+        return app
+
+    def flyctl(self, app: FlyApp, arguments: list[str]) -> None:
+        """Run flyctl for one app. The token stays in the environment, not in argv."""
+        token = app.github_token()
+        if not token:
+            raise SystemExit(f'Missing {app.token_env}.')
+        environment = os.environ.copy()
+        environment['FLY_API_TOKEN'] = token
+        subprocess.run(['flyctl', *arguments], check=True, env=environment)
+
+    def deploy(self) -> None:
+        """Ship the app GitHub asked for. Fly reads the toml, not this class, for the machine config."""
+        app = self.app_for_github()
+        print(f'Deploying {app.name} with {app.config_file}.')
+        self.flyctl(
+            app=app,
+            arguments=['deploy', '--config', app.config_file, '--remote-only', '--ha=false'],
+        )
+
+
+def cli_run_fly_deploy() -> None:
+    """Entry point for `uv run run_fly_deploy`."""
+    FlyIODeployments().deploy()
