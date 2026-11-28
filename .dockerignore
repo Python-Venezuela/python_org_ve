@@ -19,6 +19,7 @@ node_modules/
 pyve_web/static/pyve_web/bundle/
 **/.yarn/cache
 **/.yarn/install-state.gz
+**/.yarn/releases
 /npm-debug.log
 /.idea/
 .vscode
