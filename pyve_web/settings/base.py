@@ -179,14 +179,19 @@ WAGTAILSEARCH_BACKENDS = {
 WAGTAILDOCS_EXTENSIONS = ['csv', 'docx', 'key', 'odt', 'pdf', 'pptx', 'rtf', 'txt', 'xlsx', 'zip']
 
 
-PYVE_FROM_EMAIL = os.environ['PYVE_FROM_EMAIL']
-DEFAULT_FROM_EMAIL = PYVE_FROM_EMAIL
+# CICD_ vale en desarrollo y en producción. Django sigue leyendo EMAIL_* y
+# DEFAULT_FROM_EMAIL con los nombres que el framework espera.
+CICD_PYVE_FROM_EMAIL = os.environ['CICD_PYVE_FROM_EMAIL']
+DEFAULT_FROM_EMAIL = CICD_PYVE_FROM_EMAIL
 
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = os.environ['EMAIL_HOST']
-EMAIL_PORT = os.environ['EMAIL_PORT']
-EMAIL_HOST_USER = os.environ['EMAIL_HOST_USER']
-EMAIL_HOST_PASSWORD = os.environ['EMAIL_HOST_PASSWORD']
+EMAIL_HOST = os.environ['CICD_EMAIL_HOST']
+EMAIL_PORT = os.environ['CICD_EMAIL_PORT']
+EMAIL_HOST_USER = os.environ['CICD_EMAIL_HOST_USER']
+EMAIL_HOST_PASSWORD = os.environ['CICD_EMAIL_HOST_PASSWORD']
+
+CICD_DJANGO_ADMIN_URL_PATH = os.environ['CICD_DJANGO_ADMIN_URL_PATH']
+CICD_WAGTAIL_ADMIN_URL_PATH = os.environ['CICD_WAGTAIL_ADMIN_URL_PATH']
 EMAIL_USE_TLS = True
 
 ADMINS = ['PyVE Admin <admin@python.org.ve>']

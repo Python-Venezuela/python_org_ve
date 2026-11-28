@@ -58,7 +58,7 @@ ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PATH="/app/.venv/bin:$PATH" \
     HOME=/home/python_org_ve \
-    PORT=8000
+    CICD_PORT=8000
 
 EXPOSE 8000
 

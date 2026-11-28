@@ -4,8 +4,6 @@
 La ruta queda aquí para que el camino forme parte del URLconf.
 """
 
-import os
-
 from debug_toolbar.toolbar import debug_toolbar_urls
 from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
@@ -33,8 +31,8 @@ def robots_txt(request):
         sitemap_url = request.build_absolute_uri('/sitemap.xml')
     lines = [
         'User-agent: *',
-        f'Disallow: /{os.environ["DJANGO_ADMIN_URL_PATH"]}/',
-        f'Disallow: /{os.environ["WAGTAIL_ADMIN_URL_PATH"]}/',
+        f'Disallow: /{settings.CICD_DJANGO_ADMIN_URL_PATH}/',
+        f'Disallow: /{settings.CICD_WAGTAIL_ADMIN_URL_PATH}/',
         f'Sitemap: {sitemap_url}',
     ]
     return HttpResponse(content='\n'.join(lines), content_type='text/plain')
@@ -50,8 +48,8 @@ def set_language(request):
 
 urlpatterns = [
     path('health/', HealthcheckView.as_view(), name='healthcheck'),
-    path(f'{os.environ["DJANGO_ADMIN_URL_PATH"]}/', admin.site.urls),
-    path(f'{os.environ["WAGTAIL_ADMIN_URL_PATH"]}/', include(wagtailadmin_urls)),
+    path(f'{settings.CICD_DJANGO_ADMIN_URL_PATH}/', admin.site.urls),
+    path(f'{settings.CICD_WAGTAIL_ADMIN_URL_PATH}/', include(wagtailadmin_urls)),
     path('documents/', include(wagtaildocs_urls)),
     path('i18n/setlang/', set_language, name='set_language'),
     path('i18n/', include('django.conf.urls.i18n')),
