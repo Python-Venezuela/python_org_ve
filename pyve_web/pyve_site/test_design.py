@@ -1,6 +1,5 @@
 """Rendering tests for the public design system and the home page blocks."""
 
-import json
 from datetime import date
 
 from django.conf import settings
@@ -114,14 +113,8 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertNotContains(response=response, text='cdn.jsdelivr.net')
         self.assertContains(response=response, text='fonts.googleapis.com')
         self.assertContains(response=response, text='fonts.gstatic.com')
-        manifest_path = settings.BASE_DIR / 'pyve_web' / 'static' / 'pyve_web' / 'bundle' / 'manifest.json'
-        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
-        entry = manifest['src/main.js']
-        self.assertContains(response=response, text=f'/static/pyve_web/bundle/{entry["file"]}')
-        for stylesheet in entry['css']:
-            self.assertContains(response=response, text=f'/static/pyve_web/bundle/{stylesheet}')
-        self.assertNotContains(response=response, text='src/main.js')
-        self.assertNotContains(response=response, text='localhost:5173')
+        self.assertContains(response=response, text='/static/pyve_web/bundle/assets/pyve.css')
+        self.assertContains(response=response, text='/static/pyve_web/bundle/assets/pyve.js')
         self.assertNotContains(response=response, text='/static/pyve_web/css/pyve_web.css')
 
     def test_streamfield_blocks_replace_the_fallback_copy(self) -> None:
@@ -202,8 +195,9 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='href="/acerca/"')
 
     def test_compiled_stylesheet_includes_the_design_system(self) -> None:
-        """The stylesheet Vite compiles still defines the shared components."""
-        css = (settings.BASE_DIR / 'pyve_styles/src/main.css').read_text(encoding='utf-8')
+        """The compiled stylesheet still defines the shared components."""
+        css_path = settings.BASE_DIR / 'pyve_web' / 'static' / 'pyve_web' / 'bundle' / 'assets' / 'pyve.css'
+        css = css_path.read_text(encoding='utf-8')
         self.assertIn('.btn-primary', css)
         self.assertIn('--paper', css)
 

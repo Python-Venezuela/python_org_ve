@@ -54,7 +54,7 @@ COPY --chown=python_org_ve:python_org_ve . .
 # Install the project and its default web dependencies from the lockfile.
 RUN uv sync --locked --no-dev
 
-# The Vite build is produced in the styles stage. collectstatic reads it from disk.
+# The compiled stylesheet and script are produced in the styles stage. collectstatic reads them from disk.
 COPY --from=styles --chown=python_org_ve:python_org_ve /app/pyve_web/static/pyve_web/bundle /app/pyve_web/static/pyve_web/bundle
 
 # Use user "python_org_ve" to run the application.
