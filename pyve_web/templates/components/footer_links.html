@@ -1,0 +1,28 @@
+{% load i18n navigation_tags %}
+{% url 'wagtail_serve' '' as home_url %}
+{% blog_href as blog_url %}
+{% navigation_hub as hub_links %}
+<div>
+    <h2>{% trans "Comunidad" %}</h2>
+    <ul>
+        {% for link in hub_links %}
+            <li><a href="{{ link.url }}">{{ link.label }}</a></li>
+        {% endfor %}
+    </ul>
+</div>
+<div>
+    <h2>{% trans "Sitio" %}</h2>
+    <ul>
+        <li><a href="{{ home_url }}">{% trans "Inicio" %}</a></li>
+        <li><a href="{{ blog_url }}">{% trans "Blog" %}</a></li>
+        <li><a href="{{ home_url }}#participar">{% trans "Únete a la lista" %}</a></li>
+    </ul>
+</div>
+<div>
+    <h2>{% trans "Contacto" %}</h2>
+    <ul>
+        <li><a href="mailto:admin@python.org.ve">admin@python.org.ve</a></li>
+        <li><a href="https://x.com/PyVEOficial">X · @PyVEOficial</a></li>
+        <li><a href="https://github.com/Python-Venezuela">GitHub</a></li>
+    </ul>
+</div>

@@ -1,0 +1,8 @@
+{% load site_tags %}
+<div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-6">
+    {% app_version as version %}
+    {% if version %}
+        <p class="site-version">Python Venezuela · v{{ version }}</p>
+    {% endif %}
+</div>
+<div class="flag-bar" aria-hidden="true"></div>
