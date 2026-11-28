@@ -539,6 +539,62 @@ msgstr "Turn on dark theme"
 msgid "Activar tema claro"
 msgstr "Turn on light theme"
 
+#: pyve_web/pyve_site/templates/pyve_site/community_page.html
+msgid "BORRADOR. Este texto todavía lo está conversando la comunidad y puede cambiar."
+msgstr "DRAFT. The community is still talking through this text, and it may change."
+
+#: pyve_web/pyve_site/templates/pyve_site/event_index_page.html
+msgid "Calendario de eventos de Python Venezuela"
+msgstr "Python Venezuela event calendar"
+
+#: pyve_web/pyve_site/templates/pyve_site/event_index_page.html
+msgid "Suscríbete al calendario (iCal)"
+msgstr "Subscribe to the calendar (iCal)"
+
+#: pyve_web/pyve_site/templates/pyve_site/event_index_page.html
+msgid "Próximos eventos"
+msgstr "Upcoming events"
+
+#: pyve_web/pyve_site/templates/pyve_site/event_index_page.html
+msgid "Por ahora no hay eventos próximos."
+msgstr "There are no upcoming events right now."
+
+#: pyve_web/pyve_site/templates/pyve_site/event_index_page.html
+msgid "Eventos pasados"
+msgstr "Past events"
+
+#: pyve_web/pyve_site/templates/pyve_site/event_index_page.html
+msgid "Todavía no hay eventos pasados."
+msgstr "There are no past events yet."
+
+#: pyve_web/pyve_site/templates/pyve_site/event_page.html
+msgid "Cuándo"
+msgstr "When"
+
+#: pyve_web/pyve_site/templates/pyve_site/event_page.html
+msgid "Lugar"
+msgstr "Place"
+
+#: pyve_web/pyve_site/templates/pyve_site/event_page.html
+msgid "En línea"
+msgstr "Online"
+
+#: pyve_web/pyve_site/templates/pyve_site/event_page.html
+msgid "Registro"
+msgstr "Registration"
+
+#: pyve_web/pyve_site/templates/pyve_site/event_page.html
+msgid "Formulario de registro"
+msgstr "Registration form"
+
+#: pyve_web/pyve_site/templates/pyve_site/event_page.html
+msgid "Charlas"
+msgstr "Talks"
+
+#: pyve_web/pyve_site/templates/pyve_site/organizers_page.html
+msgid "Por ahora no hay organizadores publicados."
+msgstr "No organizers are published right now."
+
 #~ msgid "¡Mantente Informado!"
 #~ msgstr "Stay Informed!"
 

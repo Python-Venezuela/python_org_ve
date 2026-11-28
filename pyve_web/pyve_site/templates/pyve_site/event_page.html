@@ -1,0 +1,45 @@
+{% extends "skeleton.html" %}
+{% load wagtailcore_tags i18n %}
+
+{% block content %}
+<section class="band">
+    <article class="mx-auto w-full max-w-3xl px-5">
+        {% include "components/section_header.html" with title=page.title intro=page.schedule_label %}
+        <dl class="mt-6 grid gap-3 text-muted">
+            {% if page.location %}
+                <div>
+                    <dt>{% trans "Lugar" %}</dt>
+                    <dd>{{ page.location }}</dd>
+                </div>
+            {% endif %}
+            {% if page.online_url %}
+                <div>
+                    <dt>{% trans "En línea" %}</dt>
+                    <dd><a href="{{ page.online_url }}">{{ page.online_url }}</a></dd>
+                </div>
+            {% endif %}
+        </dl>
+        {% if page.registration_url %}
+            <p class="mt-6">
+                {% trans "Formulario de registro" as registration_label %}
+                {% include "components/button.html" with label=registration_label url=page.registration_url %}
+            </p>
+        {% endif %}
+        {% if page.description %}
+            <div class="rich-text mt-8">{{ page.description|richtext }}</div>
+        {% endif %}
+        {% if page.talks.all %}
+            <h2 class="mt-10">{% trans "Charlas" %}</h2>
+            <ul class="mt-4 grid gap-3">
+                {% for talk in page.talks.all %}
+                    <li>
+                        <strong>{{ talk.title }}</strong>
+                        {% if talk.speaker_name %}<span> — {{ talk.speaker_name }}</span>{% endif %}
+                        {% if talk.summary %}<p class="text-muted">{{ talk.summary }}</p>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}

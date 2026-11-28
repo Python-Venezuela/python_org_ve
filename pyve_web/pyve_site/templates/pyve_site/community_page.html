@@ -1,0 +1,19 @@
+{% extends "skeleton.html" %}
+{% load wagtailcore_tags i18n %}
+
+{% block content %}
+<section class="band">
+    <div class="mx-auto w-full max-w-3xl px-5">
+        {% include "components/section_header.html" with title=page.title %}
+        {% if page.show_draft_notice %}
+            {% trans "BORRADOR. Este texto todavía lo está conversando la comunidad y puede cambiar." as draft_notice %}
+            <div class="mt-6">
+                {% include "components/callout.html" with text=draft_notice %}
+            </div>
+        {% endif %}
+        <div class="rich-text mt-8">
+            {{ page.body }}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,4 +1,7 @@
+"""Rutas públicas del sitio de Python Venezuela."""
+
 import os
+
 from debug_toolbar.toolbar import debug_toolbar_urls
 from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
@@ -12,6 +15,8 @@ from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.contrib.sitemaps.views import sitemap
 from wagtail.documents import urls as wagtaildocs_urls
 from wagtail.models import Site
+
+from pyve_web.pyve_site.views import EventsICalFeedView
 
 
 def robots_txt(request):
@@ -59,6 +64,7 @@ if settings.DEBUG:
 
 urlpatterns += i18n_patterns(
     path('subscribers/', include('pyve_web.pyve_subscribers.urls', namespace='pyve_subscribers')),
+    path('eventos/feed.ics', EventsICalFeedView.as_view(), name='pyve_events_ical'),
     # Lo que no agarró una regla de más arriba se lo queda Wagtail.
     # Tiene que ser el último patrón de la lista:
     path('', include(wagtail_urls)),
