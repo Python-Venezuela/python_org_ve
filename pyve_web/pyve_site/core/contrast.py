@@ -1,18 +1,18 @@
-"""Measures the public palette against WCAG contrast ratios."""
+"""Mide la paleta pública contra los contrastes de WCAG."""
 
 import re
 from pathlib import Path
 
 
 class ContrastRatio:
-    """WCAG 2 contrast between two colors written as #rrggbb."""
+    """Contraste WCAG 2 entre dos colores escritos como #rrggbb."""
 
     SRGB_CUTOFF = 0.04045
     CONTRAST_OFFSET = 0.05
 
     @staticmethod
     def channel(value: int) -> float:
-        """Turns one 0-255 sRGB channel into linear light."""
+        """Pasa un canal sRGB de 0 a 255 a luz lineal."""
         amount = value / 255
         if amount <= ContrastRatio.SRGB_CUTOFF:
             return amount / 12.92
@@ -20,7 +20,7 @@ class ContrastRatio:
 
     @staticmethod
     def luminance(hex_color: str) -> float:
-        """Relative luminance of a #rrggbb color."""
+        """Luminancia relativa de un color #rrggbb."""
         cleaned = hex_color.lstrip('#')
         red = ContrastRatio.channel(value=int(cleaned[0:2], 16))
         green = ContrastRatio.channel(value=int(cleaned[2:4], 16))
@@ -29,7 +29,7 @@ class ContrastRatio:
 
     @staticmethod
     def between(foreground: str, background: str) -> float:
-        """Contrast ratio for the pair, from 1 to 21."""
+        """Relación de contraste del par, de 1 a 21."""
         lighter = max(
             ContrastRatio.luminance(hex_color=foreground),
             ContrastRatio.luminance(hex_color=background),
@@ -43,7 +43,7 @@ class ContrastRatio:
 
 
 class PaletteSheet:
-    """Color tokens declared on :root in the Tailwind source."""
+    """Tokens de color declarados en :root, en la hoja de origen."""
 
     SOURCE = Path(__file__).resolve().parents[3] / 'pyve_styles' / 'src' / 'main.css'
     TOKEN = re.compile(r'--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\s*;')
@@ -53,7 +53,7 @@ class PaletteSheet:
 
     @classmethod
     def tokens(cls, *, marker: str = ':root {') -> dict[str, str]:
-        """Reads the hex custom properties from one theme block."""
+        """Lee las propiedades hex de un bloque de tema."""
         text = cls.SOURCE.read_text(encoding='utf-8')
         start = text.index(marker)
         root = text[start:].split('}', maxsplit=1)[0]
@@ -69,12 +69,12 @@ UI_CONTRAST = 3.0
 
 
 class PaletteCheck:
-    """Pairs a reader actually sees, and the ratio each one must clear.
+    """Pares que la gente sí ve, y el contraste que cada uno tiene que cumplir.
 
-    Body copy aims for 7:1. Other text stays at WCAG AA (4.5:1). Borders and
-    the focus ring are UI marks, so they clear 3:1 against the surface they
-    sit on. The focus ring is offset onto the page, not drawn on top of the
-    yellow button, so it is checked against the page and the cards.
+    El texto corrido apunta a 7:1. El resto del texto se queda en WCAG AA (4.5:1).
+    Los bordes y el anillo de foco son marcas de interfaz, así que piden 3:1 contra
+    la superficie donde están. El anillo cae sobre la página, no encima del botón
+    amarillo, y por eso se mide contra la página y contra las tarjetas.
     """
 
     PAIRS: tuple[tuple[str, str, str, float], ...] = (
@@ -102,7 +102,7 @@ class PaletteCheck:
 
     @classmethod
     def report(cls, tokens: dict[str, str]) -> list[tuple[str, float, float]]:
-        """Returns each pair's label, measured ratio, and required minimum."""
+        """Devuelve la etiqueta de cada par, el contraste medido y el mínimo que pide."""
         rows: list[tuple[str, float, float]] = []
         for foreground, background, label, minimum in cls.PAIRS:
             ratio = ContrastRatio.between(
@@ -114,7 +114,7 @@ class PaletteCheck:
 
     @classmethod
     def failures(cls, tokens: dict[str, str]) -> list[str]:
-        """Names the pairs that fall short of their minimum."""
+        """Nombra los pares que se quedan por debajo de su mínimo."""
         short: list[str] = []
         for label, ratio, minimum in cls.report(tokens=tokens):
             if ratio < minimum:

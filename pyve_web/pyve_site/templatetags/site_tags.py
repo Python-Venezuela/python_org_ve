@@ -1,3 +1,5 @@
+"""Etiquetas chiquitas del sitio, como la versión que sale en el pie."""
+
 from importlib.metadata import PackageNotFoundError, version
 
 from django import template

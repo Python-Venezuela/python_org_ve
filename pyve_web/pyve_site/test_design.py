@@ -1,4 +1,4 @@
-"""Rendering tests for the public design system and the home page blocks."""
+"""Pruebas de render del sistema visual y de los bloques de la portada."""
 
 from datetime import date
 
@@ -13,10 +13,10 @@ from pyve_web.pyve_site.models import PyVEBlogPageModel, PyVEBlogPostPageModel, 
 
 
 class PublicSiteMixIn:
-    """Creates the Spanish home page and points the default site at it."""
+    """Crea la portada en español y apunta el sitio por defecto hacia ella."""
 
     def make_home(self) -> PyVEHomePageModel:
-        """Publishes a home page at the root of the default site."""
+        """Publica una portada en la raíz del sitio por defecto."""
         root = Page.objects.get(id=1)
         home = root.add_child(instance=PyVEHomePageModel(title='Home', slug='home-page'))
         Site.objects.all().delete()
@@ -30,10 +30,10 @@ class PublicSiteMixIn:
 
 
 class ComponentRenderingTests(TestCase):
-    """Checks the reusable cards and buttons without going through a page."""
+    """Revisa tarjetas y botones reutilizables sin pasar por una página."""
 
     def test_person_card_shows_the_name_and_role(self) -> None:
-        """A person card is ready for the organizers page."""
+        """Una tarjeta de persona, lista para la página de organizadores."""
         html = render_to_string(
             template_name='components/person_card.html',
             context={
@@ -49,7 +49,7 @@ class ComponentRenderingTests(TestCase):
         self.assertIn('href="/organizadores/ada/"', html)
 
     def test_event_card_links_to_its_page(self) -> None:
-        """An event card carries the date, the place, and a link."""
+        """Una tarjeta de evento trae la fecha, el lugar y un enlace."""
         html = render_to_string(
             template_name='components/event_card.html',
             context={
@@ -67,7 +67,7 @@ class ComponentRenderingTests(TestCase):
         self.assertIn('Ver el taller', html)
 
     def test_button_can_be_a_link_or_a_submit(self) -> None:
-        """The same button partial covers navigation and the signup form."""
+        """El mismo parcial de botón sirve para navegar y para el formulario."""
         link = render_to_string(
             template_name='components/button.html',
             context={'label': 'Leer el blog', 'url': '/blog/', 'variant': 'secondary'},
@@ -83,14 +83,14 @@ class ComponentRenderingTests(TestCase):
 
 
 class HomePageDesignTests(PublicSiteMixIn, TestCase):
-    """The home page stays useful before an editor fills the stream, and renders blocks after."""
+    """La portada sigue sirviendo antes de que un editor llene el stream, y pinta los bloques después."""
 
     def setUp(self) -> None:
-        """Starts each test from the default home page."""
+        """Cada prueba arranca desde la portada por defecto."""
         self.home = self.make_home()
 
     def test_home_page_does_not_query_once_per_navigation_slot(self) -> None:
-        """The header and footer share one child lookup instead of a query per hub link."""
+        """El encabezado y el pie comparten una sola búsqueda de hijas, no una consulta por enlace."""
         with CaptureQueriesContext(connection) as captured:
             response = self.client.get(path='/')
         self.assertEqual(response.status_code, 200)
@@ -101,7 +101,7 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertLess(len(captured), 30)
 
     def test_base_template_renders_the_theme_toggle_and_head_script(self) -> None:
-        """The header can switch themes, and the head script applies the choice before paint."""
+        """El encabezado cambia el tema, y el script del head lo aplica antes de pintar."""
         response = self.client.get(path='/')
         self.assertContains(response=response, text='data-theme-toggle')
         self.assertContains(response=response, text="localStorage.getItem('pyve-theme')")
@@ -111,7 +111,7 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=english, text='Turn on dark theme')
 
     def test_empty_home_says_the_community_is_alive(self) -> None:
-        """Without stream content, the page still invites people in."""
+        """Sin contenido en el stream, la página igual invita a la gente a entrar."""
         response = self.client.get(path='/')
         self.assertContains(response=response, text='Python Venezuela sigue adelante')
         self.assertContains(response=response, text='La comunidad pythonista venezolana está viva')
@@ -130,7 +130,7 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertNotContains(response=response, text='/static/pyve_web/css/pyve_web.css')
 
     def test_streamfield_blocks_replace_the_fallback_copy(self) -> None:
-        """Editor-built sections render, and the waiting-page copy stays out."""
+        """Las secciones armadas en el editor se pintan, y el texto de espera se queda afuera."""
         self.home.body = [
             (
                 'hero',
@@ -200,13 +200,13 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertNotContains(response=response, text='autoplay')
 
     def test_hub_slot_uses_a_published_child_page(self) -> None:
-        """A live page with the slot slug replaces the homepage anchor."""
+        """Una página en vivo con el slug del espacio reemplaza el ancla de la portada."""
         self.home.add_child(instance=PyVEBlogPageModel(title='Acerca', slug='acerca'))
         response = self.client.get(path='/')
         self.assertContains(response=response, text='href="/acerca/"')
 
     def test_compiled_stylesheet_includes_the_design_system(self) -> None:
-        """The compiled stylesheet still defines the shared components."""
+        """La hoja compilada sigue definiendo los componentes compartidos."""
         css_path = settings.BASE_DIR / 'pyve_web' / 'static' / 'pyve_web' / 'bundle' / 'assets' / 'pyve.css'
         css = css_path.read_text(encoding='utf-8')
         self.assertIn('.btn-primary', css)
@@ -214,15 +214,15 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
 
 
 class BlogDesignTests(PublicSiteMixIn, TestCase):
-    """Blog index order and the post body use the new templates."""
+    """El orden del índice y el cuerpo del post usan las plantillas nuevas."""
 
     def setUp(self) -> None:
-        """Publishes a blog with two posts under the home page."""
+        """Publica un blog con dos posts debajo de la portada."""
         self.home = self.make_home()
         self.blog = self.home.add_child(instance=PyVEBlogPageModel(title='Blog', slug='blog'))
 
     def test_blog_index_lists_newest_posts_first(self) -> None:
-        """Readers see the latest post before an older one."""
+        """Quien lee ve el post más nuevo antes que uno más viejo."""
         self.blog.add_child(
             instance=PyVEBlogPostPageModel(
                 title='Viejo',
@@ -243,7 +243,7 @@ class BlogDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='Noticias, tutoriales y artículos')
 
     def test_post_body_renders_heading_quote_and_list(self) -> None:
-        """The article template styles the existing stream instead of the stock markup."""
+        """La plantilla del artículo le pone estilo al stream que ya existe, no al marcado de fábrica."""
         post = self.blog.add_child(
             instance=PyVEBlogPostPageModel(
                 title='Una nota',

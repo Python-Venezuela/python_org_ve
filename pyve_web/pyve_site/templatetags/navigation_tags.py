@@ -1,4 +1,4 @@
-"""Template tags that expose the public navigation."""
+"""Etiquetas de plantilla del menú público."""
 
 from django import template
 from django.template import Context
@@ -10,11 +10,11 @@ register = template.Library()
 
 @register.simple_tag(takes_context=True)
 def navigation_hub(context: Context) -> list[NavigationLink]:
-    """Returns the hub slots for the header and the footer."""
+    """Devuelve los espacios del hub para el encabezado y el pie."""
     return SiteNavigation.hub_links(request=context.get('request'))
 
 
 @register.simple_tag(takes_context=True)
 def blog_href(context: Context) -> str:
-    """Returns the blog URL in the active language."""
+    """Devuelve la URL del blog en el idioma activo."""
     return SiteNavigation.blog_url(request=context.get('request'))

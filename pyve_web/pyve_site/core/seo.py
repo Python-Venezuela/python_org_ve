@@ -1,4 +1,4 @@
-"""Public metadata for a Wagtail page: title, description, canonical URL, and JSON-LD."""
+"""Metadatos públicos de una página de Wagtail: título, descripción, URL canónica y JSON-LD."""
 
 import json
 from html import unescape
@@ -15,22 +15,22 @@ from pyve_web.pyve_site.models import PyVEBlogPageModel, PyVEBlogPostPageModel, 
 
 
 class PageSEO:
-    """Collects the metadata a public page can print in its head."""
+    """Junta los metadatos que una página pública puede pintar en el head."""
 
     def __init__(self, *, page, request: HttpRequest | None) -> None:
-        """Stores the page and the request used to build public URLs."""
+        """Guarda la página y la petición con las que se arman las URLs públicas."""
         self.page = page
         self.request = request
 
     @classmethod
     def metadata(cls, *, page, request: HttpRequest | None) -> dict:
-        """Returns an empty mapping when the template has no page."""
+        """Devuelve un diccionario vacío cuando la plantilla no tiene página."""
         if not page:
             return {}
         return cls(page=page, request=request).as_dict()
 
     def as_dict(self) -> dict:
-        """Returns the fields the head template prints."""
+        """Devuelve los campos que la plantilla del head imprime."""
         title = self.title()
         description = self.description()
         canonical = self.page_url(page=self.page)
@@ -49,7 +49,7 @@ class PageSEO:
         }
 
     def title(self) -> str:
-        """Prefers the editorial title and uses a default when it is missing."""
+        """Prefiere el título editorial y, si falta, usa uno de reserva."""
         if self.page.seo_title:
             return self.page.seo_title
         if isinstance(self.page, PyVEHomePageModel):
@@ -57,7 +57,7 @@ class PageSEO:
         return self.page.title
 
     def description(self) -> str:
-        """Chooses the editorial description, or a fallback for the page type."""
+        """Elige la descripción editorial o, si no hay, una según el tipo de página."""
         if self.page.search_description:
             return self.page.search_description
         if isinstance(self.page, PyVEBlogPostPageModel) and self.page.excerpt:
@@ -69,19 +69,19 @@ class PageSEO:
         )
 
     def page_url(self, *, page) -> str | None:
-        """Resolves a public URL in that page's language without changing the current language."""
+        """Resuelve la URL pública en el idioma de esa página, sin cambiar el idioma actual."""
         with translation.override(page.locale.language_code):
             return page.get_full_url(request=self.request)
 
     def image_url(self, *, canonical: str) -> str:
-        """Uses the article image, or the community logo."""
+        """Usa la imagen del artículo o, si no hay, el logo de la comunidad."""
         image_path = static('pyve_web/assets/pyve_logo_256.png')
         if isinstance(self.page, PyVEBlogPostPageModel) and self.page.featured_image:
             image_path = self.page.featured_image.get_rendition('fill-1200x630').url
         return urljoin(canonical, image_path)
 
     def alternate_urls(self) -> list[tuple[str, str]]:
-        """Includes only published translations the public can open."""
+        """Incluye solo las traducciones publicadas que la gente puede abrir."""
         translations = self.page.get_translations(inclusive=True).live().public().select_related('locale')
         alternates = []
         for translated_page in translations:
@@ -91,7 +91,7 @@ class PageSEO:
         return alternates
 
     def article_data(self, *, canonical: str, image: str) -> dict:
-        """Describes the article, including the image and author when they exist."""
+        """Describe el artículo, y mete la imagen y el autor cuando existen."""
         data = {
             '@context': 'https://schema.org',
             '@type': 'BlogPosting',
@@ -109,7 +109,7 @@ class PageSEO:
         return data
 
     def structured_data(self, *, canonical: str, image: str, description: str) -> SafeString | None:
-        """Builds JSON-LD for the home page or an article, safe to place in HTML."""
+        """Arma el JSON-LD de la portada o de un artículo, listo para meterlo en el HTML."""
         if isinstance(self.page, PyVEHomePageModel):
             data = {
                 '@context': 'https://schema.org',
@@ -126,6 +126,6 @@ class PageSEO:
             return None
 
         encoded = json.dumps(data, ensure_ascii=True)
-        # Keep editorial text from closing the script tag.
+        # Que el texto editorial no cierre la etiqueta script.
         escaped = encoded.replace('&', '\\u0026').replace('<', '\\u003C').replace('>', '\\u003E')
         return mark_safe(escaped)

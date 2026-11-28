@@ -1,7 +1,6 @@
-"""Signup form for the Python Venezuela community list.
+"""Formulario para sumarse a la lista de Python Venezuela.
 
-The form asks for a name, an email, and a country. The page that rendered it
-is stored in a hidden source field.
+Pide nombre, correo y país. La página que lo pintó queda en un campo oculto de origen.
 """
 
 from django.forms import EmailInput, HiddenInput, ModelForm, Select, TextInput
@@ -11,12 +10,12 @@ from pyve_web.pyve_subscribers.models import PyVESubscriberModel
 
 
 class PyVESubscriberModelForm(ModelForm):
-    """Collects a name, an email, and a country for the community list."""
+    """Junta nombre, correo y país para la lista de la comunidad."""
 
     CONTROL_CLASS = 'field-control'
 
     class Meta:
-        """Model fields shown on the public signup form."""
+        """Campos del modelo que se ven en el formulario público."""
 
         model = PyVESubscriberModel
         fields = ['first_name', 'last_name', 'email', 'country', 'source']
@@ -41,12 +40,12 @@ class PyVESubscriberModelForm(ModelForm):
         }
 
     def __init__(self, *args, **kwargs) -> None:
-        """Builds the model fields, then applies the shared control style."""
+        """Arma los campos del modelo y les pone el estilo compartido."""
         super().__init__(*args, **kwargs)
         self.present_fields()
 
     def present_fields(self) -> None:
-        """Adds the design-system class to every visible control."""
+        """Le pone la clase del sistema visual a cada control visible."""
         for field in self.fields.values():
             if isinstance(field.widget, HiddenInput):
                 continue

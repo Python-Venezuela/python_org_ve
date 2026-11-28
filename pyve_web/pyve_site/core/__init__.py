@@ -1,1 +1,1 @@
-"""Shared building blocks for the public site: page sections, navigation, metadata, and contrast."""
+"""Piezas compartidas del sitio público: secciones, navegación, metadatos y contraste."""

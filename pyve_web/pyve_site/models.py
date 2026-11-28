@@ -1,8 +1,8 @@
-"""Public Wagtail pages for Python Venezuela.
+"""Páginas públicas de Wagtail para Python Venezuela.
 
-The home page can carry editorial sections and a short list of featured posts.
-The blog index holds posts, and each post keeps an excerpt, a date, and a body.
-Pages that invite someone to join share one signup form.
+La portada puede llevar secciones editoriales y una lista corta de posts destacados.
+El índice del blog guarda los posts, y cada post tiene extracto, fecha y cuerpo.
+Las páginas que invitan a sumarse comparten el mismo formulario.
 """
 
 from django.contrib.auth import get_user_model
@@ -24,14 +24,14 @@ from pyve_web.pyve_subscribers.forms import PyVESubscriberModelForm
 
 
 class PullQuoteBlock(StructBlock):
-    """A quotation and the person it is attributed to, inside a blog post."""
+    """Una cita y la persona a quien se le atribuye, dentro de un post."""
 
     quote = TextBlock('quote')
     attribution = CharBlock()
 
 
 class ImageBlock(StructBlock):
-    """An image with a caption and a left, right, or center alignment."""
+    """Una imagen con pie de foto, alineada a la izquierda, a la derecha o al centro."""
 
     image = ImageChooserBlock()
     caption = RichTextBlock(features=['bold', 'italic'])
@@ -46,7 +46,7 @@ class ImageBlock(StructBlock):
 
 
 class BodyStreamBlock(StreamBlock):
-    """The kinds of content a blog post can mix in its body."""
+    """Los tipos de contenido que un post puede mezclar en el cuerpo."""
 
     heading = CharBlock(classname='full title')
     paragraph = RichTextBlock(
@@ -75,9 +75,9 @@ class BodyStreamBlock(StreamBlock):
 
 
 def attach_image_renditions(*, posts: list, spec: str) -> None:
-    """Loads one image rendition for every post the cards will display.
+    """Carga el recorte de imagen de cada post que van a mostrar las tarjetas.
 
-    The image tag would otherwise ask the database once per picture.
+    Si no, la etiqueta de imagen le pegaría a la base de datos una vez por foto.
     """
     from wagtail.images import get_image_model
 
@@ -93,19 +93,19 @@ def attach_image_renditions(*, posts: list, spec: str) -> None:
 
 
 class CommunitySignupMixIn:
-    """Puts the community signup form on pages that invite people to join."""
+    """Pone el formulario de la lista en las páginas que invitan a sumarse."""
 
     signup_source: str = 'page'
 
     def get_context(self, request: HttpRequest, *args: object, **kwargs: object) -> dict[str, object]:
-        """Adds an unbound signup form and keeps the rest of the page context."""
+        """Agrega el formulario vacío y deja el resto del contexto como estaba."""
         context = super().get_context(request, *args, **kwargs)
         context['subscriber_form'] = PyVESubscriberModelForm(initial={'source': self.signup_source})
         return context
 
 
 class PyVEHomePageModel(CommunitySignupMixIn, Page):
-    """The public home page, with optional sections and a featured-post count."""
+    """La portada pública, con secciones opcionales y un tope de posts destacados."""
 
     template = 'pyve_site/home_page.html'
     signup_source = 'home-page'
@@ -125,11 +125,11 @@ class PyVEHomePageModel(CommunitySignupMixIn, Page):
     ]
 
     def get_blog_page(self) -> 'PyVEBlogPageModel | None':
-        """Returns the live blog published directly under this home page."""
+        """Devuelve el blog en vivo publicado justo debajo de esta portada."""
         return PyVEBlogPageModel.objects.live().child_of(self).first()
 
     def get_featured_posts(self) -> list:
-        """Returns featured posts in this page's language, newest first."""
+        """Devuelve los posts destacados en el idioma de esta página, del más nuevo al más viejo."""
         posts = list(
             PyVEBlogPostPageModel.objects.live()
             .filter(featured=True, locale=self.locale)
@@ -140,27 +140,27 @@ class PyVEHomePageModel(CommunitySignupMixIn, Page):
         return posts
 
     def get_context(self, request: HttpRequest, *args: object, **kwargs: object) -> dict[str, object]:
-        """Adds featured posts on top of the shared signup form."""
+        """Suma los posts destacados encima del formulario compartido."""
         context = super().get_context(request, *args, **kwargs)
         context['featured_posts'] = self.get_featured_posts()
         return context
 
     class Meta:
-        """Admin name for the home page type."""
+        """Nombre en el admin para el tipo de la portada."""
 
         verbose_name = _('PyVE Home Page')
         verbose_name_plural = _('PyVE Home Pages')
 
 
 class PyVEBlogPageModel(Page):
-    """The blog index. Posts are its only allowed children."""
+    """El índice del blog. Los posts son las únicas hijas que acepta."""
 
     template = 'pyve_site/blog_page.html'
     parent_page_types = ['pyve_site.PyVEHomePageModel']
     subpage_types = ['pyve_site.PyVEBlogPostPageModel']
 
     def get_posts(self) -> list:
-        """Returns this blog's public posts, newest first."""
+        """Devuelve los posts públicos de este blog, del más nuevo al más viejo."""
         posts = list(
             PyVEBlogPostPageModel.objects.live()
             .public()
@@ -172,14 +172,14 @@ class PyVEBlogPageModel(Page):
         return posts
 
     class Meta:
-        """Admin name for the blog index type."""
+        """Nombre en el admin para el índice del blog."""
 
         verbose_name = _('PyVE Blog Page')
         verbose_name_plural = _('PyVE Blog Pages')
 
 
 class PyVEBlogPostPageModel(CommunitySignupMixIn, Page):
-    """A single blog post, with an excerpt, a date, and a stream of body content."""
+    """Un post, con extracto, fecha y un stream en el cuerpo."""
 
     template = 'pyve_site/blog_post_page.html'
     parent_page_types = ['pyve_site.PyVEBlogPageModel']
@@ -223,7 +223,7 @@ class PyVEBlogPostPageModel(CommunitySignupMixIn, Page):
     featured = models.BooleanField(default=False)
 
     def get_context(self, request: HttpRequest, *args: object, **kwargs: object) -> dict[str, object]:
-        """Loads the author profile and the header image with the rendition the template uses."""
+        """Carga el perfil de quien escribe y la imagen de cabecera en el recorte que usa la plantilla."""
         context = super().get_context(request, *args, **kwargs)
         if self.owner_id:
             self.owner = get_user_model().objects.select_related('wagtail_userprofile').get(pk=self.owner_id)
@@ -231,7 +231,7 @@ class PyVEBlogPostPageModel(CommunitySignupMixIn, Page):
         return context
 
     class Meta:
-        """Admin name for a blog post."""
+        """Nombre en el admin para un post."""
 
         verbose_name = _('PyVE Blog Post')
         verbose_name_plural = _('PyVE Blog Posts')

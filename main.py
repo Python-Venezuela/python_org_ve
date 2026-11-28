@@ -1,16 +1,16 @@
-# This is a sample Python script.
+# Script de ejemplo.
 
-# Press ⌃R to execute it or replace it with your code.
-# Press Double ⇧ to search everywhere for classes, files, tool windows, actions, and settings.
+# ⌃R lo ejecuta, o lo reemplazas con tu código.
+# Doble ⇧ busca clases, archivos, ventanas y ajustes.
 
 
 def print_hi(name):
-    # Use a breakpoint in the code line below to debug your script.
-    print(f'Hi, {name}')  # Press ⌘F8 to toggle the breakpoint.
+    # Pon un breakpoint en la línea de abajo para depurar.
+    print(f'Hi, {name}')  # ⌘F8 prende o apaga el breakpoint.
 
 
-# Press the green button in the gutter to run the script.
+# El botón verde del margen corre el script.
 if __name__ == '__main__':
     print_hi('PyCharm')
 
-# See PyCharm help at https://www.jetbrains.com/help/pycharm/
+# Ayuda de PyCharm: https://www.jetbrains.com/help/pycharm/
