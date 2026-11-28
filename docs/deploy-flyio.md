@@ -1,6 +1,6 @@
 # Despliegue en Fly.io
 
-Hay dos apps en Fly.io. La de desarrollo publica `dev.python.org.ve` y sigue la rama `dev`. La de producción publicará `www.python.org.ve` cuando se haga el corte de DNS, y solo se despliega a mano desde `main`. `python-org-ve-dev.fly.dev` y `python-org-ve-prod.fly.dev` quedan como respaldo mientras el DNS no apunte a Fly.
+Hay dos apps en Fly.io. La de desarrollo publica `dev.python.org.ve` y sigue la rama `dev`. La de producción publicará `www.python.org.ve` cuando se haga el corte de DNS, y solo se despliega a mano desde `master`. `python-org-ve-dev.fly.dev` y `python-org-ve-prod.fly.dev` quedan como respaldo mientras el DNS no apunte a Fly.
 
 La región primaria es `mia` (Miami). Es la región de Fly más cercana a Venezuela. `iad` (Ashburn) sirve si Miami no tiene capacidad: cambia `primary_region` en `fly.dev.toml` o en `fly.prod.toml` y vuelve a desplegar ese archivo.
 
@@ -10,7 +10,7 @@ Hay una sola imagen y dos apps de Fly. `fly.dev.toml` es la de desarrollo (`pyth
 
 ## Secreto de GitHub
 
-El workflow `.github/workflows/fly-deploy.yml` solo llama a `uv run run_fly_deploy`. La clase `FlyIODeployments` en `pyve_cicd/flyio.py` elige la app, corre `flyctl` y lista las variables y los secretos de cada despliegue. Ese comando elige el archivo y el secreto: un push a `dev` usa `fly.dev.toml` y `FLY_API_TOKEN`; a mano, `development` exige la rama `dev`, y `production` exige la rama `main`, `fly.prod.toml` y `FLY_API_TOKEN_PROD`. Un push nunca despliega producción. El workflow solo lee el repositorio: no crea commits ni cambia el autor. No hay script de bash ni un comando de deploy dentro de la imagen que sirve el sitio.
+El workflow `.github/workflows/fly-deploy.yml` solo llama a `uv run run_fly_deploy`. La clase `FlyIODeployments` en `pyve_cicd/flyio.py` elige la app, corre `flyctl` y lista las variables y los secretos de cada despliegue. Ese comando elige el archivo y el secreto: un push a `dev` usa `fly.dev.toml` y `FLY_API_TOKEN`; a mano, `development` exige la rama `dev`, y `production` exige la rama `master`, `fly.prod.toml` y `FLY_API_TOKEN_PROD`. Un push nunca despliega producción. El workflow solo lee el repositorio: no crea commits ni cambia el autor. No hay script de bash ni un comando de deploy dentro de la imagen que sirve el sitio.
 
 Crea un token de deploy y guárdalo como secreto del repositorio. El nombre del secreto es `FLY_API_TOKEN`. No lo pongas en el repositorio.
 
@@ -89,11 +89,11 @@ fly deploy --config fly.dev.toml --ha=false
 
 `--ha=false` deja una sola máquina, que es lo que busca el workflow. Con `min_machines_running = 0` la máquina puede apagarse sin tráfico y volver a arrancar en la siguiente petición.
 
-Cuando el secreto `FLY_API_TOKEN` existe, un push a `dev` hace el mismo deploy. Un push a `main` no despliega nada. El workflow, en ese push, usa `fly.dev.toml`.
+Cuando el secreto `FLY_API_TOKEN` existe, un push a `dev` hace el mismo deploy. Un push a `master` no despliega nada. El workflow, en ese push, usa `fly.dev.toml`.
 
 ## Producción en Fly, cuando toque
 
-No la despliegues ahora. `fly.prod.toml` ya describe la app. En GitHub Actions, elige `production` y la rama `main`. Usa el secreto `FLY_API_TOKEN_PROD`. Una máquina se queda encendida (`min_machines_running = 1`). El hostname público previsto es `www.python.org.ve`. `python-org-ve-prod.fly.dev` queda como respaldo.
+No la despliegues ahora. `fly.prod.toml` ya describe la app. En GitHub Actions, elige `production` y la rama `master`. Usa el secreto `FLY_API_TOKEN_PROD`. Una máquina se queda encendida (`min_machines_running = 1`). El hostname público previsto es `www.python.org.ve`. `python-org-ve-prod.fly.dev` queda como respaldo.
 
 Cuando decidas crear la app, sin cambiar DNS:
 

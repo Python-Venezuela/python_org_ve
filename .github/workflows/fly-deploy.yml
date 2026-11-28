@@ -1,6 +1,6 @@
 # Despliega una app de Fly con `uv run run_fly_deploy`.
 # Un push a dev despliega solo desarrollo.
-# A mano se elige desarrollo (rama dev) o producción (rama main).
+# A mano se elige desarrollo (rama dev) o producción (rama master).
 # No hace commits ni cambia autores. No hay script de bash.
 
 name: Deploy Fly

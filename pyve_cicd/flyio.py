@@ -1,6 +1,6 @@
 """The two Fly apps and the command GitHub Actions uses to deploy them.
 
-Development follows the dev branch. Production is a manual run from main.
+Development follows the dev branch. Production is a manual run from master.
 `uv run run_fly_deploy` is that command. It does not live in the image
 that serves the site.
 """
@@ -89,7 +89,7 @@ class FlyIODeployments:
         self.production = FlyApp(
             name='python-org-ve-prod',
             config_file='fly.prod.toml',
-            git_ref='refs/heads/main',
+            git_ref='refs/heads/master',
             token_env='FLY_API_TOKEN_PROD',
             settings_module='pyve_web.settings.prod',
             environment={
