@@ -4,9 +4,9 @@ El sitio público sigue en el Linode `172.235.149.136`, detrás de Caddy y Grani
 
 La región primaria es `mia` (Miami). Es la región de Fly más cercana a Venezuela. `iad` (Ashburn) sirve si Miami no tiene capacidad: cambia `primary_region` en `fly.toml` y vuelve a desplegar.
 
-La imagen no sube estáticos durante `docker build`. No hay credenciales de Spaces en el build. En cada deploy, Fly ejecuta `run_release` (migraciones y `collectstatic`) en una máquina temporal que sí tiene los secretos, y solo después arranca `run_granian_wsgi_server_docker`. Los dos leen `DJANGO_SETTINGS_MODULE` del entorno. En Fly ese valor es `pyve_web.settings.dev`. En el Linode, el servicio define `pyve_web.settings.prod`. El comando no cambia.
+La imagen no sube estáticos durante `docker build`. No hay credenciales de Spaces en el build. En cada deploy, Fly ejecuta `run_release` (migraciones y `collectstatic`) en una máquina temporal que sí tiene los secretos, y solo después arranca `run_granian_wsgi_server_docker`. Los dos leen `DJANGO_SETTINGS_MODULE` del entorno. El comando no cambia.
 
-Hay una sola imagen. No hace falta otra para producción. El módulo de ajustes lo pone el despliegue, no el Dockerfile: Fly usa `pyve_web.settings.dev` (secretos `DEV_*`) y el Linode usa `pyve_web.settings.prod` (secretos `PROD_*`). `DJANGO_DEBUG=false` en Fly deja el almacenamiento en Spaces. Con debug encendido, `collectstatic` escribiría en el disco de la máquina y se perdería.
+Hay una sola imagen y dos apps de Fly. `fly.toml` es la de desarrollo (`python-org-ve`, `pyve_web.settings.dev`, secretos `DEV_*`). `fly.prod.toml` es la de producción (`python-org-ve-prod`, `pyve_web.settings.prod`, secretos `PROD_*`). `fly deploy` sin `-c` despliega solo la de desarrollo. `DJANGO_DEBUG=false` en esa app deja el almacenamiento en Spaces. Con debug encendido, `collectstatic` escribiría en el disco de la máquina y se perdería. El sitio público sigue en el Linode hasta que se decida el corte.
 
 ## Secreto de GitHub
 
@@ -75,7 +75,7 @@ fly secrets set --app python-org-ve \
   WAGTAIL_ADMIN_URL_PATH=
 ```
 
-`fly.toml` ya define, sin ser secretos, `DJANGO_SETTINGS_MODULE=pyve_web.settings.dev`, `DJANGO_DEBUG=false`, `ALLOWED_HOSTS=dev.python.org.ve`, `CSRF_TRUSTED_ORIGINS=https://dev.python.org.ve` y `WAGTAILADMIN_BASE_URL=https://dev.python.org.ve`. Fly añade `FLY_APP_NAME`, y con eso la app también acepta `https://python-org-ve.fly.dev`. El correo de este módulo se imprime en la consola, no sale por SMTP. El Linode, cuando use esta misma imagen, define `DJANGO_SETTINGS_MODULE=pyve_web.settings.prod` y los secretos `PROD_*`.
+`fly.toml` ya define, sin ser secretos, `DJANGO_SETTINGS_MODULE=pyve_web.settings.dev`, `DJANGO_DEBUG=false`, `ALLOWED_HOSTS=dev.python.org.ve`, `CSRF_TRUSTED_ORIGINS=https://dev.python.org.ve` y `WAGTAILADMIN_BASE_URL=https://dev.python.org.ve`. Fly añade `FLY_APP_NAME`, y con eso la app también acepta `https://python-org-ve.fly.dev`. El correo de este módulo se imprime en la consola, no sale por SMTP.
 
 ### Deploy
 
@@ -85,7 +85,36 @@ fly deploy --ha=false
 
 `--ha=false` deja una sola máquina, que es lo que busca el workflow. Con `min_machines_running = 0` la máquina puede apagarse sin tráfico y volver a arrancar en la siguiente petición.
 
-Cuando el secreto `FLY_API_TOKEN` existe, un push a `dev` hace el mismo deploy. Un push a `main` no lo hace.
+Cuando el secreto `FLY_API_TOKEN` existe, un push a `dev` hace el mismo deploy. Un push a `main` no lo hace. El workflow pasa `--config fly.toml`, así que no puede desplegar la app de producción.
+
+## Producción en Fly, cuando toque
+
+No la despliegues ahora. El archivo `fly.prod.toml` y el workflow `.github/workflows/fly-production.yml` quedan listos. El workflow no tiene disparador de push: solo corre si alguien lo lanza a mano, y usa el secreto `FLY_API_TOKEN_PROD`, distinto del de staging. Una máquina se queda encendida (`min_machines_running = 1`). El hostname público previsto es `www.python.org.ve`. `python-org-ve-prod.fly.dev` queda como respaldo.
+
+Cuando decidas crear la app, sin cambiar DNS:
+
+```bash
+fly apps create python-org-ve-prod
+fly tokens create deploy -a python-org-ve-prod
+gh secret set FLY_API_TOKEN_PROD --repo Python-Venezuela/python_org_ve
+fly secrets set --app python-org-ve-prod \
+  PROD_SECRET_KEY= \
+  PROD_DATABASE_URL= \
+  PROD_AWS_BUCKET= \
+  PROD_AWS_ACCESS_KEY_ID= \
+  PROD_AWS_SECRET_ACCESS_KEY= \
+  PROD_AWS_ENDPOINT_URL= \
+  PYVE_FROM_EMAIL= \
+  EMAIL_HOST= \
+  EMAIL_PORT= \
+  EMAIL_HOST_USER= \
+  EMAIL_HOST_PASSWORD= \
+  DJANGO_ADMIN_URL_PATH= \
+  WAGTAIL_ADMIN_URL_PATH=
+fly deploy --config fly.prod.toml --ha=false
+```
+
+`PROD_DATABASE_URL` tiene que ser la base de producción, no la de staging. Hasta el corte, el Linode sigue sirviendo `www.python.org.ve`.
 
 ## dev.python.org.ve
 
