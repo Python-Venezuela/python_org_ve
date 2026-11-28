@@ -5,7 +5,7 @@
 # Miami es la región de Fly más cercana a Venezuela. Ashburn (iad) queda
 # como alternativa si mia no tiene capacidad.
 
-app = 'python-org-ve'
+app = 'python-org-ve-dev'
 primary_region = 'mia'
 console_command = 'python /app/manage.py shell'
 kill_signal = 'SIGTERM'

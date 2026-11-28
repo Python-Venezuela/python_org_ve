@@ -1,12 +1,12 @@
 # Despliegue en Fly.io
 
-Hay dos apps en Fly.io. La de desarrollo publica `dev.python.org.ve` y sigue la rama `dev`. La de producción publicará `www.python.org.ve` cuando se haga el corte de DNS, y solo se despliega a mano desde `main`. `python-org-ve.fly.dev` y `python-org-ve-prod.fly.dev` quedan como respaldo mientras el DNS no apunte a Fly.
+Hay dos apps en Fly.io. La de desarrollo publica `dev.python.org.ve` y sigue la rama `dev`. La de producción publicará `www.python.org.ve` cuando se haga el corte de DNS, y solo se despliega a mano desde `main`. `python-org-ve-dev.fly.dev` y `python-org-ve-prod.fly.dev` quedan como respaldo mientras el DNS no apunte a Fly.
 
 La región primaria es `mia` (Miami). Es la región de Fly más cercana a Venezuela. `iad` (Ashburn) sirve si Miami no tiene capacidad: cambia `primary_region` en `fly.dev.toml` o en `fly.prod.toml` y vuelve a desplegar ese archivo.
 
 La imagen no sube estáticos durante `docker build`. No hay credenciales de Spaces en el build. En cada deploy, Fly ejecuta `run_release` (migraciones y `collectstatic`) en una máquina temporal que sí tiene los secretos, y solo después arranca `run_granian_wsgi_server_docker`. Los dos leen `DJANGO_SETTINGS_MODULE` del entorno. El comando no cambia.
 
-Hay una sola imagen y dos apps de Fly. `fly.dev.toml` es la de desarrollo (`python-org-ve`, `pyve_web.settings.dev`, secretos `DEV_*`). `fly.prod.toml` es la de producción (`python-org-ve-prod`, `pyve_web.settings.prod`, secretos `PROD_*`). No hay `fly.toml`: hay que pasar `--config`, así un deploy no elige la app por accidente. `DJANGO_DEBUG=false` en la app de desarrollo deja el almacenamiento en Spaces. Con debug encendido, `collectstatic` escribiría en el disco de la máquina y se perdería. El DNS de `www.python.org.ve` no se cambia hasta el corte.
+Hay una sola imagen y dos apps de Fly. `fly.dev.toml` es la de desarrollo (`python-org-ve-dev`, `pyve_web.settings.dev`, secretos `DEV_*`). `fly.prod.toml` es la de producción (`python-org-ve-prod`, `pyve_web.settings.prod`, secretos `PROD_*`). No hay `fly.toml`: hay que pasar `--config`, así un deploy no elige la app por accidente. `DJANGO_DEBUG=false` en la app de desarrollo deja el almacenamiento en Spaces. Con debug encendido, `collectstatic` escribiría en el disco de la máquina y se perdería. El DNS de `www.python.org.ve` no se cambia hasta el corte.
 
 ## Secreto de GitHub
 
@@ -16,7 +16,7 @@ Crea un token de deploy y guárdalo como secreto del repositorio. El nombre del 
 
 ```bash
 fly auth login
-fly tokens create deploy -a python-org-ve
+fly tokens create deploy -a python-org-ve-dev
 gh secret set FLY_API_TOKEN --repo Python-Venezuela/python_org_ve
 ```
 
@@ -24,20 +24,20 @@ gh secret set FLY_API_TOKEN --repo Python-Venezuela/python_org_ve
 
 ## Primera vez en Fly
 
-En esta máquina no había `FLY_API_TOKEN`, así que el staging no se desplegó. Estos son los comandos para obtener `https://python-org-ve.fly.dev` y, después del DNS, `https://dev.python.org.ve`.
+En esta máquina no había `FLY_API_TOKEN`, así que el staging no se desplegó. Estos son los comandos para obtener `https://python-org-ve-dev.fly.dev` y, después del DNS, `https://dev.python.org.ve`.
 
 ```bash
 fly auth login
-fly apps create python-org-ve
+fly apps create python-org-ve-dev
 ```
 
 Si prefieres el asistente y ya estás en un checkout que tiene `fly.dev.toml`:
 
 ```bash
-fly launch --no-deploy --copy-config --config fly.dev.toml --name python-org-ve --region mia --yes
+fly launch --no-deploy --copy-config --config fly.dev.toml --name python-org-ve-dev --region mia --yes
 ```
 
-`--copy-config` conserva `fly.dev.toml`. Si la app `python-org-ve` ya existe por el intento anterior, no hace falta crearla otra vez.
+`--copy-config` conserva `fly.dev.toml`. El intento anterior dejó una app llamada `python-org-ve`. Esta configuración usa `python-org-ve-dev`, así que hay que crear esa app. La vieja no se reutiliza.
 
 ### Base de datos
 
@@ -46,8 +46,8 @@ La app de desarrollo usa `pyve_web.settings.dev`, así que la base se lee de `DE
 Fly Postgres:
 
 ```bash
-fly postgres create --name python-org-ve-db --region mia
-fly postgres attach --app python-org-ve python-org-ve-db
+fly postgres create --name python-org-ve-dev-db --region mia
+fly postgres attach --app python-org-ve-dev python-org-ve-dev-db
 ```
 
 `attach` inyecta `DATABASE_URL`. Este proyecto no lee esa variable. Copia la cadena a `DEV_DATABASE_URL`.
@@ -59,7 +59,7 @@ Postgres externo (DigitalOcean u otro): usa su cadena de conexión como `DEV_DAT
 Solo los nombres. Los valores se ponen en Fly, nunca en git. Deben ser recursos de staging (otra base, otro bucket de Spaces), no los de producción.
 
 ```bash
-fly secrets set --app python-org-ve \
+fly secrets set --app python-org-ve-dev \
   DEV_SECRET_KEY= \
   DEV_DATABASE_URL= \
   DEV_AWS_BUCKET= \
@@ -79,7 +79,7 @@ fly secrets set --app python-org-ve \
 
 `DEV_BASIC_AUTH_USER` y `DEV_BASIC_AUTH_PASSWORD` cierran el sitio de desarrollo con una contraseña HTTP. El navegador la pide antes de mostrar cualquier página. `/healthz/` sigue abierto para que la sonda de Fly no falle. Si esas dos variables no están, el sitio queda abierto: así el checkout local no pide contraseña. La producción no usa este middleware.
 
-`fly.dev.toml` ya define, sin ser secretos, `DJANGO_SETTINGS_MODULE=pyve_web.settings.dev`, `DJANGO_DEBUG=false`, `ALLOWED_HOSTS=dev.python.org.ve`, `CSRF_TRUSTED_ORIGINS=https://dev.python.org.ve` y `WAGTAILADMIN_BASE_URL=https://dev.python.org.ve`. Fly añade `FLY_APP_NAME`, y con eso la app también acepta `https://python-org-ve.fly.dev`. El correo de este módulo se imprime en la consola, no sale por SMTP.
+`fly.dev.toml` ya define, sin ser secretos, `DJANGO_SETTINGS_MODULE=pyve_web.settings.dev`, `DJANGO_DEBUG=false`, `ALLOWED_HOSTS=dev.python.org.ve`, `CSRF_TRUSTED_ORIGINS=https://dev.python.org.ve` y `WAGTAILADMIN_BASE_URL=https://dev.python.org.ve`. Fly añade `FLY_APP_NAME`, y con eso la app también acepta `https://python-org-ve-dev.fly.dev`. El correo de este módulo se imprime en la consola, no sale por SMTP.
 
 ### Deploy
 
@@ -131,7 +131,7 @@ Sustituye el `A` actual. No dejes el `A` y un `CNAME` a la vez.
 Preferido, por ser un subdominio:
 
 ```text
-dev.python.org.ve.    CNAME    python-org-ve.fly.dev.
+dev.python.org.ve.    CNAME    python-org-ve-dev.fly.dev.
 ```
 
 Alternativa: registros `A` y `AAAA` a las IPs dedicadas que muestra `fly ips list`.
@@ -145,7 +145,7 @@ fly certs add dev.python.org.ve
 Opcional, para emitir el certificado antes de cambiar el `CNAME` de `dev`:
 
 ```text
-_acme-challenge.dev.python.org.ve.    CNAME    python-org-ve.fly.dev.
+_acme-challenge.dev.python.org.ve.    CNAME    python-org-ve-dev.fly.dev.
 ```
 
 Si `fly certs add` imprime otro destino para ese `CNAME`, usa el que imprime el comando.
