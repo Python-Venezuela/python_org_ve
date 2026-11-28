@@ -1,7 +1,7 @@
 {% load i18n navigation_tags %}
 <section class="hero"{% if anchor %} id="{{ anchor|slugify }}"{% endif %}>
-    <div class="mx-auto grid w-full max-w-6xl items-start gap-10 px-5 lg:grid-cols-12">
-        <div class="lg:col-span-7">
+    <div class="mx-auto grid w-full max-w-6xl items-start gap-10 px-5{% if show_signup == "yes" %} lg:grid-cols-12{% endif %}">
+        <div class="{% if show_signup == "yes" %}lg:col-span-7{% endif %}">
             <span class="flag-rule" aria-hidden="true"></span>
             {% if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}
             <h1 class="hero-title">{{ title }}</h1>
@@ -34,17 +34,6 @@
             <div class="lg:col-span-5" id="participar">
                 {% include "pyve_site/includes/signup_form.html" %}
             </div>
-        {% elif show_video != "no" %}
-            <div class="lg:col-span-5">
-                {% include "pyve_site/includes/guacamaya_video.html" %}
-            </div>
         {% endif %}
     </div>
-    {% if show_signup == "yes" and show_video != "no" %}
-        <div class="mx-auto mt-10 w-full max-w-6xl px-5">
-            <div class="max-w-xl">
-                {% include "pyve_site/includes/guacamaya_video.html" %}
-            </div>
-        </div>
-    {% endif %}
 </section>

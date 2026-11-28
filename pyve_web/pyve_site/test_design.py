@@ -106,9 +106,8 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='field-control')
         self.assertContains(response=response, text='value="home-page"')
         self.assertContains(response=response, text='Código de conducta')
-        self.assertContains(response=response, text='guacamaya_video.mp4')
-        self.assertContains(response=response, text='pyve_guacamaya.jpg')
-        self.assertNotContains(response=response, text='autoplay')
+        self.assertNotContains(response=response, text='guacamaya_video.mp4')
+        self.assertNotContains(response=response, text='<video')
         self.assertNotContains(response=response, text='bootstrap')
         self.assertNotContains(response=response, text='cdn.jsdelivr.net')
         self.assertContains(response=response, text='fonts.googleapis.com')
@@ -126,7 +125,6 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
                     'eyebrow': 'En marcha',
                     'title': 'Un título del bloque',
                     'text': 'Texto del bloque hero.',
-                    'show_video': 'no',
                     'anchor': 'arriba',
                     'links': [{'label': 'Ir al blog', 'url': '/blog/'}],
                 },

@@ -436,7 +436,7 @@ html.js .nav-panel.is-open {
 }
 
 .hero {
-  padding: 2.5rem 0 1rem;
+  padding: 2.5rem 0 3rem;
 }
 
 .hero-title {
@@ -725,20 +725,6 @@ html.js .nav-panel.is-open {
 .person-role {
   color: var(--blue);
   font-weight: 600;
-}
-
-.video-frame {
-  margin: 0;
-}
-
-.video-frame video {
-  display: block;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  object-fit: cover;
-  background: var(--paper);
-  border-radius: 1.25rem;
-  border: 1px solid var(--line);
 }
 
 .signup-band {
