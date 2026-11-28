@@ -138,7 +138,7 @@ STATICFILES_DIRS = [
     PROJECT_DIR.joinpath('static'),
 ]
 
-# Vite's dev server is opt-in. Production reads the built manifest from disk.
+# The skeleton links the compiled files listed in this manifest.
 DJANGO_VITE_DEV_MODE = os.environ.get('DJANGO_VITE_DEV_MODE', 'False') in (
     'True',
     'true',

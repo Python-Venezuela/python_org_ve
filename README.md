@@ -50,21 +50,15 @@ La imagen Docker inicia Gunicorn en `0.0.0.0:8000`. No ejecuta migraciones ni re
 
 ### Estilos
 
-El CSS y el script del sitio viven en `pyve_styles`. Tailwind 4 corre dentro de Vite. Django los incluye con django-vite.
+El CSS y el script del sitio viven en `pyve_styles`. Tailwind 4 corre dentro de Vite. `skeleton.html` incluye los archivos compilados `pyve-<hash>` que escribe `yarn build`.
 
-Para trabajar con recarga del CSS, abre dos terminales:
-
-```bash
-cd pyve_styles && corepack enable && yarn install --immutable && yarn dev
-```
+Para recompilar mientras trabajas:
 
 ```bash
-DJANGO_VITE_DEV_MODE=true uv run python manage.py runserver
+cd pyve_styles && corepack enable && yarn install --immutable && yarn build --watch
 ```
 
-El servidor de Vite escucha en `http://localhost:5173`. Sin esa variable, Django lee el manifiesto de producción y no intenta hablar con Vite.
-
-Antes de las pruebas o de `collectstatic`, genera los archivos:
+La siguiente petición de Django lee el manifiesto nuevo. Antes de las pruebas o de `collectstatic`, genera los archivos:
 
 ```bash
 cd pyve_styles && corepack enable && yarn install --immutable && yarn build
