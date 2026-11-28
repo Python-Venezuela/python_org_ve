@@ -19,6 +19,7 @@ from wagtail.images.blocks import ImageChooserBlock
 from wagtail.models import Page
 from wagtail.search import index
 
+from pyve_web.pyve_site.community import CommunityNavigation
 from pyve_web.pyve_site.core.blocks import HomePageStreamBlock
 from pyve_web.pyve_site.core.privacy import PrivacyLedger, PublicPageMixIn
 from pyve_web.pyve_subscribers.forms import PyVESubscriberModelForm
@@ -128,6 +129,10 @@ class PyVEHomePageModel(PublicPageMixIn, CommunitySignupMixIn, Page):
     def get_blog_page(self) -> 'PyVEBlogPageModel | None':
         """Devuelve el blog en vivo publicado justo debajo de esta portada."""
         return PyVEBlogPageModel.objects.live().child_of(self).first()
+
+    def get_hub_pages(self) -> list[Page]:
+        """Devuelve las páginas vivas del hub, en el orden del menú."""
+        return CommunityNavigation.pages_under(home=self)
 
     def get_featured_posts(self) -> list:
         """Devuelve los posts destacados en el idioma de esta página, del más nuevo al más viejo."""
