@@ -27,6 +27,7 @@ kill_timeout = 20
   ALLOWED_HOSTS = 'dev.python.org.ve'
   CSRF_TRUSTED_ORIGINS = 'https://dev.python.org.ve'
   WAGTAILADMIN_BASE_URL = 'https://dev.python.org.ve'
+  # La contraseña no va aquí. Son secretos DEV_BASIC_AUTH_USER y DEV_BASIC_AUTH_PASSWORD.
 
 [http_service]
   internal_port = 8000

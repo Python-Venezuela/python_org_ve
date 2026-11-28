@@ -10,8 +10,12 @@ import os
 
 import dj_database_url
 
+from pyve_web.basic_auth import place_after_health
+
 from .base import *
 from .http import DevelopmentHttpSettings
+
+MIDDLEWARE = place_after_health(middleware=MIDDLEWARE)
 
 logging.basicConfig(level=logging.INFO)
 
