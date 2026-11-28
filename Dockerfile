@@ -62,8 +62,8 @@ ENV PYTHONUNBUFFERED=1 \
 
 EXPOSE 8000
 
-# Sin ENTRYPOINT. El release_command de Fly reemplaza el CMD y tiene que
-# seguir siendo un `run_release` pelado, no argumentos de un wrapper.
+# Sin ENTRYPOINT. El CMD es Granian y queda como proceso principal.
+# migrate y collectstatic no corren aquí: GitHub Actions llama a run_release.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
     CMD ["run_healthcheck"]
 

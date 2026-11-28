@@ -166,9 +166,9 @@ def run_manage(arguments: Sequence[str]) -> None:
 def run_release() -> None:
     """Primero migra, y después publica los estáticos en el almacenamiento configurado.
 
-    Las credenciales de DigitalOcean Spaces no están cuando se construye
-    la imagen. Fly corre esto en una máquina temporal que ya tiene esos
-    secretos, y solo después arranca los servidores.
+    GitHub Actions corre esto antes de fly deploy, con los secretos del
+    entorno development o production. La imagen no los trae, y Fly no
+    lanza una máquina de release para hacerlo.
     """
     run_manage(arguments=['migrate', '--noinput'])
     run_manage(arguments=['collectstatic', '--noinput'])

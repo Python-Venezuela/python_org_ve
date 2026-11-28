@@ -15,8 +15,7 @@ kill_timeout = 20
   dockerfile = 'Dockerfile'
 
 [deploy]
-  release_command = 'run_release'
-  release_command_timeout = '10m'
+  # migrate y collectstatic corren en GitHub Actions, no en una máquina de Fly.
   strategy = 'rolling'
 
 [env]

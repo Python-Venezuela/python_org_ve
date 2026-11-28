@@ -48,6 +48,31 @@ jobs:
         with:
           python-version: '3.14'
 
+      - name: Migrate and collect static
+        env:
+          DJANGO_SETTINGS_MODULE: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' && 'pyve_web.settings.prod' || 'pyve_web.settings.dev' }}
+          DJANGO_DEBUG: ${{ vars.DJANGO_DEBUG || secrets.DJANGO_DEBUG || 'false' }}
+          CICD_PYVE_FROM_EMAIL: ${{ secrets.CICD_PYVE_FROM_EMAIL || vars.CICD_PYVE_FROM_EMAIL }}
+          CICD_EMAIL_HOST: ${{ secrets.CICD_EMAIL_HOST || vars.CICD_EMAIL_HOST }}
+          CICD_EMAIL_PORT: ${{ secrets.CICD_EMAIL_PORT || vars.CICD_EMAIL_PORT }}
+          CICD_EMAIL_HOST_USER: ${{ secrets.CICD_EMAIL_HOST_USER || vars.CICD_EMAIL_HOST_USER }}
+          CICD_EMAIL_HOST_PASSWORD: ${{ secrets.CICD_EMAIL_HOST_PASSWORD || vars.CICD_EMAIL_HOST_PASSWORD }}
+          CICD_DJANGO_ADMIN_URL_PATH: ${{ secrets.CICD_DJANGO_ADMIN_URL_PATH || vars.CICD_DJANGO_ADMIN_URL_PATH }}
+          CICD_WAGTAIL_ADMIN_URL_PATH: ${{ secrets.CICD_WAGTAIL_ADMIN_URL_PATH || vars.CICD_WAGTAIL_ADMIN_URL_PATH }}
+          DEV_SECRET_KEY: ${{ secrets.DEV_SECRET_KEY || vars.DEV_SECRET_KEY }}
+          DEV_DATABASE_URL: ${{ secrets.DEV_DATABASE_URL || vars.DEV_DATABASE_URL }}
+          DEV_AWS_BUCKET: ${{ secrets.DEV_AWS_BUCKET || vars.DEV_AWS_BUCKET }}
+          DEV_AWS_ACCESS_KEY_ID: ${{ secrets.DEV_AWS_ACCESS_KEY_ID || vars.DEV_AWS_ACCESS_KEY_ID }}
+          DEV_AWS_SECRET_ACCESS_KEY: ${{ secrets.DEV_AWS_SECRET_ACCESS_KEY || vars.DEV_AWS_SECRET_ACCESS_KEY }}
+          DEV_AWS_ENDPOINT_URL: ${{ secrets.DEV_AWS_ENDPOINT_URL || vars.DEV_AWS_ENDPOINT_URL }}
+          PROD_SECRET_KEY: ${{ secrets.PROD_SECRET_KEY || vars.PROD_SECRET_KEY }}
+          PROD_DATABASE_URL: ${{ secrets.PROD_DATABASE_URL || vars.PROD_DATABASE_URL }}
+          PROD_AWS_BUCKET: ${{ secrets.PROD_AWS_BUCKET || vars.PROD_AWS_BUCKET }}
+          PROD_AWS_ACCESS_KEY_ID: ${{ secrets.PROD_AWS_ACCESS_KEY_ID || vars.PROD_AWS_ACCESS_KEY_ID }}
+          PROD_AWS_SECRET_ACCESS_KEY: ${{ secrets.PROD_AWS_SECRET_ACCESS_KEY || vars.PROD_AWS_SECRET_ACCESS_KEY }}
+          PROD_AWS_ENDPOINT_URL: ${{ secrets.PROD_AWS_ENDPOINT_URL || vars.PROD_AWS_ENDPOINT_URL }}
+        run: uv run run_release
+
       - name: Install flyctl
         uses: superfly/flyctl-actions/setup-flyctl@master
 
