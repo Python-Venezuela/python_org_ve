@@ -22,6 +22,7 @@ web = [
 
 [tool.setuptools]
 py-modules = ["entrypoints"]
+packages = ["pyve_cicd"]
 
 [build-system]
 requires = ["setuptools>=61.0"]
@@ -43,4 +44,4 @@ run_granian_wsgi_server = "entrypoints:cli_run_granian_wsgi_server"
 run_granian_wsgi_server_docker = "entrypoints:cli_run_granian_wsgi_server_docker"
 run_release = "entrypoints:cli_run_release"
 run_healthcheck = "entrypoints:cli_run_healthcheck"
-run_fly_deploy = "entrypoints:cli_run_fly_deploy"
+run_fly_deploy = "pyve_cicd.flyio:cli_run_fly_deploy"
