@@ -2,7 +2,7 @@
 
 from django import template
 
-from pyve_web.pyve_site.seo import PageSEO
+from pyve_web.pyve_site.core.seo import PageSEO
 
 register = template.Library()
 

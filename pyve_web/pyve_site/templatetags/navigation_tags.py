@@ -3,7 +3,7 @@
 from django import template
 from django.template import Context
 
-from pyve_web.pyve_site.navigation import NavigationLink, SiteNavigation
+from pyve_web.pyve_site.core.navigation import NavigationLink, SiteNavigation
 
 register = template.Library()
 
