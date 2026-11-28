@@ -10,21 +10,21 @@ Hay una sola imagen y dos apps de Fly. `fly.dev.toml` es la de desarrollo (`pyth
 
 ## Secreto de GitHub
 
-El workflow `.github/workflows/fly-deploy.yml` solo llama a `uv run run_fly_deploy`. La clase `FlyIODeployments` en `pyve_cicd/flyio.py` elige la app, corre `flyctl` y lista las variables y los secretos de cada despliegue. Ese comando elige el archivo y el secreto: un push a `dev` usa `fly.dev.toml` y `FLY_API_TOKEN_DEV`; a mano, `development` exige la rama `dev`, y `production` exige la rama `master`, `fly.prod.toml` y `FLY_API_TOKEN_PROD`. Un push nunca despliega producción. El workflow solo lee el repositorio: no crea commits ni cambia el autor. No hay script de bash ni un comando de deploy dentro de la imagen que sirve el sitio.
+El workflow `.github/workflows/fly-deploy.yml` solo llama a `uv run run_fly_deploy`. La clase `FlyIODeployments` en `pyve_cicd/flyio.py` elige la app, corre `flyctl` y lista las variables y los secretos de cada despliegue. Un push a `dev` usa `fly.dev.toml`. A mano, `development` exige la rama `dev`, y `production` exige la rama `master` y `fly.prod.toml`. Un push nunca despliega producción. Las dos usan el mismo secreto, `CICD_FLY_API_TOKEN`. El workflow solo lee el repositorio: no crea commits ni cambia el autor. No hay script de bash ni un comando de deploy dentro de la imagen que sirve el sitio.
 
-`flyctl` solo lee la variable `FLY_API_TOKEN`. El workflow no usa ese nombre como secreto: guarda `FLY_API_TOKEN_DEV` y `FLY_API_TOKEN_PROD`, y el comando de Python copia el que toca a `FLY_API_TOKEN` antes de llamar a `flyctl`. Crea un token de deploy y guárdalo como secreto del repositorio. El de desarrollo se llama `FLY_API_TOKEN_DEV`. No lo pongas en el repositorio.
+`flyctl` solo lee la variable `FLY_API_TOKEN`. El secreto de GitHub es `CICD_FLY_API_TOKEN`, y el comando de Python lo copia a `FLY_API_TOKEN` antes de llamar a `flyctl`. Es un token de la organización, así sirve para las dos apps. No lo pongas en el repositorio.
 
 ```bash
 fly auth login
-fly tokens create deploy -a python-org-ve-dev
-gh secret set FLY_API_TOKEN_DEV --repo Python-Venezuela/python_org_ve
+fly tokens create org --org python-venezuela --name "github python-org-ve"
+gh secret set CICD_FLY_API_TOKEN --repo Python-Venezuela/python_org_ve
 ```
 
-`fly tokens create deploy` imprime el token. Pégalo cuando `gh secret set` lo pida, o redirige la salida si el comando imprime solo el token.
+`fly tokens create org` imprime el token, con el prefijo `FlyV1 ` y el espacio. Pega la línea entera cuando `gh secret set` lo pida.
 
 ## Primera vez en Fly
 
-En esta máquina no había `FLY_API_TOKEN_DEV`, así que el staging no se desplegó. Estos son los comandos para obtener `https://python-org-ve-dev.fly.dev` y, después del DNS, `https://dev.python.org.ve`.
+En esta máquina no había `CICD_FLY_API_TOKEN`, así que el staging no se desplegó. Estos son los comandos para obtener `https://python-org-ve-dev.fly.dev` y, después del DNS, `https://dev.python.org.ve`.
 
 ```bash
 fly auth login
@@ -89,18 +89,16 @@ fly deploy --config fly.dev.toml --org python-venezuela --ha=false
 
 `--ha=false` deja una sola máquina, que es lo que busca el workflow. Con `min_machines_running = 0` la máquina puede apagarse sin tráfico y volver a arrancar en la siguiente petición.
 
-Cuando el secreto `FLY_API_TOKEN_DEV` existe, un push a `dev` hace el mismo deploy. Un push a `master` no despliega nada. El workflow, en ese push, usa `fly.dev.toml`.
+Cuando el secreto `CICD_FLY_API_TOKEN` existe, un push a `dev` hace el mismo deploy. Un push a `master` no despliega nada. El workflow, en ese push, usa `fly.dev.toml`.
 
 ## Producción en Fly, cuando toque
 
-No la despliegues ahora. `fly.prod.toml` ya describe la app. En GitHub Actions, elige `production` y la rama `master`. Usa el secreto `FLY_API_TOKEN_PROD`. Una máquina se queda encendida (`min_machines_running = 1`). El hostname público previsto es `www.python.org.ve`. `python-org-ve-prod.fly.dev` queda como respaldo.
+No la despliegues ahora. `fly.prod.toml` ya describe la app. En GitHub Actions, elige `production` y la rama `master`. Usa el mismo secreto `CICD_FLY_API_TOKEN`. Una máquina se queda encendida (`min_machines_running = 1`). El hostname público previsto es `www.python.org.ve`. `python-org-ve-prod.fly.dev` queda como respaldo.
 
 Cuando decidas crear la app, sin cambiar DNS:
 
 ```bash
 fly apps create python-org-ve-prod --org python-venezuela
-fly tokens create deploy -a python-org-ve-prod
-gh secret set FLY_API_TOKEN_PROD --repo Python-Venezuela/python_org_ve
 fly secrets set --app python-org-ve-prod \
   PROD_SECRET_KEY= \
   PROD_DATABASE_URL= \

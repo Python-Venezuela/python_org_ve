@@ -15,6 +15,8 @@ logger = logging.getLogger(__name__)
 DEVELOPMENT = 'development'
 PRODUCTION = 'production'
 ORGANIZATION = 'python-venezuela'
+# One org token deploys both apps. flyctl only reads FLY_API_TOKEN.
+TOKEN_ENV = 'CICD_FLY_API_TOKEN'
 
 # Same name on both apps. A setting for one environment uses DEV_ or PROD_.
 SHARED_SECRETS = (
@@ -42,7 +44,6 @@ class FlyIOApp:
         name: str,
         config_file: str,
         git_ref: str,
-        token_env: str,
         settings_module: str,
         environment: dict[str, str],
         secrets: tuple[str, ...],
@@ -51,14 +52,9 @@ class FlyIOApp:
         self.name = name
         self.config_file = config_file
         self.git_ref = git_ref
-        self.token_env = token_env
         self.settings_module = settings_module
         self.environment = environment
         self.secrets = secrets
-
-    def github_token(self) -> str:
-        """The deploy token GitHub injected for this app, or an empty string."""
-        return os.environ.get(self.token_env, '').strip()
 
 
 class FlyIODeployments:
@@ -71,7 +67,6 @@ class FlyIODeployments:
             name='python-org-ve-dev',
             config_file='fly.dev.toml',
             git_ref='refs/heads/dev',
-            token_env='FLY_API_TOKEN_DEV',
             settings_module='pyve_web.settings.dev',
             environment={
                 **SHARED_ENVIRONMENT,
@@ -97,7 +92,6 @@ class FlyIODeployments:
             name='python-org-ve-prod',
             config_file='fly.prod.toml',
             git_ref='refs/heads/master',
-            token_env='FLY_API_TOKEN_PROD',
             settings_module='pyve_web.settings.prod',
             environment={
                 **SHARED_ENVIRONMENT,
@@ -150,15 +144,19 @@ class FlyIODeployments:
         logger.error(message)
         raise SystemExit(1)
 
+    def github_token(self) -> str:
+        """The one deploy token GitHub injected, or an empty string."""
+        return os.environ.get(TOKEN_ENV, '').strip()
+
     def flyctl(self, app: FlyIOApp, arguments: list[str]) -> None:
         """Run flyctl for one app. The token stays in the environment, not in argv.
 
-        GitHub keeps FLY_API_TOKEN_DEV and FLY_API_TOKEN_PROD apart. flyctl
-        only looks at FLY_API_TOKEN, so the chosen secret is copied there.
+        GitHub stores CICD_FLY_API_TOKEN. flyctl only looks at FLY_API_TOKEN,
+        so this copies the secret into that name.
         """
-        token = app.github_token()
+        token = self.github_token()
         if not token:
-            self.abort(f'Missing {app.token_env}.')
+            self.abort(f'Missing {TOKEN_ENV}.')
         environment = os.environ.copy()
         environment['FLY_API_TOKEN'] = token
         logger.info('Running flyctl %s', ' '.join(arguments))
