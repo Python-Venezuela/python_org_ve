@@ -7,7 +7,7 @@ from django.http import HttpRequest
 from django.utils import timezone
 from django.utils.html import strip_tags
 
-from pyve_web.pyve_site.community import EventPageModel
+from pyve_web.pyve_site.models import EventPageModel
 
 
 class EventCalendarBuilder:

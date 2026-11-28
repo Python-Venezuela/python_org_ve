@@ -1,8 +1,11 @@
-"""Páginas públicas de Wagtail para Python Venezuela.
+"""Portada y blog del sitio público.
 
 La portada puede llevar secciones editoriales y una lista corta de posts destacados.
 El índice del blog guarda los posts, y cada post tiene extracto, fecha y cuerpo.
 Las páginas que invitan a sumarse comparten el mismo formulario.
+
+Los bloques del cuerpo de un post viven aquí porque el campo se arma con ellos.
+No son modelos: la migración los guarda como bloques normales de Wagtail.
 """
 
 from django.contrib.auth import get_user_model
