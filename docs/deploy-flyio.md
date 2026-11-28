@@ -12,7 +12,7 @@ Hay una sola imagen y dos apps de Fly. `fly.dev.toml` es la de desarrollo (`pyth
 
 El workflow `.github/workflows/fly-deploy.yml` solo llama a `uv run run_fly_deploy`. La clase `FlyIODeployments` en `pyve_cicd/flyio.py` elige la app, corre `flyctl` y lista las variables y los secretos de cada despliegue. Un push a `dev` usa `fly.dev.toml`. A mano, `development` exige la rama `dev`, y `production` exige la rama `master` y `fly.prod.toml`. Un push nunca despliega producción. Las dos usan el mismo secreto, `CICD_FLY_API_TOKEN`. El workflow solo lee el repositorio: no crea commits ni cambia el autor. No hay script de bash ni un comando de deploy dentro de la imagen que sirve el sitio.
 
-`flyctl` solo lee la variable `FLY_API_TOKEN`. El secreto de GitHub es `CICD_FLY_API_TOKEN`, y el comando de Python lo copia a `FLY_API_TOKEN` antes de llamar a `flyctl`. Es un token de la organización, así sirve para las dos apps. No lo pongas en el repositorio.
+El secreto de GitHub es `CICD_FLY_API_TOKEN`. El comando de Python se lo pasa a `flyctl` con `--access-token`. El log dice que el flag va, y no imprime el valor. Es un token de la organización, así sirve para las dos apps. No lo pongas en el repositorio.
 
 ```bash
 fly auth login

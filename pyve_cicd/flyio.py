@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 DEVELOPMENT = 'development'
 PRODUCTION = 'production'
 ORGANIZATION = 'python-venezuela'
-# One org token deploys both apps. flyctl only reads FLY_API_TOKEN.
+# One org token deploys both apps. flyctl receives it as --access-token.
 TOKEN_ENV = 'CICD_FLY_API_TOKEN'
 
 # Same name on both apps. A setting for one environment uses DEV_ or PROD_.
@@ -149,19 +149,22 @@ class FlyIODeployments:
         return os.environ.get(TOKEN_ENV, '').strip()
 
     def flyctl(self, app: FlyIOApp, arguments: list[str]) -> None:
-        """Run flyctl for one app. The token stays in the environment, not in argv.
+        """Run flyctl for one app.
 
-        GitHub stores CICD_FLY_API_TOKEN. flyctl only looks at FLY_API_TOKEN,
-        so this copies the secret into that name.
+        GitHub stores CICD_FLY_API_TOKEN. This passes it as --access-token.
+        The log names that flag and leaves the value out. A token already
+        sitting in the environment is removed so it cannot win over the flag.
         """
         token = self.github_token()
         if not token:
             self.abort(f'Missing {TOKEN_ENV}.')
         environment = os.environ.copy()
-        environment['FLY_API_TOKEN'] = token
-        logger.info('Running flyctl %s', ' '.join(arguments))
+        environment.pop('FLY_API_TOKEN', None)
+        environment.pop('FLY_ACCESS_TOKEN', None)
+        command = ['flyctl', '--access-token', token, *arguments]
+        logger.info('Running flyctl --access-token <set> %s', ' '.join(arguments))
         try:
-            subprocess.run(['flyctl', *arguments], check=True, env=environment)
+            subprocess.run(command, check=True, env=environment)
         except FileNotFoundError:
             self.abort('flyctl is not installed.')
         except subprocess.CalledProcessError as error:
