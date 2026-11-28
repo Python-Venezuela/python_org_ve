@@ -52,8 +52,8 @@ WORKDIR /app
 COPY --from=python-deps --chown=python_org_ve:python_org_ve /app /app
 
 # Una sola imagen para los dos despliegues. El módulo de Django no se
-# hornea aquí: Fly pone pyve_web.settings.dev y el Linode pone
-# pyve_web.settings.prod. Si la variable no está, wsgi.py usa dev.
+# hornea aquí: fly.dev.toml pone pyve_web.settings.dev y fly.prod.toml
+# pone pyve_web.settings.prod. Si la variable no está, wsgi.py usa dev.
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PATH="/app/.venv/bin:$PATH" \
