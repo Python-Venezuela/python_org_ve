@@ -10,7 +10,7 @@ Hay una sola imagen y dos apps de Fly. `fly.dev.toml` es la de desarrollo (`pyth
 
 ## Secreto de GitHub
 
-El workflow `.github/workflows/fly-deploy.yml` despliega desarrollo al empujar a `dev`. A mano se elige `development` (solo desde la rama `dev`, secreto `FLY_API_TOKEN`, archivo `fly.dev.toml`) o `production` (solo desde la rama `main`, secreto `FLY_API_TOKEN_PROD`, archivo `fly.prod.toml`). Un push nunca despliega producción. El workflow solo lee el repositorio: no crea commits ni cambia el autor. No hay comandos de deploy dentro de la imagen. `flyctl` corre en GitHub Actions.
+El workflow `.github/workflows/fly-deploy.yml` solo llama al comando `run_fly_deploy`, definido en `entrypoints.py`. Ese comando elige el archivo y el secreto: un push a `dev` usa `fly.dev.toml` y `FLY_API_TOKEN`; a mano, `development` exige la rama `dev`, y `production` exige la rama `main`, `fly.prod.toml` y `FLY_API_TOKEN_PROD`. Un push nunca despliega producción. El workflow solo lee el repositorio: no crea commits ni cambia el autor. No hay script de bash ni un comando de deploy dentro de la imagen que sirve el sitio.
 
 Crea un token de deploy y guárdalo como secreto del repositorio. El nombre del secreto es `FLY_API_TOKEN`. No lo pongas en el repositorio.
 

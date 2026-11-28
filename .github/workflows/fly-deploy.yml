@@ -1,7 +1,7 @@
-# Despliega una app de Fly.
+# Despliega una app de Fly llamando a run_fly_deploy.
 # Un push a dev despliega solo desarrollo.
 # A mano se elige desarrollo (rama dev) o producción (rama main).
-# No hace commits ni cambia autores.
+# No hace commits ni cambia autores. No hay script de bash.
 
 name: Deploy Fly
 
@@ -32,52 +32,23 @@ jobs:
     name: Deploy
     runs-on: ubuntu-latest
     steps:
-      - name: Choose the app and the branch
-        id: choose
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          GIT_REF: ${{ github.ref }}
-          INPUT_TARGET: ${{ inputs.target }}
-        run: |
-          if [ "$EVENT_NAME" = "push" ]; then
-            target=development
-          else
-            target="$INPUT_TARGET"
-          fi
-          case "$target" in
-            development)
-              if [ "$GIT_REF" != "refs/heads/dev" ]; then
-                echo "Desarrollo solo se despliega desde la rama dev. Llegó $GIT_REF." >&2
-                exit 1
-              fi
-              echo "config=fly.dev.toml" >> "$GITHUB_OUTPUT"
-              echo "target=development" >> "$GITHUB_OUTPUT"
-              ;;
-            production)
-              if [ "$EVENT_NAME" != "workflow_dispatch" ]; then
-                echo "Producción no se despliega con un push." >&2
-                exit 1
-              fi
-              if [ "$GIT_REF" != "refs/heads/main" ]; then
-                echo "Producción solo se despliega desde la rama main. Llegó $GIT_REF." >&2
-                exit 1
-              fi
-              echo "config=fly.prod.toml" >> "$GITHUB_OUTPUT"
-              echo "target=production" >> "$GITHUB_OUTPUT"
-              ;;
-            *)
-              echo "Destino desconocido: $target" >&2
-              exit 1
-              ;;
-          esac
-
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Install the deploy command
+        run: pip install -e . --no-deps
 
       - name: Install flyctl
         uses: superfly/flyctl-actions/setup-flyctl@master
 
       - name: Deploy
         env:
-          FLY_API_TOKEN: ${{ steps.choose.outputs.target == 'production' && secrets.FLY_API_TOKEN_PROD || secrets.FLY_API_TOKEN }}
-        run: flyctl deploy --config ${{ steps.choose.outputs.config }} --remote-only --ha=false
+          FLY_DEPLOY_TARGET: ${{ inputs.target }}
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          FLY_API_TOKEN_PROD: ${{ secrets.FLY_API_TOKEN_PROD }}
+        run: run_fly_deploy
