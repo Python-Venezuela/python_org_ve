@@ -34,7 +34,7 @@ SHARED_ENVIRONMENT = {
 }
 
 
-class FlyApp:
+class FlyIOApp:
     """One Fly app: where it deploys from, and what it needs to boot."""
 
     def __init__(
@@ -67,7 +67,7 @@ class FlyIODeployments:
     def __init__(self) -> None:
         """Build the two apps. Both live in the python-venezuela Fly org."""
         self.organization = ORGANIZATION
-        self.development = FlyApp(
+        self.development = FlyIOApp(
             name='python-org-ve-dev',
             config_file='fly.dev.toml',
             git_ref='refs/heads/dev',
@@ -93,7 +93,7 @@ class FlyIODeployments:
                 'DEV_BASIC_AUTH_PASSWORD',
             ),
         )
-        self.production = FlyApp(
+        self.production = FlyIOApp(
             name='python-org-ve-prod',
             config_file='fly.prod.toml',
             git_ref='refs/heads/master',
@@ -117,7 +117,7 @@ class FlyIODeployments:
             ),
         )
 
-    def app_for(self, target: str) -> FlyApp:
+    def app_for(self, target: str) -> FlyIOApp:
         """Return the development or production app."""
         if target == DEVELOPMENT:
             return self.development
@@ -133,7 +133,7 @@ class FlyIODeployments:
         chosen = os.environ.get('FLY_DEPLOY_TARGET', '').strip()
         return chosen or DEVELOPMENT
 
-    def app_for_github(self) -> FlyApp:
+    def app_for_github(self) -> FlyIOApp:
         """Pick the app for this GitHub event, or stop if the branch is wrong."""
         event_name = os.environ.get('GITHUB_EVENT_NAME', '').strip()
         git_ref = os.environ.get('GITHUB_REF', '').strip()
@@ -150,7 +150,7 @@ class FlyIODeployments:
         logger.error(message)
         raise SystemExit(1)
 
-    def flyctl(self, app: FlyApp, arguments: list[str]) -> None:
+    def flyctl(self, app: FlyIOApp, arguments: list[str]) -> None:
         """Run flyctl for one app. The token stays in the environment, not in argv.
 
         GitHub keeps FLY_API_TOKEN_DEV and FLY_API_TOKEN_PROD apart. flyctl
@@ -186,7 +186,7 @@ class FlyIODeployments:
             ],
         )
 
-    def create_app(self, app: FlyApp) -> None:
+    def create_app(self, app: FlyIOApp) -> None:
         """Create the empty app in the python-venezuela org. Deploy comes after."""
         self.flyctl(
             app=app,
