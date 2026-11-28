@@ -1,5 +1,6 @@
-# App de producción en Fly.io. No la usa `fly deploy` a secas.
-# Para desplegarla: fly deploy -c fly.prod.toml
+# App de producción en Fly.io.
+# Despliega con: fly deploy --config fly.prod.toml
+# La de desarrollo es fly.dev.toml. Ninguna de las dos es el fly.toml por defecto.
 # No la despliegues hasta el corte desde el Linode. El DNS de
 # python.org.ve y www no se toca desde este archivo.
 

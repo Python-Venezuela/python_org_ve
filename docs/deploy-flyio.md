@@ -2,11 +2,11 @@
 
 El sitio público sigue en el Linode `172.235.149.136`, detrás de Caddy y Granian. Fly.io es un staging aparte, para la rama `dev`. No usa Caddy. El hostname público de ese staging es `dev.python.org.ve`. `python-org-ve.fly.dev` queda como respaldo mientras el DNS no apunte a Fly.
 
-La región primaria es `mia` (Miami). Es la región de Fly más cercana a Venezuela. `iad` (Ashburn) sirve si Miami no tiene capacidad: cambia `primary_region` en `fly.toml` y vuelve a desplegar.
+La región primaria es `mia` (Miami). Es la región de Fly más cercana a Venezuela. `iad` (Ashburn) sirve si Miami no tiene capacidad: cambia `primary_region` en `fly.dev.toml` o en `fly.prod.toml` y vuelve a desplegar ese archivo.
 
 La imagen no sube estáticos durante `docker build`. No hay credenciales de Spaces en el build. En cada deploy, Fly ejecuta `run_release` (migraciones y `collectstatic`) en una máquina temporal que sí tiene los secretos, y solo después arranca `run_granian_wsgi_server_docker`. Los dos leen `DJANGO_SETTINGS_MODULE` del entorno. El comando no cambia.
 
-Hay una sola imagen y dos apps de Fly. `fly.toml` es la de desarrollo (`python-org-ve`, `pyve_web.settings.dev`, secretos `DEV_*`). `fly.prod.toml` es la de producción (`python-org-ve-prod`, `pyve_web.settings.prod`, secretos `PROD_*`). `fly deploy` sin `-c` despliega solo la de desarrollo. `DJANGO_DEBUG=false` en esa app deja el almacenamiento en Spaces. Con debug encendido, `collectstatic` escribiría en el disco de la máquina y se perdería. El sitio público sigue en el Linode hasta que se decida el corte.
+Hay una sola imagen y dos apps de Fly. `fly.dev.toml` es la de desarrollo (`python-org-ve`, `pyve_web.settings.dev`, secretos `DEV_*`). `fly.prod.toml` es la de producción (`python-org-ve-prod`, `pyve_web.settings.prod`, secretos `PROD_*`). No hay `fly.toml`: hay que pasar `--config`, así un deploy no elige la app por accidente. `DJANGO_DEBUG=false` en la app de desarrollo deja el almacenamiento en Spaces. Con debug encendido, `collectstatic` escribiría en el disco de la máquina y se perdería. El sitio público sigue en el Linode hasta que se decida el corte.
 
 ## Secreto de GitHub
 
@@ -31,13 +31,13 @@ fly auth login
 fly apps create python-org-ve
 ```
 
-Si prefieres el asistente y ya estás en un checkout que tiene este `fly.toml`:
+Si prefieres el asistente y ya estás en un checkout que tiene `fly.dev.toml`:
 
 ```bash
-fly launch --no-deploy --copy-config --name python-org-ve --region mia --yes
+fly launch --no-deploy --copy-config --config fly.dev.toml --name python-org-ve --region mia --yes
 ```
 
-`--copy-config` conserva el `fly.toml` del repositorio. Si la app `python-org-ve` ya existe por el intento anterior, no hace falta crearla otra vez.
+`--copy-config` conserva `fly.dev.toml`. Si la app `python-org-ve` ya existe por el intento anterior, no hace falta crearla otra vez.
 
 ### Base de datos
 
@@ -79,17 +79,17 @@ fly secrets set --app python-org-ve \
 
 `DEV_BASIC_AUTH_USER` y `DEV_BASIC_AUTH_PASSWORD` cierran el sitio de desarrollo con una contraseña HTTP. El navegador la pide antes de mostrar cualquier página. `/healthz/` sigue abierto para que la sonda de Fly no falle. Si esas dos variables no están, el sitio queda abierto: así el checkout local no pide contraseña. La producción no usa este middleware.
 
-`fly.toml` ya define, sin ser secretos, `DJANGO_SETTINGS_MODULE=pyve_web.settings.dev`, `DJANGO_DEBUG=false`, `ALLOWED_HOSTS=dev.python.org.ve`, `CSRF_TRUSTED_ORIGINS=https://dev.python.org.ve` y `WAGTAILADMIN_BASE_URL=https://dev.python.org.ve`. Fly añade `FLY_APP_NAME`, y con eso la app también acepta `https://python-org-ve.fly.dev`. El correo de este módulo se imprime en la consola, no sale por SMTP.
+`fly.dev.toml` ya define, sin ser secretos, `DJANGO_SETTINGS_MODULE=pyve_web.settings.dev`, `DJANGO_DEBUG=false`, `ALLOWED_HOSTS=dev.python.org.ve`, `CSRF_TRUSTED_ORIGINS=https://dev.python.org.ve` y `WAGTAILADMIN_BASE_URL=https://dev.python.org.ve`. Fly añade `FLY_APP_NAME`, y con eso la app también acepta `https://python-org-ve.fly.dev`. El correo de este módulo se imprime en la consola, no sale por SMTP.
 
 ### Deploy
 
 ```bash
-fly deploy --ha=false
+fly deploy --config fly.dev.toml --ha=false
 ```
 
 `--ha=false` deja una sola máquina, que es lo que busca el workflow. Con `min_machines_running = 0` la máquina puede apagarse sin tráfico y volver a arrancar en la siguiente petición.
 
-Cuando el secreto `FLY_API_TOKEN` existe, un push a `dev` hace el mismo deploy. Un push a `main` no lo hace. El workflow pasa `--config fly.toml`, así que no puede desplegar la app de producción.
+Cuando el secreto `FLY_API_TOKEN` existe, un push a `dev` hace el mismo deploy. Un push a `main` no lo hace. El workflow pasa `--config fly.dev.toml`, así que no puede desplegar la app de producción.
 
 ## Producción en Fly, cuando toque
 

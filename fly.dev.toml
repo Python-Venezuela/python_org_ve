@@ -1,5 +1,7 @@
-# App de desarrollo en Fly.io. `fly deploy` sin `-c` usa este archivo.
-# La producción es otra app, en fly.prod.toml, y no se despliega sola.
+# App de desarrollo en Fly.io.
+# Despliega con: fly deploy --config fly.dev.toml
+# No hay fly.toml a propósito, para que `fly deploy` sin -c no elija una app.
+# La producción está en fly.prod.toml y no se despliega sola.
 # Miami es la región de Fly más cercana a Venezuela. Ashburn (iad) queda
 # como alternativa si mia no tiene capacidad.
 
