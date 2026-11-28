@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 from wagtail.models import Page
 
-from pyve_web.pyve_site.community import (
+from pyve_web.pyve_site.models import (
     AboutPageModel,
     CodeOfConductPageModel,
     ContributePageModel,

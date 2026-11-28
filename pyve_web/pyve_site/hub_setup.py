@@ -4,9 +4,8 @@ from django.core.management.base import CommandError
 from django.db import transaction
 from wagtail.models import Locale, Page, Site
 
-from pyve_web.pyve_site.community import EventIndexPageModel, EventPageModel, OrganizerModel
 from pyve_web.pyve_site.hub_content import HubContent, HubEventSpec, HubPageSpec
-from pyve_web.pyve_site.models import PyVEHomePageModel
+from pyve_web.pyve_site.models import EventIndexPageModel, EventPageModel, OrganizerModel, PyVEHomePageModel
 
 
 class HubPageSetup:

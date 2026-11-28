@@ -8,7 +8,7 @@ from django.http import HttpRequest, HttpResponse
 from django.utils import translation
 from django.views import View
 
-from pyve_web.pyve_site.community import EventPageModel
+from pyve_web.pyve_site.models import EventPageModel
 from pyve_web.pyve_site.core.privacy import PrivacyLedger
 from pyve_web.pyve_site.event_calendar import EventCalendarBuilder
 

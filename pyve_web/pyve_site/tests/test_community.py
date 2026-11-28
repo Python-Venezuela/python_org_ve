@@ -10,16 +10,16 @@ from django.test import TestCase
 from django.utils import timezone
 from wagtail.models import Locale, Page, Site
 
-from pyve_web.pyve_site.community import (
+from pyve_web.pyve_site.event_calendar import EventCalendarBuilder
+from pyve_web.pyve_site.models import (
     EventIndexPageModel,
     EventPageModel,
     EventTalkModel,
     OrganizerModel,
     OrganizersPageModel,
+    PyVEHomePageModel,
     ResourcesPageModel,
 )
-from pyve_web.pyve_site.event_calendar import EventCalendarBuilder
-from pyve_web.pyve_site.models import PyVEHomePageModel
 
 
 class HubSiteTestCase(TestCase):
