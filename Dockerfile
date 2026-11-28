@@ -3,15 +3,16 @@ FROM node:22-slim AS styles
 
 WORKDIR /app
 
-COPY pyve_styles/package.json pyve_styles/package-lock.json pyve_styles/
-RUN npm ci --prefix pyve_styles
+COPY pyve_styles/package.json pyve_styles/yarn.lock pyve_styles/.yarnrc.yml pyve_styles/
+COPY pyve_styles/.yarn/releases/yarn-4.19.0.cjs pyve_styles/.yarn/releases/yarn-4.19.0.cjs
+RUN node pyve_styles/.yarn/releases/yarn-4.19.0.cjs --cwd pyve_styles install --immutable
 
 COPY pyve_styles/ pyve_styles/
 COPY pyve_web/templates pyve_web/templates
 COPY pyve_web/pyve_site pyve_web/pyve_site
 COPY pyve_web/pyve_subscribers pyve_web/pyve_subscribers
 COPY pyve_web/pyve_users pyve_web/pyve_users
-RUN npm run build --prefix pyve_styles
+RUN node pyve_styles/.yarn/releases/yarn-4.19.0.cjs --cwd pyve_styles build
 
 # Use a Python version compatible with pyproject.toml and uv.lock.
 FROM python:3.15-slim-bookworm

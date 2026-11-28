@@ -55,7 +55,7 @@ El CSS y el script del sitio viven en `pyve_styles`. Tailwind 4 corre dentro de 
 Para trabajar con recarga del CSS, abre dos terminales:
 
 ```bash
-cd pyve_styles && npm ci && npm run dev
+cd pyve_styles && corepack enable && yarn install --immutable && yarn dev
 ```
 
 ```bash
@@ -67,7 +67,7 @@ El servidor de Vite escucha en `http://localhost:5173`. Sin esa variable, Django
 Antes de las pruebas o de `collectstatic`, genera los archivos:
 
 ```bash
-cd pyve_styles && npm ci && npm run build
+cd pyve_styles && corepack enable && yarn install --immutable && yarn build
 ```
 
 Eso escribe `pyve_styles/dist/manifest.json` y los archivos con hash. No se versionan. Newsreader, Source Sans 3 y JetBrains Mono llegan desde Google Fonts. `fonts.bunny.net` es un reemplazo directo del host si se prefiere.

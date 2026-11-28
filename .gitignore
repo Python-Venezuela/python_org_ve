@@ -97,6 +97,9 @@ Thumbs.db
 node_modules/
 pyve_styles/node_modules/
 pyve_styles/dist/
+.pnp.*
+**/.yarn/cache
+**/.yarn/install-state.gz
 bower_components/
 
 # Database backups & logs
