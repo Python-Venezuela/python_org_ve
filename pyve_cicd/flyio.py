@@ -171,7 +171,11 @@ class FlyIODeployments:
             self.abort(f'flyctl exited {error.returncode}.')
 
     def deploy(self) -> None:
-        """Ship the app GitHub asked for. Fly reads the toml, not this class, for the machine config."""
+        """Ship the app GitHub asked for.
+
+        fly deploy has no --org flag. The app name in the toml already
+        belongs to python-venezuela.
+        """
         app = self.app_for_github()
         logger.info('Deploying %s with %s.', app.name, app.config_file)
         self.flyctl(
@@ -180,8 +184,6 @@ class FlyIODeployments:
                 'deploy',
                 '--config',
                 app.config_file,
-                '--org',
-                self.organization,
                 '--remote-only',
                 '--ha=false',
             ],
