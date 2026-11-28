@@ -69,12 +69,14 @@ COPY --from=python-deps --chown=python_org_ve:python_org_ve /app /app
 # El CSS y el JS compilados salen de la etapa styles. collectstatic los lee del disco.
 COPY --from=styles --chown=python_org_ve:python_org_ve /app/pyve_web/static/pyve_web/bundle /app/pyve_web/static/pyve_web/bundle
 
+# Una sola imagen para los dos despliegues. El módulo de Django no se
+# hornea aquí: Fly pone pyve_web.settings.dev y el Linode pone
+# pyve_web.settings.prod. Si la variable no está, wsgi.py usa dev.
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PATH="/app/.venv/bin:$PATH" \
     HOME=/home/python_org_ve \
-    PORT=8000 \
-    DJANGO_SETTINGS_MODULE=pyve_web.settings.prod
+    PORT=8000
 
 EXPOSE 8000
 

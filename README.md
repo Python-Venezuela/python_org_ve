@@ -46,7 +46,7 @@ uv run run_wsgi_server --host 127.0.0.1 --port 8001 --workers 2 --threads 4
 
 Los valores de `--workers` y `--threads` deben ser enteros positivos; ajústalos según la carga y la memoria disponible. En Granian, `--threads` configura los hilos bloqueantes de WSGI.
 
-La imagen Docker inicia Granian en `0.0.0.0` y en el puerto de `PORT` (8000 si no está definida). No ejecuta migraciones ni recopila archivos estáticos al construir la imagen ni al arrancar el proceso: el comando `run_release` lo hace en el despliegue, cuando ya existen los secretos de la base de datos y de DigitalOcean Spaces. Durante el build sí deja `pyve.css` y `pyve.js` en `pyve_web/static/pyve_web/bundle` dentro de la imagen para que `collectstatic` lo encuentre. Node no queda instalado en la imagen que sirve el sitio. El staging en Fly.io está descrito en `docs/deploy-flyio.md`.
+La imagen Docker inicia Granian en `0.0.0.0` y en el puerto de `PORT` (8000 si no está definida). Es una sola imagen para los dos despliegues: no trae `DJANGO_SETTINGS_MODULE` adentro. Fly la arranca con `pyve_web.settings.dev` y el Linode con `pyve_web.settings.prod`. No ejecuta migraciones ni recopila archivos estáticos al construir la imagen ni al arrancar el proceso: el comando `run_release` lo hace en el despliegue, cuando ya existen los secretos de la base de datos y de DigitalOcean Spaces. Durante el build sí deja `pyve.css` y `pyve.js` en `pyve_web/static/pyve_web/bundle` dentro de la imagen para que `collectstatic` lo encuentre. Node no queda instalado en la imagen que sirve el sitio. El staging en Fly.io está descrito en `docs/deploy-flyio.md`.
 
 ### Estilos
 

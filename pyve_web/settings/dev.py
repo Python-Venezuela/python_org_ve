@@ -1,9 +1,17 @@
+"""Ajustes del sitio de desarrollo, en local y en el staging de Fly.
+
+Los hosts salen del entorno. Si no están definidos, el sitio solo
+acepta localhost, igual que antes. Fly elige este módulo con
+DJANGO_SETTINGS_MODULE. El Linode usa el módulo de producción.
+"""
+
 import logging
 import os
 
 import dj_database_url
 
 from .base import *
+from .http import DevelopmentHttpSettings
 
 logging.basicConfig(level=logging.INFO)
 
@@ -19,7 +27,9 @@ IS_PROD = False
 IS_DEV = True
 
 SECRET_KEY = os.environ['DEV_SECRET_KEY']
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+
+development_http = DevelopmentHttpSettings()
+ALLOWED_HOSTS = development_http.allowed_hosts()
 
 # sqlite, dejado aquí por si hace falta en local
 
@@ -42,8 +52,13 @@ EMAIL_SUBJECT_PREFIX = '[PyVE DEV ADMIN] '
 
 # URL base del admin de Wagtail cuando hay que armar un enlace completo,
 # por ejemplo en un correo. Sin /admin y sin barra al final.
-WAGTAILADMIN_BASE_URL = 'https://dev.python.org.ve'
+WAGTAILADMIN_BASE_URL = development_http.admin_base_url()
 WAGTAIL_SITE_NAME = '[PyVE DEV] Python Venezuela'
+
+CSRF_TRUSTED_ORIGINS = development_http.csrf_trusted_origins()
+proxy_ssl_header = development_http.proxy_ssl_header()
+if proxy_ssl_header is not None:
+    SECURE_PROXY_SSL_HEADER = proxy_ssl_header
 
 if DEBUG:
     STORAGES = {

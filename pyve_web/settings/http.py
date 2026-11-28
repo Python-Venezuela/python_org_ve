@@ -1,9 +1,10 @@
 """Hosts, orígenes de CSRF y el encabezado del proxy de un sitio desplegado.
 
-El Linode sigue sirviendo www.python.org.ve cuando esas variables no
-están definidas. La app de staging en Fly pone ALLOWED_HOSTS y
-CSRF_TRUSTED_ORIGINS en dev.python.org.ve. Fly mismo define FLY_APP_NAME,
-y ese hostname queda disponible como respaldo.
+El Linode, con el módulo de producción, sigue sirviendo www.python.org.ve
+cuando esas variables no están definidas. El staging de Fly usa el módulo
+de desarrollo y pone ALLOWED_HOSTS y CSRF_TRUSTED_ORIGINS en
+dev.python.org.ve. Fly mismo define FLY_APP_NAME, y ese hostname queda
+disponible como respaldo.
 """
 
 import os
@@ -71,3 +72,16 @@ class ProductionHttpSettings:
         if fly_app or trust_proxy == '1':
             return self.PROXY_SSL_HEADER
         return None
+
+
+class DevelopmentHttpSettings(ProductionHttpSettings):
+    """Hosts del despliegue de desarrollo. Sin entorno, se queda en localhost.
+
+    Fly pone ALLOWED_HOSTS y CSRF_TRUSTED_ORIGINS para dev.python.org.ve.
+    En la máquina local esas variables no están, y la lista sigue siendo
+    127.0.0.1 y localhost.
+    """
+
+    DEFAULT_ALLOWED_HOSTS = '127.0.0.1,localhost'
+    DEFAULT_CSRF_ORIGINS = ''
+    DEFAULT_ADMIN_BASE_URL = 'https://dev.python.org.ve'

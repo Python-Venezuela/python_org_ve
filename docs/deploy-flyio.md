@@ -6,6 +6,8 @@ La región primaria es `mia` (Miami). Es la región de Fly más cercana a Venezu
 
 La imagen no sube estáticos durante `docker build`. No hay credenciales de Spaces en el build. En cada deploy, Fly ejecuta `run_release` (migraciones y `collectstatic`) en una máquina temporal que sí tiene los secretos, y solo después arranca Granian.
 
+Hay una sola imagen. No hace falta otra para producción. El módulo de ajustes lo pone el despliegue, no el Dockerfile: Fly usa `pyve_web.settings.dev` (secretos `DEV_*`) y el Linode usa `pyve_web.settings.prod` (secretos `PROD_*`). `DJANGO_DEBUG=false` en Fly deja el almacenamiento en Spaces. Con debug encendido, `collectstatic` escribiría en el disco de la máquina y se perdería.
+
 ## Secreto de GitHub
 
 El workflow `.github/workflows/fly-staging.yml` despliega al hacer push a `dev`, y también con `workflow_dispatch`. No tiene un disparador para `main` y el job termina si la ref no es `refs/heads/dev`. El workflow solo lee el repositorio: no crea commits ni cambia el autor.
@@ -39,7 +41,7 @@ fly launch --no-deploy --copy-config --name python-org-ve --region mia --yes
 
 ### Base de datos
 
-La app lee `PROD_DATABASE_URL` (con SSL). Tiene que ser una base de staging, no la de producción del Linode.
+El staging usa `pyve_web.settings.dev`, así que la base se lee de `DEV_DATABASE_URL` (con SSL). Tiene que ser una base de staging, no la de producción del Linode.
 
 Fly Postgres:
 
@@ -48,9 +50,9 @@ fly postgres create --name python-org-ve-db --region mia
 fly postgres attach --app python-org-ve python-org-ve-db
 ```
 
-`attach` inyecta `DATABASE_URL`. Este proyecto no lee esa variable. Copia la cadena a `PROD_DATABASE_URL`.
+`attach` inyecta `DATABASE_URL`. Este proyecto no lee esa variable. Copia la cadena a `DEV_DATABASE_URL`.
 
-Postgres externo (DigitalOcean u otro): usa su cadena de conexión como `PROD_DATABASE_URL`. Tiene que aceptar SSL, porque el ajuste de producción lo exige.
+Postgres externo (DigitalOcean u otro): usa su cadena de conexión como `DEV_DATABASE_URL`. Tiene que aceptar SSL, porque el ajuste de desarrollo lo exige.
 
 ### Secretos de la app
 
@@ -58,12 +60,12 @@ Solo los nombres. Los valores se ponen en Fly, nunca en git. Deben ser recursos 
 
 ```bash
 fly secrets set --app python-org-ve \
-  PROD_SECRET_KEY= \
-  PROD_DATABASE_URL= \
-  PROD_AWS_BUCKET= \
-  PROD_AWS_ACCESS_KEY_ID= \
-  PROD_AWS_SECRET_ACCESS_KEY= \
-  PROD_AWS_ENDPOINT_URL= \
+  DEV_SECRET_KEY= \
+  DEV_DATABASE_URL= \
+  DEV_AWS_BUCKET= \
+  DEV_AWS_ACCESS_KEY_ID= \
+  DEV_AWS_SECRET_ACCESS_KEY= \
+  DEV_AWS_ENDPOINT_URL= \
   PYVE_FROM_EMAIL= \
   EMAIL_HOST= \
   EMAIL_PORT= \
@@ -73,7 +75,7 @@ fly secrets set --app python-org-ve \
   WAGTAIL_ADMIN_URL_PATH=
 ```
 
-`fly.toml` ya define, sin ser secretos, `ALLOWED_HOSTS=dev.python.org.ve`, `CSRF_TRUSTED_ORIGINS=https://dev.python.org.ve` y `WAGTAILADMIN_BASE_URL=https://dev.python.org.ve`. Fly añade `FLY_APP_NAME`, y con eso la app también acepta `https://python-org-ve.fly.dev`.
+`fly.toml` ya define, sin ser secretos, `DJANGO_SETTINGS_MODULE=pyve_web.settings.dev`, `DJANGO_DEBUG=false`, `ALLOWED_HOSTS=dev.python.org.ve`, `CSRF_TRUSTED_ORIGINS=https://dev.python.org.ve` y `WAGTAILADMIN_BASE_URL=https://dev.python.org.ve`. Fly añade `FLY_APP_NAME`, y con eso la app también acepta `https://python-org-ve.fly.dev`. El correo de este módulo se imprime en la consola, no sale por SMTP. El Linode, cuando use esta misma imagen, define `DJANGO_SETTINGS_MODULE=pyve_web.settings.prod` y los secretos `PROD_*`.
 
 ### Deploy
 
