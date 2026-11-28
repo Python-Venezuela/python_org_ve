@@ -1,7 +1,9 @@
 """Ajustes que comparten desarrollo y producción.
 
 Cada entorno importa este archivo y después cambia la base de datos, el correo
-y el almacenamiento que sí va a usar.
+y el almacenamiento que sí va a usar. El middleware del chequeo de salud va
+primero, para responder la sonda antes de que Django decida si el encabezado
+Host está permitido.
 """
 
 import os
@@ -49,6 +51,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'pyve_web.health.HealthcheckMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',

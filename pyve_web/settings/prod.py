@@ -1,9 +1,17 @@
+"""Ajustes de producción del sitio en Linode y de la app de staging en Fly.
+
+Los hosts y el encabezado del proxy salen del entorno. Si esas variables
+no están definidas, el sitio sigue sirviendo www.python.org.ve como hoy
+en el Linode.
+"""
+
 import logging
 import os
 
 import dj_database_url
 
 from .base import *
+from .http import ProductionHttpSettings
 
 logging.basicConfig(level=logging.INFO)
 
@@ -19,11 +27,8 @@ IS_DEV = False
 
 SECRET_KEY = os.environ['PROD_SECRET_KEY']
 
-ALLOWED_HOSTS = ['www.python.org.ve']
-
-APP_NAME = os.environ.get('FLY_APP_NAME')
-if APP_NAME:
-    ALLOWED_HOSTS += [f'{APP_NAME}.fly.dev']
+production_http = ProductionHttpSettings()
+ALLOWED_HOSTS = production_http.allowed_hosts()
 
 DATABASES = {
     'default': dj_database_url.parse(
@@ -36,14 +41,17 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_SUBJECT_PREFIX = '[PyVE ADMIN] '
 
 
-WAGTAILADMIN_BASE_URL = 'https://www.python.org.ve'
+WAGTAILADMIN_BASE_URL = production_http.admin_base_url()
 WAGTAIL_SITE_NAME = '[PyVE] Python Venezuela'
 
 CACHES = {
     'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache', 'LOCATION': 'pyve-prod', 'TIMEOUT': 60 * 5}
 }
 
-CSRF_TRUSTED_ORIGINS = ['https://www.python.org.ve']
+CSRF_TRUSTED_ORIGINS = production_http.csrf_trusted_origins()
+proxy_ssl_header = production_http.proxy_ssl_header()
+if proxy_ssl_header is not None:
+    SECURE_PROXY_SSL_HEADER = proxy_ssl_header
 
 STORAGES = {
     'default': {'BACKEND': 'storages.backends.s3boto3.S3Boto3Storage'},
