@@ -1,6 +1,6 @@
 # Despliegue en Fly.io
 
-Hay dos apps en Fly.io. La de desarrollo publica `dev.python.org.ve` y sigue la rama `dev`. La de producción publicará `www.python.org.ve` cuando se haga el corte de DNS, y solo se despliega a mano desde `master`. `python-org-ve-dev.fly.dev` y `python-org-ve-prod.fly.dev` quedan como respaldo mientras el DNS no apunte a Fly.
+Las dos apps viven en la organización de Fly `python-venezuela`. La de desarrollo publica `dev.python.org.ve` y sigue la rama `dev`. La de producción publicará `www.python.org.ve` cuando se haga el corte de DNS, y solo se despliega a mano desde `master`. `python-org-ve-dev.fly.dev` y `python-org-ve-prod.fly.dev` quedan como respaldo mientras el DNS no apunte a Fly.
 
 La región primaria es `mia` (Miami). Es la región de Fly más cercana a Venezuela. `iad` (Ashburn) sirve si Miami no tiene capacidad: cambia `primary_region` en `fly.dev.toml` o en `fly.prod.toml` y vuelve a desplegar ese archivo.
 
@@ -28,13 +28,13 @@ En esta máquina no había `FLY_API_TOKEN`, así que el staging no se desplegó.
 
 ```bash
 fly auth login
-fly apps create python-org-ve-dev
+fly apps create python-org-ve-dev --org python-venezuela
 ```
 
 Si prefieres el asistente y ya estás en un checkout que tiene `fly.dev.toml`:
 
 ```bash
-fly launch --no-deploy --copy-config --config fly.dev.toml --name python-org-ve-dev --region mia --yes
+fly launch --no-deploy --copy-config --config fly.dev.toml --name python-org-ve-dev --org python-venezuela --region mia --yes
 ```
 
 `--copy-config` conserva `fly.dev.toml`. El intento anterior dejó una app llamada `python-org-ve`. Esta configuración usa `python-org-ve-dev`, así que hay que crear esa app. La vieja no se reutiliza.
@@ -46,7 +46,7 @@ La app de desarrollo usa `pyve_web.settings.dev`, así que la base se lee de `DE
 Fly Postgres:
 
 ```bash
-fly postgres create --name python-org-ve-dev-db --region mia
+fly postgres create --name python-org-ve-dev-db --org python-venezuela --region mia
 fly postgres attach --app python-org-ve-dev python-org-ve-dev-db
 ```
 
@@ -84,7 +84,7 @@ fly secrets set --app python-org-ve-dev \
 ### Deploy
 
 ```bash
-fly deploy --config fly.dev.toml --ha=false
+fly deploy --config fly.dev.toml --org python-venezuela --ha=false
 ```
 
 `--ha=false` deja una sola máquina, que es lo que busca el workflow. Con `min_machines_running = 0` la máquina puede apagarse sin tráfico y volver a arrancar en la siguiente petición.
@@ -98,7 +98,7 @@ No la despliegues ahora. `fly.prod.toml` ya describe la app. En GitHub Actions, 
 Cuando decidas crear la app, sin cambiar DNS:
 
 ```bash
-fly apps create python-org-ve-prod
+fly apps create python-org-ve-prod --org python-venezuela
 fly tokens create deploy -a python-org-ve-prod
 gh secret set FLY_API_TOKEN_PROD --repo Python-Venezuela/python_org_ve
 fly secrets set --app python-org-ve-prod \
@@ -115,7 +115,7 @@ fly secrets set --app python-org-ve-prod \
   EMAIL_HOST_PASSWORD= \
   DJANGO_ADMIN_URL_PATH= \
   WAGTAIL_ADMIN_URL_PATH=
-fly deploy --config fly.prod.toml --ha=false
+fly deploy --config fly.prod.toml --org python-venezuela --ha=false
 ```
 
 `PROD_DATABASE_URL` tiene que ser la base de producción, no la de desarrollo. Hasta el corte de DNS, `www.python.org.ve` no apunta a esta app.

@@ -10,6 +10,7 @@ import subprocess
 
 DEVELOPMENT = 'development'
 PRODUCTION = 'production'
+ORGANIZATION = 'python-venezuela'
 
 SHARED_SECRETS = (
     'PYVE_FROM_EMAIL',
@@ -59,7 +60,8 @@ class FlyIODeployments:
     """Development and production on Fly, and the flyctl calls that ship them."""
 
     def __init__(self) -> None:
-        """Build the two apps. Values match fly.dev.toml and fly.prod.toml."""
+        """Build the two apps. Both live in the python-venezuela Fly org."""
+        self.organization = ORGANIZATION
         self.development = FlyApp(
             name='python-org-ve-dev',
             config_file='fly.dev.toml',
@@ -153,7 +155,22 @@ class FlyIODeployments:
         print(f'Deploying {app.name} with {app.config_file}.')
         self.flyctl(
             app=app,
-            arguments=['deploy', '--config', app.config_file, '--remote-only', '--ha=false'],
+            arguments=[
+                'deploy',
+                '--config',
+                app.config_file,
+                '--org',
+                self.organization,
+                '--remote-only',
+                '--ha=false',
+            ],
+        )
+
+    def create_app(self, app: FlyApp) -> None:
+        """Create the empty app in the python-venezuela org. Deploy comes after."""
+        self.flyctl(
+            app=app,
+            arguments=['apps', 'create', app.name, '--org', self.organization],
         )
 
 
