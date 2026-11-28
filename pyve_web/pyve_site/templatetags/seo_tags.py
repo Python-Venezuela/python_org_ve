@@ -2,7 +2,7 @@
 
 from django import template
 
-from pyve_web.pyve_site.seo import page_metadata
+from pyve_web.pyve_site.seo import PageSEO
 
 register = template.Library()
 
@@ -10,4 +10,4 @@ register = template.Library()
 @register.simple_tag(takes_context=True)
 def page_seo(context, page) -> dict:
     """Prepares the metadata the page template prints in the head."""
-    return page_metadata(page=page, request=context.get('request'))
+    return PageSEO.metadata(page=page, request=context.get('request'))
