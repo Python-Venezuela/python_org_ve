@@ -56,7 +56,7 @@ Postgres externo (DigitalOcean u otro): usa su cadena de conexión como `DEV_DAT
 
 ### Secretos de la app
 
-Solo los nombres. Los valores se ponen en Fly, nunca en git. Deben ser recursos de staging (otra base, otro bucket de Spaces), no los de producción.
+Solo los nombres. Los valores se ponen en Fly, nunca en git. `DEV_*` es de esta app. `CICD_*` es el mismo ajuste en las dos apps (correo y rutas de admin), con el valor de este entorno. Deben ser recursos de staging (otra base, otro bucket de Spaces), no los de producción.
 
 ```bash
 fly secrets set --app python-org-ve-dev \
@@ -66,20 +66,20 @@ fly secrets set --app python-org-ve-dev \
   DEV_AWS_ACCESS_KEY_ID= \
   DEV_AWS_SECRET_ACCESS_KEY= \
   DEV_AWS_ENDPOINT_URL= \
-  PYVE_FROM_EMAIL= \
-  EMAIL_HOST= \
-  EMAIL_PORT= \
-  EMAIL_HOST_USER= \
-  EMAIL_HOST_PASSWORD= \
-  DJANGO_ADMIN_URL_PATH= \
-  WAGTAIL_ADMIN_URL_PATH= \
+  CICD_PYVE_FROM_EMAIL= \
+  CICD_EMAIL_HOST= \
+  CICD_EMAIL_PORT= \
+  CICD_EMAIL_HOST_USER= \
+  CICD_EMAIL_HOST_PASSWORD= \
+  CICD_DJANGO_ADMIN_URL_PATH= \
+  CICD_WAGTAIL_ADMIN_URL_PATH= \
   DEV_BASIC_AUTH_USER= \
   DEV_BASIC_AUTH_PASSWORD=
 ```
 
 `DEV_BASIC_AUTH_USER` y `DEV_BASIC_AUTH_PASSWORD` cierran el sitio de desarrollo con una contraseña HTTP. El navegador la pide antes de mostrar cualquier página. `/health/` sigue abierto para que la sonda de Fly no falle. Si esas dos variables no están, el sitio queda abierto: así el checkout local no pide contraseña. La producción no usa este middleware.
 
-`fly.dev.toml` ya define, sin ser secretos, `DJANGO_SETTINGS_MODULE=pyve_web.settings.dev`, `DJANGO_DEBUG=false`, `ALLOWED_HOSTS=dev.python.org.ve`, `CSRF_TRUSTED_ORIGINS=https://dev.python.org.ve` y `WAGTAILADMIN_BASE_URL=https://dev.python.org.ve`. Fly añade `FLY_APP_NAME`, y con eso la app también acepta `https://python-org-ve-dev.fly.dev`. El correo de este módulo se imprime en la consola, no sale por SMTP.
+`fly.dev.toml` ya define, sin ser secretos, `CICD_PORT`, `CICD_WEB_WORKERS`, `CICD_WEB_THREADS`, `DJANGO_SETTINGS_MODULE=pyve_web.settings.dev`, `DJANGO_DEBUG=false`, `ALLOWED_HOSTS=dev.python.org.ve`, `CSRF_TRUSTED_ORIGINS=https://dev.python.org.ve` y `WAGTAILADMIN_BASE_URL=https://dev.python.org.ve`. Fly añade `FLY_APP_NAME`, y con eso la app también acepta `https://python-org-ve-dev.fly.dev`. El correo de este módulo se imprime en la consola, no sale por SMTP.
 
 ### Deploy
 
@@ -108,13 +108,13 @@ fly secrets set --app python-org-ve-prod \
   PROD_AWS_ACCESS_KEY_ID= \
   PROD_AWS_SECRET_ACCESS_KEY= \
   PROD_AWS_ENDPOINT_URL= \
-  PYVE_FROM_EMAIL= \
-  EMAIL_HOST= \
-  EMAIL_PORT= \
-  EMAIL_HOST_USER= \
-  EMAIL_HOST_PASSWORD= \
-  DJANGO_ADMIN_URL_PATH= \
-  WAGTAIL_ADMIN_URL_PATH=
+  CICD_PYVE_FROM_EMAIL= \
+  CICD_EMAIL_HOST= \
+  CICD_EMAIL_PORT= \
+  CICD_EMAIL_HOST_USER= \
+  CICD_EMAIL_HOST_PASSWORD= \
+  CICD_DJANGO_ADMIN_URL_PATH= \
+  CICD_WAGTAIL_ADMIN_URL_PATH=
 fly deploy --config fly.prod.toml --org python-venezuela --ha=false
 ```
 
@@ -173,7 +173,7 @@ Esto es para más adelante, cuando se decida mover el sitio público. No está h
 
 El PR #2 (`flyio-new-files`, cerrado sin merge el 2026-11-11) lo abrió el bot de Fly. El `fly.toml` generado asumía la app en `/code` (`console_command` y `guest_path = '/code/static'`), pero la imagen usa `/app`. El bloque `[[statics]]` tenía `tigris_bucket` vacío e iba a interceptar `/static/` en una ruta que no existe, en lugar de dejar los estáticos en Spaces.
 
-La rama `flyio-scale-from-ui` (mergeada en el PR #1) pasó `PORT` e `internal_port` a `8054` mientras Gunicorn seguía en `8000`. El proxy no podía llegar al proceso. Un commit posterior devolvió el archivo a `8000`, pero el cambio hecho desde la interfaz de Fly pudo quedar aplicado en la app.
+La rama `flyio-scale-from-ui` (mergeada en el PR #1) pasó `PORT` e `internal_port` a `8054` mientras Gunicorn seguía en `8000`. El proxy no podía llegar al proceso. Un commit posterior devolvió el archivo a `8000`, pero el cambio hecho desde la interfaz de Fly pudo quedar aplicado en la app. El proceso ahora lee `CICD_PORT`, y ese valor tiene que coincidir con `internal_port`.
 
 Tampoco había health check, el release solo corría `migrate` con el settings por defecto (`dev`, que espera otras variables), y la imagen era `python:3.15-slim-bookworm` arrancando Gunicorn. El proyecto apunta a Python 3.14 y el proceso que sirve el sitio es Granian.
 

@@ -12,20 +12,21 @@ DEVELOPMENT = 'development'
 PRODUCTION = 'production'
 ORGANIZATION = 'python-venezuela'
 
+# Same name on both apps. A setting for one environment uses DEV_ or PROD_.
 SHARED_SECRETS = (
-    'PYVE_FROM_EMAIL',
-    'EMAIL_HOST',
-    'EMAIL_PORT',
-    'EMAIL_HOST_USER',
-    'EMAIL_HOST_PASSWORD',
-    'DJANGO_ADMIN_URL_PATH',
-    'WAGTAIL_ADMIN_URL_PATH',
+    'CICD_PYVE_FROM_EMAIL',
+    'CICD_EMAIL_HOST',
+    'CICD_EMAIL_PORT',
+    'CICD_EMAIL_HOST_USER',
+    'CICD_EMAIL_HOST_PASSWORD',
+    'CICD_DJANGO_ADMIN_URL_PATH',
+    'CICD_WAGTAIL_ADMIN_URL_PATH',
 )
 
 SHARED_ENVIRONMENT = {
-    'PORT': '8000',
-    'WEB_WORKERS': '1',
-    'WEB_THREADS': '2',
+    'CICD_PORT': '8000',
+    'CICD_WEB_WORKERS': '1',
+    'CICD_WEB_THREADS': '2',
 }
 
 

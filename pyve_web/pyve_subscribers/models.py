@@ -69,7 +69,7 @@ class PyVESubscriberModel(Model):
         send_mail(
             subject=mail_subject,
             message=plain_message,
-            from_email=settings.PYVE_FROM_EMAIL,
+            from_email=settings.CICD_PYVE_FROM_EMAIL,
             recipient_list=[self.email],
             html_message=html_message,
         )
@@ -84,7 +84,7 @@ class PyVESubscriberModel(Model):
             send_mail(
                 subject=mail_subject,
                 message=plain_message,
-                from_email=settings.PYVE_FROM_EMAIL,
+                from_email=settings.CICD_PYVE_FROM_EMAIL,
                 recipient_list=[self.email],
                 html_message=html_message,
             )

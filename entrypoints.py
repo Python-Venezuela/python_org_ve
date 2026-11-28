@@ -25,9 +25,9 @@ DEFAULT_THREAD_COUNT = 2
 MAX_WORKER_COUNT = 2
 HEALTHCHECK_TIMEOUT_SECONDS = 4
 WSGI_APPLICATION = 'pyve_web.wsgi:application'
-PORT_ENV = 'PORT'
-WORKERS_ENV = 'WEB_WORKERS'
-THREADS_ENV = 'WEB_THREADS'
+PORT_ENV = 'CICD_PORT'
+WORKERS_ENV = 'CICD_WEB_WORKERS'
+THREADS_ENV = 'CICD_WEB_THREADS'
 # La misma ruta que sirve pyve_web.health.HealthcheckView.
 HEALTHCHECK_PATH = '/health/'
 
@@ -51,7 +51,7 @@ def positive_from_env(name: str) -> int | None:
 
 
 def configured_workers() -> int:
-    """Prefiere WEB_WORKERS cuando está definido; si no, sigue el tope de CPU."""
+    """Prefiere CICD_WEB_WORKERS cuando está definido; si no, sigue el tope de CPU."""
     raw = positive_from_env(name=WORKERS_ENV)
     if raw is None:
         return worker_count()
@@ -59,7 +59,7 @@ def configured_workers() -> int:
 
 
 def configured_threads() -> int:
-    """Prefiere WEB_THREADS cuando está definido; si no, dos hilos por proceso."""
+    """Prefiere CICD_WEB_THREADS cuando está definido; si no, dos hilos por proceso."""
     raw = positive_from_env(name=THREADS_ENV)
     if raw is None:
         return DEFAULT_THREAD_COUNT
@@ -67,13 +67,13 @@ def configured_threads() -> int:
 
 
 def configured_port() -> int:
-    """Lee PORT. Fly y la sonda del contenedor usan ese mismo valor."""
+    """Lee CICD_PORT. La sonda del contenedor usa ese mismo valor."""
     raw = os.environ.get(PORT_ENV, '').strip()
     if not raw:
         return DEFAULT_PORT
     port = int(raw)
     if not 1 <= port <= 65535:
-        raise ValueError('PORT must be between 1 and 65535')
+        raise ValueError('CICD_PORT must be between 1 and 65535')
     return port
 
 
