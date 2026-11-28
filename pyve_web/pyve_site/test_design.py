@@ -3,8 +3,10 @@
 from datetime import date
 
 from django.conf import settings
+from django.db import connection
 from django.template.loader import render_to_string
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from wagtail.models import Page, Site
 
 from pyve_web.pyve_site.models import PyVEBlogPageModel, PyVEBlogPostPageModel, PyVEHomePageModel
@@ -86,6 +88,17 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
     def setUp(self) -> None:
         """Starts each test from the default home page."""
         self.home = self.make_home()
+
+    def test_home_page_does_not_query_once_per_navigation_slot(self) -> None:
+        """The header and footer share one child lookup instead of a query per hub link."""
+        with CaptureQueriesContext(connection) as captured:
+            response = self.client.get(path='/')
+        self.assertEqual(response.status_code, 200)
+        restriction_queries = [
+            query for query in captured if 'wagtailcore_pageviewrestriction' in query['sql']
+        ]
+        self.assertLessEqual(len(restriction_queries), 4)
+        self.assertLess(len(captured), 30)
 
     def test_base_template_renders_the_theme_toggle_and_head_script(self) -> None:
         """The header can switch themes, and the head script applies the choice before paint."""
