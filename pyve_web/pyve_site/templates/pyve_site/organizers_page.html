@@ -1,0 +1,26 @@
+{% extends "skeleton.html" %}
+{% load wagtailcore_tags wagtailimages_tags i18n %}
+
+{% block content %}
+<section class="band">
+    <div class="mx-auto w-full max-w-6xl px-5">
+        {% include "components/section_header.html" with title=page.title %}
+        {% if page.intro %}
+            <div class="rich-text mt-6 max-w-3xl">{{ page.intro|richtext }}</div>
+        {% endif %}
+        <div class="mt-10 grid gap-4 md:grid-cols-2">
+            {% for organizer in page.organizers %}
+                {% firstof organizer.github_url organizer.x_url organizer.linkedin_url as profile_url %}
+                {% if organizer.photo %}
+                    {% image organizer.photo fill-144x144 as portrait %}
+                    {% include "components/person_card.html" with name=organizer.name role=organizer.role bio=organizer.bio|richtext|striptags photo_url=portrait.url url=profile_url link_label=organizer.name %}
+                {% else %}
+                    {% include "components/person_card.html" with name=organizer.name role=organizer.role bio=organizer.bio|richtext|striptags url=profile_url link_label=organizer.name %}
+                {% endif %}
+            {% empty %}
+                <p>{% trans "Por ahora no hay organizadores publicados." %}</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "skeleton.html" %}
+{% load wagtailcore_tags i18n %}
+
+{% block extra_head %}
+    <link rel="alternate" type="text/calendar" title="{% trans 'Calendario de eventos de Python Venezuela' %}" href="{% url 'pyve_events_ical' %}">
+{% endblock %}
+
+{% block content %}
+<section class="band">
+    <div class="mx-auto w-full max-w-6xl px-5">
+        {% include "components/section_header.html" with title=page.title %}
+        {% if page.intro %}
+            <div class="rich-text mt-6 max-w-3xl">{{ page.intro|richtext }}</div>
+        {% endif %}
+        <p class="mt-6">
+            {% trans "Suscríbete al calendario (iCal)" as ical_label %}
+            {% url 'pyve_events_ical' as ical_url %}
+            {% include "components/button.html" with label=ical_label url=ical_url variant="secondary" %}
+        </p>
+
+        <div class="mt-12">
+            {% trans "Próximos eventos" as upcoming_title %}
+            {% include "components/section_header.html" with title=upcoming_title %}
+            <div class="mt-6 grid gap-4">
+                {% for event in page.upcoming_events %}
+                    {% include "pyve_site/includes/event_card.html" with event=event %}
+                {% empty %}
+                    <p>{% trans "Por ahora no hay eventos próximos." %}</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="mt-12">
+            {% trans "Eventos pasados" as past_title %}
+            {% include "components/section_header.html" with title=past_title %}
+            <div class="mt-6 grid gap-4">
+                {% for event in page.past_events %}
+                    {% include "pyve_site/includes/event_card.html" with event=event %}
+                {% empty %}
+                    <p>{% trans "Todavía no hay eventos pasados." %}</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
