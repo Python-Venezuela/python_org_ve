@@ -1,10 +1,9 @@
 """Hosts, orígenes de CSRF y el encabezado del proxy de un sitio desplegado.
 
-El Linode, con el módulo de producción, sigue sirviendo www.python.org.ve
-cuando esas variables no están definidas. El staging de Fly usa el módulo
-de desarrollo y pone ALLOWED_HOSTS y CSRF_TRUSTED_ORIGINS en
-dev.python.org.ve. Fly mismo define FLY_APP_NAME, y ese hostname queda
-disponible como respaldo.
+La app de producción sirve www.python.org.ve cuando esas variables no
+están definidas. La de desarrollo pone ALLOWED_HOSTS y
+CSRF_TRUSTED_ORIGINS en dev.python.org.ve. Fly define FLY_APP_NAME,
+y ese hostname queda disponible como respaldo.
 """
 
 import os
@@ -62,10 +61,9 @@ class ProductionHttpSettings:
         return raw
 
     def proxy_ssl_header(self) -> tuple[str, str] | None:
-        """Confía en X-Forwarded-Proto cuando Fly, o una bandera explícita, termina el TLS.
+        """Confía en X-Forwarded-Proto cuando la app corre en Fly, o si TRUST_PROXY_SSL es 1.
 
-        El Linode no define FLY_APP_NAME, así que aquí se queda apagado y el
-        Caddy de ahora no cambia.
+        Fuera de Fly el encabezado se queda apagado.
         """
         fly_app = os.environ.get('FLY_APP_NAME', '').strip()
         trust_proxy = os.environ.get('TRUST_PROXY_SSL', '').strip()

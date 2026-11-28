@@ -1,8 +1,8 @@
-"""Ajustes del sitio de desarrollo, en local y en el staging de Fly.
+"""Ajustes del sitio de desarrollo, en local y en la app de Fly de desarrollo.
 
 Los hosts salen del entorno. Si no están definidos, el sitio solo
-acepta localhost, igual que antes. Fly elige este módulo con
-DJANGO_SETTINGS_MODULE. El Linode usa el módulo de producción.
+acepta localhost, igual que antes. Esa app elige este módulo con
+DJANGO_SETTINGS_MODULE. La app de producción usa el otro módulo.
 """
 
 import logging

@@ -1,8 +1,7 @@
-"""Ajustes de producción del sitio en Linode y de la app de staging en Fly.
+"""Ajustes de la app de producción en Fly.
 
 Los hosts y el encabezado del proxy salen del entorno. Si esas variables
-no están definidas, el sitio sigue sirviendo www.python.org.ve como hoy
-en el Linode.
+no están definidas, el sitio sirve www.python.org.ve.
 """
 
 import logging

@@ -1,16 +1,16 @@
-# Staging en Fly.io
+# Despliegue en Fly.io
 
-El sitio público sigue en el Linode `172.235.149.136`, detrás de Caddy y Granian. Fly.io es un staging aparte, para la rama `dev`. No usa Caddy. El hostname público de ese staging es `dev.python.org.ve`. `python-org-ve.fly.dev` queda como respaldo mientras el DNS no apunte a Fly.
+Hay dos apps en Fly.io. La de desarrollo publica `dev.python.org.ve` y sigue la rama `dev`. La de producción publicará `www.python.org.ve` cuando se haga el corte de DNS, y solo se despliega a mano desde `main`. `python-org-ve.fly.dev` y `python-org-ve-prod.fly.dev` quedan como respaldo mientras el DNS no apunte a Fly.
 
 La región primaria es `mia` (Miami). Es la región de Fly más cercana a Venezuela. `iad` (Ashburn) sirve si Miami no tiene capacidad: cambia `primary_region` en `fly.dev.toml` o en `fly.prod.toml` y vuelve a desplegar ese archivo.
 
 La imagen no sube estáticos durante `docker build`. No hay credenciales de Spaces en el build. En cada deploy, Fly ejecuta `run_release` (migraciones y `collectstatic`) en una máquina temporal que sí tiene los secretos, y solo después arranca `run_granian_wsgi_server_docker`. Los dos leen `DJANGO_SETTINGS_MODULE` del entorno. El comando no cambia.
 
-Hay una sola imagen y dos apps de Fly. `fly.dev.toml` es la de desarrollo (`python-org-ve`, `pyve_web.settings.dev`, secretos `DEV_*`). `fly.prod.toml` es la de producción (`python-org-ve-prod`, `pyve_web.settings.prod`, secretos `PROD_*`). No hay `fly.toml`: hay que pasar `--config`, así un deploy no elige la app por accidente. `DJANGO_DEBUG=false` en la app de desarrollo deja el almacenamiento en Spaces. Con debug encendido, `collectstatic` escribiría en el disco de la máquina y se perdería. El sitio público sigue en el Linode hasta que se decida el corte.
+Hay una sola imagen y dos apps de Fly. `fly.dev.toml` es la de desarrollo (`python-org-ve`, `pyve_web.settings.dev`, secretos `DEV_*`). `fly.prod.toml` es la de producción (`python-org-ve-prod`, `pyve_web.settings.prod`, secretos `PROD_*`). No hay `fly.toml`: hay que pasar `--config`, así un deploy no elige la app por accidente. `DJANGO_DEBUG=false` en la app de desarrollo deja el almacenamiento en Spaces. Con debug encendido, `collectstatic` escribiría en el disco de la máquina y se perdería. El DNS de `www.python.org.ve` no se cambia hasta el corte.
 
 ## Secreto de GitHub
 
-El workflow `.github/workflows/fly-staging.yml` despliega al hacer push a `dev`, y también con `workflow_dispatch`. No tiene un disparador para `main` y el job termina si la ref no es `refs/heads/dev`. El workflow solo lee el repositorio: no crea commits ni cambia el autor.
+El workflow `.github/workflows/fly-deploy.yml` despliega desarrollo al empujar a `dev`. A mano se elige `development` (solo desde la rama `dev`, secreto `FLY_API_TOKEN`, archivo `fly.dev.toml`) o `production` (solo desde la rama `main`, secreto `FLY_API_TOKEN_PROD`, archivo `fly.prod.toml`). Un push nunca despliega producción. El workflow solo lee el repositorio: no crea commits ni cambia el autor. No hay comandos de deploy dentro de la imagen. `flyctl` corre en GitHub Actions.
 
 Crea un token de deploy y guárdalo como secreto del repositorio. El nombre del secreto es `FLY_API_TOKEN`. No lo pongas en el repositorio.
 
@@ -41,7 +41,7 @@ fly launch --no-deploy --copy-config --config fly.dev.toml --name python-org-ve 
 
 ### Base de datos
 
-El staging usa `pyve_web.settings.dev`, así que la base se lee de `DEV_DATABASE_URL` (con SSL). Tiene que ser una base de staging, no la de producción del Linode.
+La app de desarrollo usa `pyve_web.settings.dev`, así que la base se lee de `DEV_DATABASE_URL` (con SSL). Tiene que ser una base de desarrollo, no la de producción.
 
 Fly Postgres:
 
@@ -89,11 +89,11 @@ fly deploy --config fly.dev.toml --ha=false
 
 `--ha=false` deja una sola máquina, que es lo que busca el workflow. Con `min_machines_running = 0` la máquina puede apagarse sin tráfico y volver a arrancar en la siguiente petición.
 
-Cuando el secreto `FLY_API_TOKEN` existe, un push a `dev` hace el mismo deploy. Un push a `main` no lo hace. El workflow pasa `--config fly.dev.toml`, así que no puede desplegar la app de producción.
+Cuando el secreto `FLY_API_TOKEN` existe, un push a `dev` hace el mismo deploy. Un push a `main` no despliega nada. El workflow, en ese push, usa `fly.dev.toml`.
 
 ## Producción en Fly, cuando toque
 
-No la despliegues ahora. El archivo `fly.prod.toml` y el workflow `.github/workflows/fly-production.yml` quedan listos. El workflow no tiene disparador de push: solo corre si alguien lo lanza a mano, y usa el secreto `FLY_API_TOKEN_PROD`, distinto del de staging. Una máquina se queda encendida (`min_machines_running = 1`). El hostname público previsto es `www.python.org.ve`. `python-org-ve-prod.fly.dev` queda como respaldo.
+No la despliegues ahora. `fly.prod.toml` ya describe la app. En GitHub Actions, elige `production` y la rama `main`. Usa el secreto `FLY_API_TOKEN_PROD`. Una máquina se queda encendida (`min_machines_running = 1`). El hostname público previsto es `www.python.org.ve`. `python-org-ve-prod.fly.dev` queda como respaldo.
 
 Cuando decidas crear la app, sin cambiar DNS:
 
@@ -118,13 +118,13 @@ fly secrets set --app python-org-ve-prod \
 fly deploy --config fly.prod.toml --ha=false
 ```
 
-`PROD_DATABASE_URL` tiene que ser la base de producción, no la de staging. Hasta el corte, el Linode sigue sirviendo `www.python.org.ve`.
+`PROD_DATABASE_URL` tiene que ser la base de producción, no la de desarrollo. Hasta el corte de DNS, `www.python.org.ve` no apunta a esta app.
 
 ## dev.python.org.ve
 
-Hoy `dev.python.org.ve` ya resuelve, pero no a Fly. Es un registro `A` al Linode `172.235.149.136`. Caddy responde ahí con el texto `DEV Python.Org.Ve -> To infinity, and beyonnd!`. No es el sitio Wagtail. `www` sigue siendo otro registro `A` al mismo Linode y no hay que tocarlo para el staging.
+Hoy `dev.python.org.ve` ya resuelve, pero no a Fly. Hay que sustituir ese registro. No toques el apex ni `www` para publicar desarrollo.
 
-El registro se cambia en el DNS Manager de Linode, en la zona `python.org.ve`. Los nameservers son `ns1.linode.com` a `ns5.linode.com`. En NIC.ve no hay nada que cambiar para este subdominio.
+El registro se cambia en la zona DNS de `python.org.ve`. El registrador es NIC.ve y no hace falta entrar ahí para cambiar un subdominio.
 
 Sustituye el `A` actual. No dejes el `A` y un `CNAME` a la vez.
 
@@ -159,15 +159,15 @@ Esto es para más adelante, cuando se decida mover el sitio público. No está h
 1. Bajar el TTL de `www` (hoy 86400) y de `dev` (hoy 86400) un día antes. El `A` del apex ya está en 120.
 2. `fly certs add python.org.ve`
 3. `fly certs add www.python.org.ve`
-4. El apex no puede ser un `CNAME`. Asigna una IPv4 dedicada si hace falta (`fly ips allocate-v4 --app python-org-ve`) y publica `A` y `AAAA` con las direcciones de `fly ips list`.
-5. `www` como `CNAME` a `python-org-ve.fly.dev`.
+4. El apex no puede ser un `CNAME`. Asigna una IPv4 dedicada si hace falta (`fly ips allocate-v4 --app python-org-ve-prod`) y publica `A` y `AAAA` con las direcciones de `fly ips list -a python-org-ve-prod`.
+5. `www` como `CNAME` a `python-org-ve-prod.fly.dev`.
 6. Opcional, para emitir antes del corte: `_acme-challenge.python.org.ve` y `_acme-challenge.www.python.org.ve` como `CNAME` al destino que indique `fly certs add`.
 7. No hay registros `CAA`. Si más adelante se agregan, tienen que permitir `letsencrypt.org`.
-8. Los nameservers están en Linode (`ns1`–`ns5.linode.com`). Los registros se editan en el DNS Manager de Linode. El registrador .ve es NIC.ve y no hace falta entrar ahí para cambiar estos registros. No hay `DS` en `.ve` ni `DNSKEY` en la zona: DNSSEC no está activo, así que no hay una firma que actualizar.
+8. Los registros se editan en la zona DNS de `python.org.ve`. El registrador .ve es NIC.ve y no hace falta entrar ahí si los nameservers ya apuntan al servicio de DNS. No hay `DS` en `.ve` ni `DNSKEY` en la zona: DNSSEC no está activo, así que no hay una firma que actualizar.
 9. Conservar el correo de Proton. Los `MX` son `mail.protonmail.ch` (10) y `mailsec.protonmail.ch` (20). Los `TXT` son `protonmail-verification=…` y `v=spf1 include:_spf.protonmail.ch ~all`.
-10. Caddy hoy responde al apex con `301` hacia `https://www.python.org.ve/` (el HTTP del apex hace `308` a `https://python.org.ve/`). Fly no tiene Caddy. Hay que volver a crear esa redirección en Django o en Fly antes del corte, porque el apex no está en `ALLOWED_HOSTS`.
+10. El apex tiene que redirigir a `https://www.python.org.ve/`. Hay que crear esa redirección en Django o en Fly antes del corte, porque el apex no está en `ALLOWED_HOSTS`.
 11. No hay `AAAA` ni un comodín. Un nombre inexistente responde `NXDOMAIN`.
-12. Vuelta atrás: restaurar los `A` de apex, `www` y `dev` a `172.235.149.136`, quitar los `CNAME` nuevos y los certificados de Fly si estorban. El Linode con Caddy y Granian sigue siendo el sitio que sirve hoy.
+12. Vuelta atrás: anota los registros anteriores antes de cambiarlos, restaura esos `A` y `AAAA`, quita los `CNAME` nuevos y los certificados de Fly si estorban.
 
 ## Qué falló la vez anterior
 
@@ -175,6 +175,6 @@ El PR #2 (`flyio-new-files`, cerrado sin merge el 2026-11-11) lo abrió el bot d
 
 La rama `flyio-scale-from-ui` (mergeada en el PR #1) pasó `PORT` e `internal_port` a `8054` mientras Gunicorn seguía en `8000`. El proxy no podía llegar al proceso. Un commit posterior devolvió el archivo a `8000`, pero el cambio hecho desde la interfaz de Fly pudo quedar aplicado en la app.
 
-Tampoco había health check, el release solo corría `migrate` con el settings por defecto (`dev`, que espera otras variables), y la imagen era `python:3.15-slim-bookworm` arrancando Gunicorn. El proyecto apunta a Python 3.14 y en el Linode el proceso que responde es Granian.
+Tampoco había health check, el release solo corría `migrate` con el settings por defecto (`dev`, que espera otras variables), y la imagen era `python:3.15-slim-bookworm` arrancando Gunicorn. El proyecto apunta a Python 3.14 y el proceso que sirve el sitio es Granian.
 
-`ALLOWED_HOSTS` solo sumaba `{FLY_APP_NAME}.fly.dev`. Un corte del apex hacia Fly, sin la redirección de Caddy, habría recibido `DisallowedHost`. El DNS no muestra un intento a medias: no hay `AAAA`, no hay `CAA` que bloquee Let's Encrypt, y DNSSEC está apagado. El apex sigue siendo un `A` al Linode, que es lo correcto mientras Caddy haga la redirección. Lo que sí rompe un intento de Fly es publicar un `CNAME` en el apex (no es válido) o cambiar el puerto interno sin cambiar el puerto de Granian.
+`ALLOWED_HOSTS` solo sumaba `{FLY_APP_NAME}.fly.dev`. Un corte del apex hacia Fly, sin la redirección a `www`, habría recibido `DisallowedHost`. El DNS no muestra un intento a medias: no hay `AAAA`, no hay `CAA` que bloquee Let's Encrypt, y DNSSEC está apagado. El apex tiene que seguir siendo `A` y `AAAA`, porque un `CNAME` en el apex no es válido. Lo otro que rompe un deploy es cambiar el puerto interno sin cambiar el puerto de Granian.
