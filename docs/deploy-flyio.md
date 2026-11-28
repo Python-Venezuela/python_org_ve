@@ -4,7 +4,7 @@ Las dos apps viven en la organización de Fly `python-venezuela`. La de desarrol
 
 La región primaria es `dfw` (Dallas). Fly ya no deja crear máquinas en `mia` (Miami). `iad` (Ashburn) sirve si Dallas no tiene capacidad: cambia `primary_region` en `fly.dev.toml` o en `fly.prod.toml` y vuelve a desplegar ese archivo.
 
-La imagen no sube estáticos durante `docker build`. No hay credenciales de Spaces en el build. En cada deploy, Fly ejecuta `run_release` (migraciones y `collectstatic`) en una máquina temporal que sí tiene los secretos, y solo después arranca `run_granian_wsgi_server_docker`. Los dos leen `DJANGO_SETTINGS_MODULE` del entorno. El comando no cambia.
+La imagen no sube estáticos durante `docker build`. No hay credenciales de Spaces en el build. GitHub Actions corre `uv run run_release` (migraciones y `collectstatic`) antes de `fly deploy`, con los secretos del entorno `development` o `production`. Fly no lanza una máquina de release. Después arranca `run_granian_wsgi_server_docker`. Los dos leen `DJANGO_SETTINGS_MODULE` del entorno. El comando no cambia.
 
 Hay una sola imagen y dos apps de Fly. `fly.dev.toml` es la de desarrollo (`python-org-ve-dev`, `pyve_web.settings.dev`, secretos `DEV_*`). `fly.prod.toml` es la de producción (`python-org-ve-prod`, `pyve_web.settings.prod`, secretos `PROD_*`). No hay `fly.toml`: hay que pasar `--config`, así un deploy no elige la app por accidente. `DJANGO_DEBUG=false` en la app de desarrollo deja el almacenamiento en Spaces. Con debug encendido, `collectstatic` escribiría en el disco de la máquina y se perdería. El DNS de `www.python.org.ve` no se cambia hasta el corte.
 
