@@ -29,12 +29,12 @@ class SubscriberTests(TestCase):
         response = self.client.post(url, data)
         self.assertRedirects(response, '/')
 
-        # Should be 1 subscriber, but NOT verified
+        # Tiene que haber un suscriptor, y todavía sin verificar.
         self.assertEqual(PyVESubscriberModel.objects.count(), 1)
         subscriber = PyVESubscriberModel.objects.first()
         self.assertFalse(subscriber.verified)
 
-        # Verification and administrator notification emails should have been sent
+        # Debieron salir el correo de verificación y el aviso al administrador.
         self.assertEqual(len(mail.outbox), 2)
         self.assertIn('Verifica tu correo electrónico', mail.outbox[0].subject)
         self.assertIn('john@example.com', mail.outbox[0].to)
@@ -52,7 +52,7 @@ class SubscriberTests(TestCase):
         subscriber = PyVESubscriberModel.objects.create(
             first_name='John', last_name='Doe', email='john@example.com', verified=False
         )
-        # Clear outbox from post_save signal
+        # Vacía la bandeja que llenó la señal de post_save.
         mail.outbox = []
 
         signer = TimestampSigner()
@@ -65,7 +65,7 @@ class SubscriberTests(TestCase):
         subscriber.refresh_from_db()
         self.assertTrue(subscriber.verified)
 
-        # Welcome email should have been sent
+        # Debió salir el correo de bienvenida.
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn('Bienvenido a Python Venezuela', mail.outbox[0].subject)
 
@@ -82,7 +82,7 @@ class SubscriberTests(TestCase):
         self.assertFalse(subscriber.verified)
 
     def test_subscribe_duplicate_email_unverified_resends_verification(self):
-        # Create unverified subscriber
+        # Crea un suscriptor que todavía no verificó.
         subscriber = PyVESubscriberModel.objects.create(
             first_name='Original', last_name='User', email='unverified@example.com', verified=False
         )
@@ -94,13 +94,13 @@ class SubscriberTests(TestCase):
         response = self.client.post(url, data)
         self.assertRedirects(response, '/')
 
-        # Still 1 subscriber
+        # Sigue habiendo un solo suscriptor.
         self.assertEqual(PyVESubscriberModel.objects.count(), 1)
 
-        # Information should be updated
+        # Los datos sí se actualizaron.
         subscriber.refresh_from_db()
         self.assertEqual(subscriber.first_name, 'Updated')
 
-        # Verification email should have been sent again
+        # El correo de verificación debió salir otra vez.
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn('Verifica tu correo electrónico', mail.outbox[0].subject)

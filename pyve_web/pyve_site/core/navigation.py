@@ -1,7 +1,7 @@
-"""Public navigation for the pages the community hub will grow into.
+"""Menú público de las páginas que va a tener el hub de la comunidad.
 
-Each slot has a slug the future page should use. Until that page is published,
-the slot links to an anchor on the home page instead of a dead URL.
+Cada espacio trae el slug que debería usar la página cuando exista. Mientras
+no esté publicada, el enlace cae en un ancla de la portada, no en una URL muerta.
 """
 
 from django.conf import settings
@@ -15,15 +15,14 @@ from pyve_web.pyve_site.models import PyVEBlogPageModel
 
 
 class NavigationSlot:
-    """One destination the header and footer know how to link.
+    """Un destino que el encabezado y el pie ya saben cómo enlazar.
 
-    ``slug`` is the slug the upcoming hub page should use as a child of the
-    home page. Until that page is published, the slot links to ``anchor`` on
-    the home page.
+    ``slug`` es el que debería usar la página hija de la portada. Mientras no
+    esté publicada, el espacio apunta al ``anchor`` de la portada.
     """
 
     def __init__(self, *, key: str, label: str, slug: str, anchor: str) -> None:
-        """Stores the slot key, the label readers see, and where it should point."""
+        """Guarda la clave, el texto que ve la gente y hacia dónde apunta."""
         self.key = key
         self.label = label
         self.slug = slug
@@ -31,10 +30,10 @@ class NavigationSlot:
 
 
 class NavigationLink:
-    """A slot resolved to a concrete URL for the current request."""
+    """Un espacio ya resuelto a una URL concreta para esta petición."""
 
     def __init__(self, *, key: str, label: str, url: str, current: bool) -> None:
-        """Stores the label and URL a template can render as-is."""
+        """Guarda la etiqueta y la URL tal como las pinta la plantilla."""
         self.key = key
         self.label = label
         self.url = url
@@ -42,10 +41,10 @@ class NavigationLink:
 
 
 class SiteNavigation:
-    """Builds hub links from live Wagtail pages, with homepage anchors as the fallback.
+    """Arma los enlaces del hub con las páginas publicadas. Si faltan, usa el ancla de la portada.
 
-    The header, the footer, and the home page each ask for these links. The
-    result is stored on the request so that work happens once.
+    El encabezado, el pie y la portada piden estos mismos enlaces. El resultado
+    se guarda en la petición para no calcularlo otra vez.
     """
 
     REQUEST_CACHE = 'pyve_site_navigation'
@@ -72,7 +71,7 @@ class SiteNavigation:
 
     @classmethod
     def hub_links(cls, *, request: HttpRequest | None) -> list[NavigationLink]:
-        """Returns every hub slot, preferring a published child page over an anchor."""
+        """Devuelve cada espacio del hub. Si hay página publicada, esa gana; si no, va el ancla."""
         if request is None:
             return []
         pages = cls.pages_for_request(request=request)
@@ -91,7 +90,7 @@ class SiteNavigation:
 
     @classmethod
     def blog_url(cls, *, request: HttpRequest | None) -> str:
-        """Returns the live blog in this language, or the usual /blog/ path."""
+        """Devuelve el blog publicado en este idioma, o la ruta de siempre, /blog/."""
         if request is not None:
             blog_page = cls.pages_for_request(request=request)['blog_page']
             if blog_page is not None:
@@ -102,7 +101,7 @@ class SiteNavigation:
 
     @classmethod
     def pages_for_request(cls, *, request: HttpRequest) -> dict[str, object]:
-        """Loads the home page and its public children once, then reuses them."""
+        """Carga la portada y sus hijas públicas una sola vez, y las reutiliza."""
         remembered = getattr(request, cls.REQUEST_CACHE, None)
         if remembered is not None:
             return remembered
@@ -118,14 +117,14 @@ class SiteNavigation:
 
     @staticmethod
     def public_children(*, home_page: Page | None) -> list[Page]:
-        """Returns the home page's live public children in one query."""
+        """Devuelve las hijas públicas y en vivo de la portada, en una sola consulta."""
         if home_page is None:
             return []
         return list(home_page.get_children().live().public().select_related('locale'))
 
     @staticmethod
     def blog_among(*, children: list[Page]) -> Page | None:
-        """Picks the blog out of the children already loaded for the home page."""
+        """Saca el blog de las hijas que ya venían cargadas con la portada."""
         content_type_id = ContentType.objects.get_for_model(PyVEBlogPageModel).id
         for child in children:
             if child.content_type_id == content_type_id:
@@ -134,7 +133,7 @@ class SiteNavigation:
 
     @staticmethod
     def home_page(*, request: HttpRequest | None) -> Page | None:
-        """Returns the localized site root for this request, when a site matches."""
+        """Devuelve la raíz del sitio en el idioma de esta petición, si hay un sitio que coincida."""
         if request is None:
             return None
         site = Site.find_for_request(request=request)
@@ -144,7 +143,7 @@ class SiteNavigation:
 
     @classmethod
     def url_for_slot(cls, *, slot: NavigationSlot, pages: dict, request: HttpRequest) -> str:
-        """Uses a published child with the slot slug, or a home page anchor."""
+        """Usa la hija publicada con el slug del espacio, o un ancla de la portada."""
         child = pages['children'].get(slot.slug)
         if child is not None:
             page_url = child.get_url(request=request)
@@ -154,12 +153,12 @@ class SiteNavigation:
 
     @staticmethod
     def anchor_url(*, anchor: str) -> str:
-        """Builds a home-page anchor in the language the reader is using."""
+        """Arma un ancla de la portada en el idioma que está usando quien lee."""
         return f'{SiteNavigation.conventional_path(path="")}#{anchor}'
 
     @staticmethod
     def conventional_path(*, path: str) -> str:
-        """Builds a public path in the active language, with a trailing slash."""
+        """Arma una ruta pública en el idioma activo, con la barra al final."""
         language = get_language() or settings.LANGUAGE_CODE
         prefix = '' if language == settings.LANGUAGE_CODE else f'/{language}'
         cleaned = path.strip('/')
@@ -169,7 +168,7 @@ class SiteNavigation:
 
     @staticmethod
     def is_current(*, request: HttpRequest | None, url: str) -> bool:
-        """True when the URL is this path. Anchors are never marked current."""
+        """Verdadero cuando la URL es esta misma ruta. Un ancla nunca queda como página actual."""
         if request is None or '#' in url:
             return False
         current_path = request.path.rstrip('/') or '/'

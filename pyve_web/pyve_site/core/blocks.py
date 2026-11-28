@@ -1,8 +1,8 @@
-"""StreamField blocks an editor can stack on the Python Venezuela home page.
+"""Bloques de StreamField que un editor puede apilar en la portada de Python Venezuela.
 
-Each block is one section: a hero, a row of ideas, a call to action, prose,
-or a short row of figures. The home page shows a built-in layout when the
-stream is empty.
+Cada bloque es una sección: un hero, una fila de ideas, un llamado, prosa
+o una hilera corta de cifras. Si el stream queda vacío, la portada usa el
+diseño que ya viene armado.
 """
 
 from django.utils.translation import gettext_lazy as _
@@ -26,7 +26,7 @@ RICH_TEXT_FEATURES: tuple[str, ...] = (
 )
 
 class LinkBlock(StructBlock):
-    """A label and a URL, including site paths and in-page anchors."""
+    """Una etiqueta y una URL: ruta del sitio o ancla dentro de la página."""
 
     label = CharBlock(label=_('Etiqueta'), max_length=80)
     url = CharBlock(
@@ -36,14 +36,14 @@ class LinkBlock(StructBlock):
     )
 
     class Meta:
-        """How the link is labeled inside the editor."""
+        """Cómo se llama el enlace dentro del editor."""
 
         icon = 'link'
         label = _('Enlace')
 
 
 class HeroBlock(StructBlock):
-    """The opening section: a title, a short text, and links."""
+    """La sección de apertura: un título, un texto corto y los enlaces."""
 
     eyebrow = CharBlock(label=_('Encabezado corto'), max_length=80, required=False)
     title = CharBlock(label=_('Título'), max_length=160)
@@ -57,7 +57,7 @@ class HeroBlock(StructBlock):
     )
 
     class Meta:
-        """Template and picker label for the hero."""
+        """Plantilla y nombre del hero en el selector."""
 
         icon = 'home'
         label = _('Hero')
@@ -66,7 +66,7 @@ class HeroBlock(StructBlock):
 
 
 class FeatureItemBlock(StructBlock):
-    """One card in the feature grid."""
+    """Una tarjeta de la grilla de ideas."""
 
     title = CharBlock(label=_('Título'), max_length=80)
     text = TextBlock(label=_('Texto'))
@@ -74,14 +74,14 @@ class FeatureItemBlock(StructBlock):
     href_label = CharBlock(label=_('Etiqueta del enlace'), max_length=80, required=False)
 
     class Meta:
-        """Picker label for a single feature card."""
+        """Nombre de una sola tarjeta en el selector."""
 
         icon = 'doc-empty'
         label = _('Idea')
 
 
 class FeatureGridBlock(StructBlock):
-    """A heading plus a row of short feature cards."""
+    """Un título y una fila de tarjetas cortas."""
 
     eyebrow = CharBlock(label=_('Encabezado corto'), max_length=80, required=False)
     title = CharBlock(label=_('Título'), max_length=160)
@@ -90,7 +90,7 @@ class FeatureGridBlock(StructBlock):
     anchor = CharBlock(label=_('Ancla'), max_length=80, required=False)
 
     class Meta:
-        """Template and picker label for the feature grid."""
+        """Plantilla y nombre de la grilla en el selector."""
 
         icon = 'grip'
         label = _('Rejilla')
@@ -99,7 +99,7 @@ class FeatureGridBlock(StructBlock):
 
 
 class CallToActionBlock(StructBlock):
-    """A short invitation with one button."""
+    """Una invitación corta, con un solo botón."""
 
     eyebrow = CharBlock(label=_('Encabezado corto'), max_length=80, required=False)
     title = CharBlock(label=_('Título'), max_length=160)
@@ -109,7 +109,7 @@ class CallToActionBlock(StructBlock):
     anchor = CharBlock(label=_('Ancla'), max_length=80, required=False)
 
     class Meta:
-        """Template and picker label for a call to action."""
+        """Plantilla y nombre del llamado en el selector."""
 
         icon = 'pick'
         label = _('Llamado')
@@ -118,7 +118,7 @@ class CallToActionBlock(StructBlock):
 
 
 class RichTextSectionBlock(StructBlock):
-    """A prose section with an optional heading."""
+    """Una sección de prosa, con título opcional."""
 
     eyebrow = CharBlock(label=_('Encabezado corto'), max_length=80, required=False)
     title = CharBlock(label=_('Título'), max_length=160, required=False)
@@ -126,7 +126,7 @@ class RichTextSectionBlock(StructBlock):
     anchor = CharBlock(label=_('Ancla'), max_length=80, required=False)
 
     class Meta:
-        """Template and picker label for a rich text section."""
+        """Plantilla y nombre del texto enriquecido en el selector."""
 
         icon = 'doc-full'
         label = _('Texto')
@@ -135,21 +135,21 @@ class RichTextSectionBlock(StructBlock):
 
 
 class StatItemBlock(StructBlock):
-    """One figure or short word, with a label under it."""
+    """Una cifra o una palabra corta, con su etiqueta debajo."""
 
     value = CharBlock(label=_('Valor'), max_length=40)
     label = CharBlock(label=_('Etiqueta'), max_length=120)
     detail = CharBlock(label=_('Detalle'), max_length=160, required=False)
 
     class Meta:
-        """Picker label for a single stat."""
+        """Nombre de una sola cifra en el selector."""
 
         icon = 'list-ol'
         label = _('Cifra')
 
 
 class StatsCalloutBlock(StructBlock):
-    """A highlighted note with a row of figures or short words."""
+    """Una nota destacada, con una fila de cifras o palabras cortas."""
 
     eyebrow = CharBlock(label=_('Encabezado corto'), max_length=80, required=False)
     title = CharBlock(label=_('Título'), max_length=160, required=False)
@@ -158,7 +158,7 @@ class StatsCalloutBlock(StructBlock):
     anchor = CharBlock(label=_('Ancla'), max_length=80, required=False)
 
     class Meta:
-        """Template and picker label for the stats callout."""
+        """Plantilla y nombre de las cifras en el selector."""
 
         icon = 'warning'
         label = _('Cifras y nota')
@@ -167,7 +167,7 @@ class StatsCalloutBlock(StructBlock):
 
 
 class HomePageStreamBlock(StreamBlock):
-    """The sections an editor can place on the home page, in any order."""
+    """Las secciones que un editor puede poner en la portada, en el orden que quiera."""
 
     hero = HeroBlock()
     feature_grid = FeatureGridBlock()
@@ -176,6 +176,6 @@ class HomePageStreamBlock(StreamBlock):
     stats_callout = StatsCalloutBlock()
 
     class Meta:
-        """Picker label for the home page stream."""
+        """Nombre del stream de la portada en el selector."""
 
         label = _('Secciones de la portada')

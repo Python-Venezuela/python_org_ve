@@ -49,12 +49,12 @@ class PyVESubscriberModel(Model):
         signer = TimestampSigner()
         token = signer.sign(str(self.uuid))
 
-        # Build verification URL
+        # Arma la URL de verificación.
         path = reverse('pyve_subscribers:verify-email', kwargs={'token': token})
         if request:
             verify_url = request.build_absolute_uri(path)
         else:
-            # Fallback for when request is not available (e.g. tests or signals)
+            # Si no hay petición (pruebas o señales), se arma la URL con la base del admin.
             verify_url = f'{settings.WAGTAILADMIN_BASE_URL}{path}'
 
         context = {

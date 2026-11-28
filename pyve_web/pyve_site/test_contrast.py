@@ -1,4 +1,4 @@
-"""Fails if either theme drops below the contrast it promises."""
+"""Falla si alguno de los dos temas se cae del contraste que promete."""
 
 from django.conf import settings
 from django.test import SimpleTestCase
@@ -7,10 +7,10 @@ from pyve_web.pyve_site.core.contrast import PaletteCheck, PaletteSheet
 
 
 class PaletteContrastTests(SimpleTestCase):
-    """Light and dark token sets stay readable without a database."""
+    """Los tokens claros y oscuros se leen bien, sin base de datos."""
 
     def test_both_themes_clear_their_ratios(self) -> None:
-        """Body copy stays near 7:1 and the other text stays at WCAG AA."""
+        """El texto corrido se queda cerca de 7:1 y el resto en WCAG AA."""
         light = PaletteSheet.tokens(marker=PaletteSheet.LIGHT)
         dark = PaletteSheet.tokens(marker=PaletteSheet.DARK)
         self.assertEqual(light['gold'], '#d9a441')
@@ -21,7 +21,7 @@ class PaletteContrastTests(SimpleTestCase):
         self.assertEqual(PaletteCheck.failures(tokens=dark), [])
 
     def test_compiled_stylesheet_carries_both_themes(self) -> None:
-        """The compiled stylesheet contains the light base and the dark override."""
+        """La hoja compilada trae la base clara y el override oscuro."""
         css_path = settings.BASE_DIR / 'pyve_web' / 'static' / 'pyve_web' / 'bundle' / 'assets' / 'pyve.css'
         css = css_path.read_text(encoding='utf-8')
         self.assertIn('#f3efe4', css)
