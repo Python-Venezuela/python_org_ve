@@ -1,0 +1,7 @@
+<ul class="messages">
+    {% for message in messages %}
+        <li class="message message-{{ message.tags }}" {% if 'error' in message.tags %}role="alert"{% else %}role="status"{% endif %}>
+            {{ message }}
+        </li>
+    {% endfor %}
+</ul>
