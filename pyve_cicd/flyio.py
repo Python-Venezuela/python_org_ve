@@ -148,12 +148,16 @@ class FlyIODeployments:
         """The one deploy token GitHub injected, or an empty string."""
         return os.environ.get(TOKEN_ENV, '').strip()
 
-    def flyctl(self, app: FlyIOApp, arguments: list[str]) -> None:
-        """Run flyctl for one app.
+    def run_flyctl(
+        self,
+        arguments: list[str],
+        check: bool,
+        capture: bool,
+    ) -> subprocess.CompletedProcess[str]:
+        """Run flyctl. The token is an argument, and it is not logged.
 
-        GitHub stores CICD_FLY_API_TOKEN. This passes it as --access-token.
-        The log names that flag and leaves the value out. A token already
-        sitting in the environment is removed so it cannot win over the flag.
+        GitHub stores CICD_FLY_API_TOKEN. A leftover FLY_API_TOKEN in the
+        environment is removed so it cannot override --access-token.
         """
         token = self.github_token()
         if not token:
@@ -164,20 +168,55 @@ class FlyIODeployments:
         command = ['flyctl', '--access-token', token, *arguments]
         logger.info('Running flyctl --access-token <set> %s', ' '.join(arguments))
         try:
-            subprocess.run(command, check=True, env=environment)
+            return subprocess.run(
+                command,
+                check=check,
+                env=environment,
+                capture_output=capture,
+                text=True,
+            )
         except FileNotFoundError:
             self.abort('flyctl is not installed.')
         except subprocess.CalledProcessError as error:
             self.abort(f'flyctl exited {error.returncode}.')
 
+    def flyctl(self, app: FlyIOApp, arguments: list[str]) -> None:
+        """Run flyctl for one app and stop if it fails."""
+        self.run_flyctl(arguments=arguments, check=True, capture=False)
+
+    def org_app_names(self) -> set[str]:
+        """App names currently in the python-venezuela org."""
+        listed = self.run_flyctl(
+            arguments=['apps', 'list', '--org', self.organization, '--quiet'],
+            check=False,
+            capture=True,
+        )
+        if listed.returncode != 0:
+            detail = (listed.stderr or listed.stdout or '').strip()
+            self.abort(detail or f'flyctl exited {listed.returncode}.')
+        return {line.strip() for line in listed.stdout.splitlines() if line.strip()}
+
+    def ensure_app(self, app: FlyIOApp) -> None:
+        """Create the app when python-venezuela does not have it yet.
+
+        deploy fails with "app not found" until this exists. A name taken
+        by another organization still fails at create time.
+        """
+        if app.name in self.org_app_names():
+            logger.info('Fly app %s is already in %s.', app.name, self.organization)
+            return
+        logger.info('Creating Fly app %s in %s.', app.name, self.organization)
+        self.create_app(app=app)
+
     def deploy(self) -> None:
         """Ship the app GitHub asked for.
 
-        fly deploy has no --org flag. The app name in the toml already
-        belongs to python-venezuela.
+        fly deploy has no --org flag. The app line in the toml is the app
+        this creates in python-venezuela when it is missing.
         """
         app = self.app_for_github()
         logger.info('Deploying %s with %s.', app.name, app.config_file)
+        self.ensure_app(app=app)
         self.flyctl(
             app=app,
             arguments=[

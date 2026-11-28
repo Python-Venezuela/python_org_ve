@@ -29,7 +29,7 @@ gh secret set CICD_FLY_API_TOKEN --env production --repo Python-Venezuela/python
 
 ## Primera vez en Fly
 
-En esta máquina no había `CICD_FLY_API_TOKEN` en el entorno `development`, así que el staging no se desplegó. Estos son los comandos para obtener `https://python-org-ve-dev.fly.dev` y, después del DNS, `https://dev.python.org.ve`.
+En esta máquina no había `CICD_FLY_API_TOKEN` en el entorno `development`, así que el staging no se desplegó. El primer `uv run run_fly_deploy` crea `python-org-ve-dev` en `python-venezuela` si esa organización todavía no tiene la app, y después despliega. Estos son los comandos para hacerlo a mano y obtener `https://python-org-ve-dev.fly.dev` y, después del DNS, `https://dev.python.org.ve`.
 
 ```bash
 fly auth login
