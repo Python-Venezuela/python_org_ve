@@ -10,27 +10,26 @@ Hay una sola imagen y dos apps de Fly. `fly.dev.toml` es la de desarrollo (`pyth
 
 ## Entornos de GitHub
 
-Hay tres entornos. Un job de Actions solo puede abrir uno, así que el workflow abre dos jobs.
+El job abre un solo entorno. Un push a `dev`, o una corrida a mano con `development` en esa rama, abre `development`. Una corrida a mano con `production` en `master` abre `production`. La regla de ramas del entorno tiene que coincidir: `development` solo `dev`, `production` solo `master`.
 
-`cicd_env` guarda lo que vale para los dos despliegues, incluido `CICD_FLY_API_TOKEN`. Tiene que permitir las ramas `dev` y `master`. Ese job no crea un deployment.
+Cada entorno lleva sus secretos y sus variables, también los que se llaman `CICD_`. El de desarrollo lleva los `DEV_*`. El de producción lleva los `PROD_*`. `CICD_FLY_API_TOKEN` va en los dos, con el mismo valor.
 
-`development` es el deploy de la rama `dev`. `production` es el deploy a mano de la rama `master`. En cada uno se ponen los secretos y las variables de ese entorno. La regla de ramas del entorno tiene que coincidir: `development` solo `dev`, `production` solo `master`.
+El workflow `.github/workflows/fly-deploy.yml` solo llama a `uv run run_fly_deploy`. La clase `FlyIODeployments` en `pyve_cicd/flyio.py` elige la app, corre `flyctl` y lista las variables y los secretos de cada despliegue. Un push a `dev` usa `fly.dev.toml`. A mano, `development` exige la rama `dev`, y `production` exige la rama `master` y `fly.prod.toml`. Un push nunca despliega producción. El workflow solo lee el repositorio: no crea commits ni cambia el autor. No hay script de bash ni un comando de deploy dentro de la imagen que sirve el sitio.
 
-El workflow `.github/workflows/fly-deploy.yml` llama a `uv run run_fly_publish_token` en `cicd_env` y a `uv run run_fly_deploy` en el entorno que toca. La clase `FlyIODeployments` en `pyve_cicd/flyio.py` elige la app, corre `flyctl` y lista las variables y los secretos de cada despliegue. Un push a `dev` usa `fly.dev.toml`. A mano, `development` exige la rama `dev`, y `production` exige la rama `master` y `fly.prod.toml`. Un push nunca despliega producción. El workflow solo lee el repositorio: no crea commits ni cambia el autor. No hay script de bash ni un comando de deploy dentro de la imagen que sirve el sitio.
-
-El token se le pasa a `flyctl` con `--access-token`. El log dice que el flag va, y no imprime el valor. Es un token de la organización, así sirve para las dos apps. No lo pongas en el repositorio. Va en el entorno `cicd_env`, no como secreto suelto del repositorio.
+El token se le pasa a `flyctl` con `--access-token`. El log dice que el flag va, y no imprime el valor. Es un token de la organización, así sirve para las dos apps. No lo pongas en el repositorio.
 
 ```bash
 fly auth login
 fly tokens create org --org python-venezuela --name "github python-org-ve"
-gh secret set CICD_FLY_API_TOKEN --env cicd_env --repo Python-Venezuela/python_org_ve
+gh secret set CICD_FLY_API_TOKEN --env development --repo Python-Venezuela/python_org_ve
+gh secret set CICD_FLY_API_TOKEN --env production --repo Python-Venezuela/python_org_ve
 ```
 
-`fly tokens create org` imprime el token, con el prefijo `FlyV1 ` y el espacio. Pega la línea entera cuando `gh secret set` lo pida.
+`fly tokens create org` imprime el token, con el prefijo `FlyV1 ` y el espacio. Pega la misma línea cuando `gh secret set` lo pida, una vez por entorno.
 
 ## Primera vez en Fly
 
-En esta máquina no había `CICD_FLY_API_TOKEN` en el entorno `cicd_env`, así que el staging no se desplegó. Estos son los comandos para obtener `https://python-org-ve-dev.fly.dev` y, después del DNS, `https://dev.python.org.ve`.
+En esta máquina no había `CICD_FLY_API_TOKEN` en el entorno `development`, así que el staging no se desplegó. Estos son los comandos para obtener `https://python-org-ve-dev.fly.dev` y, después del DNS, `https://dev.python.org.ve`.
 
 ```bash
 fly auth login
@@ -95,11 +94,11 @@ fly deploy --config fly.dev.toml --org python-venezuela --ha=false
 
 `--ha=false` deja una sola máquina, que es lo que busca el workflow. Con `min_machines_running = 0` la máquina puede apagarse sin tráfico y volver a arrancar en la siguiente petición.
 
-Cuando el secreto `CICD_FLY_API_TOKEN` existe en `cicd_env`, un push a `dev` hace el mismo deploy. El job abre el entorno `development`. Un push a `master` no despliega nada. El workflow, en ese push, usa `fly.dev.toml`.
+Cuando el secreto `CICD_FLY_API_TOKEN` existe en el entorno `development`, un push a `dev` hace el mismo deploy. Un push a `master` no despliega nada. El workflow, en ese push, usa `fly.dev.toml`.
 
 ## Producción en Fly, cuando toque
 
-No la despliegues ahora. `fly.prod.toml` ya describe la app. En GitHub Actions, elige `production` y la rama `master`. El job abre el entorno `production` y usa el mismo `CICD_FLY_API_TOKEN` de `cicd_env`. Una máquina se queda encendida (`min_machines_running = 1`). El hostname público previsto es `www.python.org.ve`. `python-org-ve-prod.fly.dev` queda como respaldo.
+No la despliegues ahora. `fly.prod.toml` ya describe la app. En GitHub Actions, elige `production` y la rama `master`. El job abre el entorno `production`, que tiene su propia copia de `CICD_FLY_API_TOKEN`. Una máquina se queda encendida (`min_machines_running = 1`). El hostname público previsto es `www.python.org.ve`. `python-org-ve-prod.fly.dev` queda como respaldo.
 
 Cuando decidas crear la app, sin cambiar DNS:
 
