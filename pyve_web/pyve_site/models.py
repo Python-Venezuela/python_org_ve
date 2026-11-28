@@ -5,6 +5,7 @@ The blog index holds posts, and each post keeps an excerpt, a date, and a body.
 Pages that invite someone to join share one signup form.
 """
 
+from django.contrib.auth import get_user_model
 from django.db import models
 from django.http import HttpRequest
 from django.utils.translation import gettext as _
@@ -73,6 +74,24 @@ class BodyStreamBlock(StreamBlock):
     document = DocumentChooserBlock()
 
 
+def attach_image_renditions(*, posts: list, spec: str) -> None:
+    """Loads one image rendition for every post the cards will display.
+
+    The image tag would otherwise ask the database once per picture.
+    """
+    from wagtail.images import get_image_model
+
+    image_ids = [post.featured_image_id for post in posts if post.featured_image_id]
+    if not image_ids:
+        return
+    images = get_image_model().objects.filter(id__in=image_ids).prefetch_renditions(spec)
+    images_by_id = {image.id: image for image in images}
+    for post in posts:
+        image = images_by_id.get(post.featured_image_id)
+        if image is not None:
+            post.featured_image = image
+
+
 class CommunitySignupMixIn:
     """Puts the community signup form on pages that invite people to join."""
 
@@ -109,14 +128,16 @@ class PyVEHomePageModel(CommunitySignupMixIn, Page):
         """Returns the live blog published directly under this home page."""
         return PyVEBlogPageModel.objects.live().child_of(self).first()
 
-    def get_featured_posts(self) -> models.QuerySet:
+    def get_featured_posts(self) -> list:
         """Returns featured posts in this page's language, newest first."""
-        return (
+        posts = list(
             PyVEBlogPostPageModel.objects.live()
             .filter(featured=True, locale=self.locale)
-            .select_related('featured_image', 'owner')
+            .select_related('locale', 'owner', 'owner__wagtail_userprofile')
             .order_by('-publish_date')[: self.featured_posts]
         )
+        attach_image_renditions(posts=posts, spec='fill-800x450')
+        return posts
 
     def get_context(self, request: HttpRequest, *args: object, **kwargs: object) -> dict[str, object]:
         """Adds featured posts on top of the shared signup form."""
@@ -138,15 +159,17 @@ class PyVEBlogPageModel(Page):
     parent_page_types = ['pyve_site.PyVEHomePageModel']
     subpage_types = ['pyve_site.PyVEBlogPostPageModel']
 
-    def get_posts(self) -> models.QuerySet:
+    def get_posts(self) -> list:
         """Returns this blog's public posts, newest first."""
-        return (
+        posts = list(
             PyVEBlogPostPageModel.objects.live()
             .public()
             .child_of(self)
-            .select_related('featured_image', 'owner')
+            .select_related('locale', 'owner', 'owner__wagtail_userprofile')
             .order_by('-publish_date', '-id')
         )
+        attach_image_renditions(posts=posts, spec='fill-800x450')
+        return posts
 
     class Meta:
         """Admin name for the blog index type."""
@@ -198,6 +221,14 @@ class PyVEBlogPostPageModel(CommunitySignupMixIn, Page):
     ]
 
     featured = models.BooleanField(default=False)
+
+    def get_context(self, request: HttpRequest, *args: object, **kwargs: object) -> dict[str, object]:
+        """Loads the author profile and the header image with the rendition the template uses."""
+        context = super().get_context(request, *args, **kwargs)
+        if self.owner_id:
+            self.owner = get_user_model().objects.select_related('wagtail_userprofile').get(pk=self.owner_id)
+        attach_image_renditions(posts=[self], spec='width-1600')
+        return context
 
     class Meta:
         """Admin name for a blog post."""

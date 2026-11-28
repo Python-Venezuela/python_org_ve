@@ -5,10 +5,13 @@ the slot links to an anchor on the home page instead of a dead URL.
 """
 
 from django.conf import settings
+from django.contrib.contenttypes.models import ContentType
 from django.http import HttpRequest
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 from wagtail.models import Page, Site
+
+from pyve_web.pyve_site.models import PyVEBlogPageModel
 
 
 class NavigationSlot:
@@ -39,7 +42,13 @@ class NavigationLink:
 
 
 class SiteNavigation:
-    """Builds hub links from live Wagtail pages, with homepage anchors as the fallback."""
+    """Builds hub links from live Wagtail pages, with homepage anchors as the fallback.
+
+    The header, the footer, and the home page each ask for these links. The
+    result is stored on the request so that work happens once.
+    """
+
+    REQUEST_CACHE = 'pyve_site_navigation'
 
     HUB_SLOTS: tuple[NavigationSlot, ...] = (
         NavigationSlot(key='about', label=_('Acerca de'), slug='acerca', anchor='comunidad'),
@@ -66,10 +75,10 @@ class SiteNavigation:
         """Returns every hub slot, preferring a published child page over an anchor."""
         if request is None:
             return []
-        home_page = cls.home_page(request=request)
+        pages = cls.pages_for_request(request=request)
         links: list[NavigationLink] = []
         for slot in cls.HUB_SLOTS:
-            url = cls.url_for_slot(slot=slot, home_page=home_page, request=request)
+            url = cls.url_for_slot(slot=slot, pages=pages, request=request)
             links.append(
                 NavigationLink(
                     key=slot.key,
@@ -84,13 +93,44 @@ class SiteNavigation:
     def blog_url(cls, *, request: HttpRequest | None) -> str:
         """Returns the live blog in this language, or the usual /blog/ path."""
         if request is not None:
-            home_page = cls.home_page(request=request)
-            blog_page = cls.blog_page(home_page=home_page)
+            blog_page = cls.pages_for_request(request=request)['blog_page']
             if blog_page is not None:
                 page_url = blog_page.get_url(request=request)
                 if page_url:
                     return page_url
         return cls.conventional_path(path='blog/')
+
+    @classmethod
+    def pages_for_request(cls, *, request: HttpRequest) -> dict[str, object]:
+        """Loads the home page and its public children once, then reuses them."""
+        remembered = getattr(request, cls.REQUEST_CACHE, None)
+        if remembered is not None:
+            return remembered
+        home_page = cls.home_page(request=request)
+        children = cls.public_children(home_page=home_page)
+        remembered = {
+            'home_page': home_page,
+            'children': {page.slug: page for page in children},
+            'blog_page': cls.blog_among(children=children),
+        }
+        setattr(request, cls.REQUEST_CACHE, remembered)
+        return remembered
+
+    @staticmethod
+    def public_children(*, home_page: Page | None) -> list[Page]:
+        """Returns the home page's live public children in one query."""
+        if home_page is None:
+            return []
+        return list(home_page.get_children().live().public().select_related('locale'))
+
+    @staticmethod
+    def blog_among(*, children: list[Page]) -> Page | None:
+        """Picks the blog out of the children already loaded for the home page."""
+        content_type_id = ContentType.objects.get_for_model(PyVEBlogPageModel).id
+        for child in children:
+            if child.content_type_id == content_type_id:
+                return child
+        return None
 
     @staticmethod
     def home_page(*, request: HttpRequest | None) -> Page | None:
@@ -102,22 +142,14 @@ class SiteNavigation:
             return None
         return site.root_page.localized.specific
 
-    @staticmethod
-    def blog_page(*, home_page: Page | None) -> Page | None:
-        """Returns the home page's blog child when that page knows how to find one."""
-        if home_page is None or not hasattr(home_page, 'get_blog_page'):
-            return None
-        return home_page.get_blog_page()
-
     @classmethod
-    def url_for_slot(cls, *, slot: NavigationSlot, home_page: Page | None, request: HttpRequest) -> str:
+    def url_for_slot(cls, *, slot: NavigationSlot, pages: dict, request: HttpRequest) -> str:
         """Uses a published child with the slot slug, or a home page anchor."""
-        if home_page is not None:
-            child = home_page.get_children().live().public().filter(slug=slot.slug).first()
-            if child is not None:
-                page_url = child.get_url(request=request)
-                if page_url:
-                    return page_url
+        child = pages['children'].get(slot.slug)
+        if child is not None:
+            page_url = child.get_url(request=request)
+            if page_url:
+                return page_url
         return cls.anchor_url(anchor=slot.anchor)
 
     @staticmethod
