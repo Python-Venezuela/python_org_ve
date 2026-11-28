@@ -82,7 +82,7 @@ fly secrets set --app python-org-ve-dev \
   DEV_BASIC_AUTH_PASSWORD=
 ```
 
-`DEV_BASIC_AUTH_USER` y `DEV_BASIC_AUTH_PASSWORD` cierran el sitio de desarrollo con una contraseña HTTP. El navegador la pide antes de mostrar cualquier página. `/health/` sigue abierto para que la sonda de Fly no falle. Si esas dos variables no están, el sitio queda abierto: así el checkout local no pide contraseña. La producción no usa este middleware.
+`DEV_BASIC_AUTH_USER` y `DEV_BASIC_AUTH_PASSWORD` cierran el sitio de desarrollo con una contraseña HTTP. El navegador la pide antes de mostrar cualquier página. `/health/` sigue abierto para que la sonda de Fly no falle. El deploy de `development` las toma del entorno de GitHub y las deja en la app de Fly antes de `fly deploy`. Si faltan, ese deploy se detiene. En el checkout local no están, y el sitio queda abierto. La producción no usa este middleware.
 
 `fly.dev.toml` ya define, sin ser secretos, `CICD_PORT`, `CICD_WEB_WORKERS`, `CICD_WEB_THREADS`, `DJANGO_SETTINGS_MODULE=pyve_web.settings.dev`, `DJANGO_DEBUG=false`, `ALLOWED_HOSTS=dev.python.org.ve`, `CSRF_TRUSTED_ORIGINS=https://dev.python.org.ve` y `WAGTAILADMIN_BASE_URL=https://dev.python.org.ve`. Fly añade `FLY_APP_NAME`, y con eso la app también acepta `https://python-org-ve-dev.fly.dev`. El correo de este módulo se imprime en la consola, no sale por SMTP.
 

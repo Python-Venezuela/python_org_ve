@@ -153,11 +153,13 @@ class FlyIODeployments:
         arguments: list[str],
         check: bool,
         capture: bool,
+        stdin: str | None = None,
     ) -> subprocess.CompletedProcess[str]:
         """Run flyctl. The token is an argument, and it is not logged.
 
         GitHub stores CICD_FLY_API_TOKEN. A leftover FLY_API_TOKEN in the
         environment is removed so it cannot override --access-token.
+        stdin is for secret values. It is not written to the log.
         """
         token = self.github_token()
         if not token:
@@ -174,6 +176,7 @@ class FlyIODeployments:
                 env=environment,
                 capture_output=capture,
                 text=True,
+                input=stdin,
             )
         except FileNotFoundError:
             self.abort('flyctl is not installed.')
@@ -217,6 +220,8 @@ class FlyIODeployments:
         app = self.app_for_github()
         logger.info('Deploying %s with %s.', app.name, app.config_file)
         self.ensure_app(app=app)
+        if app is self.development:
+            self.stage_dev_basic_auth(app=app)
         self.flyctl(
             app=app,
             arguments=[
@@ -226,6 +231,28 @@ class FlyIODeployments:
                 '--remote-only',
                 '--ha=false',
             ],
+        )
+
+    def stage_dev_basic_auth(self, app: FlyIOApp) -> None:
+        """Stage the dev site password on the Fly app. Deploy applies it.
+
+        The values come from the GitHub development environment. They go
+        to flyctl on stdin, so the log only shows the command, not the
+        password. Production does not call this.
+        """
+        username = os.environ.get('DEV_BASIC_AUTH_USER', '').strip()
+        password = os.environ.get('DEV_BASIC_AUTH_PASSWORD', '')
+        if not username or password == '':
+            self.abort('Missing DEV_BASIC_AUTH_USER or DEV_BASIC_AUTH_PASSWORD.')
+        if '\n' in username or '\r' in username or '\n' in password or '\r' in password:
+            self.abort('DEV_BASIC_AUTH_USER and DEV_BASIC_AUTH_PASSWORD must be one line.')
+        logger.info('Staging basic auth on %s.', app.name)
+        payload = f'DEV_BASIC_AUTH_USER={username}\nDEV_BASIC_AUTH_PASSWORD={password}\n'
+        self.run_flyctl(
+            arguments=['secrets', 'import', '--stage', '--app', app.name],
+            check=True,
+            capture=False,
+            stdin=payload,
         )
 
     def create_app(self, app: FlyIOApp) -> None:
