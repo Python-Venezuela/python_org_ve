@@ -46,6 +46,6 @@ jobs:
       - name: Deploy
         env:
           FLY_DEPLOY_TARGET: ${{ inputs.target }}
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          FLY_API_TOKEN_DEV: ${{ secrets.FLY_API_TOKEN_DEV }}
           FLY_API_TOKEN_PROD: ${{ secrets.FLY_API_TOKEN_PROD }}
         run: uv run run_fly_deploy

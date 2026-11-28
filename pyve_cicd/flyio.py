@@ -66,7 +66,7 @@ class FlyIODeployments:
             name='python-org-ve-dev',
             config_file='fly.dev.toml',
             git_ref='refs/heads/dev',
-            token_env='FLY_API_TOKEN',
+            token_env='FLY_API_TOKEN_DEV',
             settings_module='pyve_web.settings.dev',
             environment={
                 **SHARED_ENVIRONMENT,
@@ -141,7 +141,11 @@ class FlyIODeployments:
         return app
 
     def flyctl(self, app: FlyApp, arguments: list[str]) -> None:
-        """Run flyctl for one app. The token stays in the environment, not in argv."""
+        """Run flyctl for one app. The token stays in the environment, not in argv.
+
+        GitHub keeps FLY_API_TOKEN_DEV and FLY_API_TOKEN_PROD apart. flyctl
+        only looks at FLY_API_TOKEN, so the chosen secret is copied there.
+        """
         token = app.github_token()
         if not token:
             raise SystemExit(f'Missing {app.token_env}.')
