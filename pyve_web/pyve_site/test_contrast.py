@@ -24,7 +24,9 @@ class PaletteContrastTests(SimpleTestCase):
 
     def test_compiled_stylesheet_carries_both_themes(self) -> None:
         """The CSS Vite writes contains the light base and the dark override."""
-        manifest_path = settings.BASE_DIR / 'pyve_styles' / 'dist' / 'manifest.json'
+        manifest_path = (
+            settings.BASE_DIR / 'pyve_web' / 'static' / 'pyve_web' / 'bundle' / 'manifest.json'
+        )
         manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
         css_name = manifest['src/main.js']['css'][0]
         css = (manifest_path.parent / css_name).read_text(encoding='utf-8')

@@ -114,9 +114,10 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertNotContains(response=response, text='cdn.jsdelivr.net')
         self.assertContains(response=response, text='fonts.googleapis.com')
         self.assertContains(response=response, text='fonts.gstatic.com')
-        manifest = json.loads((settings.BASE_DIR / 'pyve_styles/dist/manifest.json').read_text(encoding='utf-8'))
+        manifest_path = settings.BASE_DIR / 'pyve_web' / 'static' / 'pyve_web' / 'bundle' / 'manifest.json'
+        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
         asset = manifest['src/main.js']['file']
-        self.assertContains(response=response, text=f'/static/pyve_styles/{asset}')
+        self.assertContains(response=response, text=f'/static/pyve_web/bundle/{asset}')
         self.assertNotContains(response=response, text='/static/pyve_web/css/pyve_web.css')
 
     def test_streamfield_blocks_replace_the_fallback_copy(self) -> None:
