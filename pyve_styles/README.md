@@ -1,6 +1,6 @@
 # pyve-styles
 
-Public CSS and the small site script for python.org.ve. Tailwind 4 runs through Vite, and the packages are installed with Yarn 4. Django serves the compiled `assets/pyve.css` and `assets/pyve.js`. `skeleton.html` includes them with `{% pyve_styles %}`.
+Public CSS and the small site script for python.org.ve. Tailwind 4 runs through Vite, and the packages are installed with Yarn 4. Django serves the compiled `assets/pyve.css` and `assets/pyve.js`. `skeleton.html` includes them with the `static` template tag.
 
 ## Watch while developing
 

@@ -1,4 +1,4 @@
-{% load static wagtailuserbar i18n seo_tags style_tags %}
+{% load static wagtailuserbar i18n seo_tags %}
 {# Document shell for every public page. Child templates fill the blocks below. #}
 <!doctype html>
 <html lang="{% block html_lang %}{{ LANGUAGE_CODE }}{% endblock %}">
@@ -62,7 +62,8 @@
     {% block extra_head %}{% endblock %}
 
     {% block styles %}
-    {% pyve_styles %}
+    <link rel="stylesheet" href="{% static 'pyve_web/bundle/assets/pyve.css' %}">
+    <script type="module" src="{% static 'pyve_web/bundle/assets/pyve.js' %}"></script>
     {% endblock %}
 
     {% block extra_css %}{% endblock %}
