@@ -1,4 +1,8 @@
-"""Signup form for the Python Venezuela community list."""
+"""Signup form for the Python Venezuela community list.
+
+The form asks for a name, an email, and a country. The page that rendered it
+is stored in a hidden source field.
+"""
 
 from django.forms import EmailInput, HiddenInput, ModelForm, Select, TextInput
 from django.utils.translation import gettext_lazy as _

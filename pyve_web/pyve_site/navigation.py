@@ -1,6 +1,11 @@
-"""Public navigation slots for pages the community hub will grow into."""
+"""Public navigation for the pages the community hub will grow into.
+
+Each slot has a slug the future page should use. Until that page is published,
+the slot links to an anchor on the home page instead of a dead URL.
+"""
 
 from django.conf import settings
+from django.http import HttpRequest
 from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 from wagtail.models import Page, Site
@@ -57,7 +62,7 @@ class SiteNavigation:
     )
 
     @classmethod
-    def hub_links(cls, *, request) -> list[NavigationLink]:
+    def hub_links(cls, *, request: HttpRequest | None) -> list[NavigationLink]:
         """Returns every hub slot, preferring a published child page over an anchor."""
         if request is None:
             return []
@@ -76,7 +81,7 @@ class SiteNavigation:
         return links
 
     @classmethod
-    def blog_url(cls, *, request) -> str:
+    def blog_url(cls, *, request: HttpRequest | None) -> str:
         """Returns the live blog in this language, or the usual /blog/ path."""
         if request is not None:
             home_page = cls.home_page(request=request)
@@ -88,7 +93,7 @@ class SiteNavigation:
         return cls.conventional_path(path='blog/')
 
     @staticmethod
-    def home_page(*, request) -> Page | None:
+    def home_page(*, request: HttpRequest | None) -> Page | None:
         """Returns the localized site root for this request, when a site matches."""
         if request is None:
             return None
@@ -98,14 +103,14 @@ class SiteNavigation:
         return site.root_page.localized.specific
 
     @staticmethod
-    def blog_page(*, home_page):
+    def blog_page(*, home_page: Page | None) -> Page | None:
         """Returns the home page's blog child when that page knows how to find one."""
         if home_page is None or not hasattr(home_page, 'get_blog_page'):
             return None
         return home_page.get_blog_page()
 
     @classmethod
-    def url_for_slot(cls, *, slot: NavigationSlot, home_page, request) -> str:
+    def url_for_slot(cls, *, slot: NavigationSlot, home_page: Page | None, request: HttpRequest) -> str:
         """Uses a published child with the slot slug, or a home page anchor."""
         if home_page is not None:
             child = home_page.get_children().live().public().filter(slug=slot.slug).first()
@@ -131,7 +136,7 @@ class SiteNavigation:
         return f'{prefix}/{cleaned}/'
 
     @staticmethod
-    def is_current(*, request, url: str) -> bool:
+    def is_current(*, request: HttpRequest | None, url: str) -> bool:
         """True when the URL is this path. Anchors are never marked current."""
         if request is None or '#' in url:
             return False
