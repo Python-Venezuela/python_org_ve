@@ -5,7 +5,6 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import patch
 
-from django.core.exceptions import DisallowedHost
 from django.test import SimpleTestCase, override_settings
 
 from entrypoints import ContainerHealthcheck, cli_run_healthcheck
@@ -57,8 +56,8 @@ class HealthcheckTests(SimpleTestCase):
     @override_settings(ALLOWED_HOSTS=['www.python.org.ve'])
     def test_other_paths_still_reject_an_unlisted_host(self) -> None:
         """El resto de las rutas sigue rechazando un Host que no está permitido."""
-        with self.assertRaises(DisallowedHost):
-            self.client.get('/', HTTP_HOST='172.19.0.8')
+        response = self.client.get('/', HTTP_HOST='172.19.0.8')
+        self.assertEqual(response.status_code, 400)
 
     def test_post_is_not_a_probe(self) -> None:
         """Un POST no se responde como sonda."""
