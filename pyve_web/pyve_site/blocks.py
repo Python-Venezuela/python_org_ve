@@ -6,7 +6,7 @@ stream is empty.
 """
 
 from django.utils.translation import gettext_lazy as _
-from wagtail.blocks import CharBlock, ChoiceBlock, ListBlock, RichTextBlock, StreamBlock, StructBlock, TextBlock
+from wagtail.blocks import CharBlock, ListBlock, RichTextBlock, StreamBlock, StructBlock, TextBlock
 
 RICH_TEXT_FEATURES: tuple[str, ...] = (
     'h2',
@@ -24,12 +24,6 @@ RICH_TEXT_FEATURES: tuple[str, ...] = (
     'strikethrough',
     'code',
 )
-
-VIDEO_CHOICES: tuple[tuple[str, str], ...] = (
-    ('yes', _('Mostrar el video')),
-    ('no', _('Sin video')),
-)
-
 
 class LinkBlock(StructBlock):
     """A label and a URL, including site paths and in-page anchors."""
@@ -49,18 +43,12 @@ class LinkBlock(StructBlock):
 
 
 class HeroBlock(StructBlock):
-    """The opening section: a title, a short text, links, and the optional video."""
+    """The opening section: a title, a short text, and links."""
 
     eyebrow = CharBlock(label=_('Encabezado corto'), max_length=80, required=False)
     title = CharBlock(label=_('Título'), max_length=160)
     text = TextBlock(label=_('Texto'), required=False)
     links = ListBlock(LinkBlock(), label=_('Enlaces'), required=False)
-    show_video = ChoiceBlock(
-        label=_('Video'),
-        choices=VIDEO_CHOICES,
-        default='yes',
-        required=False,
-    )
     anchor = CharBlock(
         label=_('Ancla'),
         max_length=80,
