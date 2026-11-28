@@ -1,4 +1,4 @@
-"""Pruebas de la sonda /healthz/ y del comando que la consulta desde el contenedor."""
+"""Pruebas de la sonda /health/ y del comando que la consulta desde el contenedor."""
 
 import os
 import threading
@@ -33,23 +33,23 @@ class ProbeReply(BaseHTTPRequestHandler):
 class HealthcheckTests(SimpleTestCase):
     """La sonda responde antes de que Django revise el host."""
 
-    def test_healthz_answers_ok(self) -> None:
-        """GET /healthz/ devuelve 200 y el cuerpo ok."""
-        response = self.client.get('/healthz/')
+    def test_health_answers_ok(self) -> None:
+        """GET /health/ devuelve 200 y el cuerpo ok."""
+        response = self.client.get('/health/')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content, HEALTHCHECK_BODY.encode())
         self.assertEqual(response['Content-Type'].split(';')[0], 'text/plain')
 
     def test_bare_path_is_also_the_probe(self) -> None:
-        """/healthz, sin la barra final, también es la sonda."""
-        response = self.client.get('/healthz')
+        """/health, sin la barra final, también es la sonda."""
+        response = self.client.get('/health')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content, HEALTHCHECK_BODY.encode())
 
     @override_settings(ALLOWED_HOSTS=['www.python.org.ve'])
     def test_unlisted_host_still_gets_the_probe(self) -> None:
         """Un Host que el sitio no tiene en la lista no tumba la sonda."""
-        response = self.client.get('/healthz/', HTTP_HOST='172.19.0.8')
+        response = self.client.get('/health/', HTTP_HOST='172.19.0.8')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content, HEALTHCHECK_BODY.encode())
 
@@ -61,12 +61,12 @@ class HealthcheckTests(SimpleTestCase):
 
     def test_post_is_not_a_probe(self) -> None:
         """Un POST no se responde como sonda."""
-        response = self.client.post('/healthz/')
+        response = self.client.post('/health/')
         self.assertEqual(response.status_code, 405)
 
 
 class ContainerHealthcheckTests(SimpleTestCase):
-    """run_healthcheck sale en 0 solo cuando /healthz/ responde 200."""
+    """run_healthcheck sale en 0 solo cuando /health/ responde 200."""
 
     def listen(self, status_code: int) -> ThreadingHTTPServer:
         """Abre un servidor en un puerto libre y lo deja sirviendo."""

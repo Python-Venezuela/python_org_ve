@@ -32,7 +32,7 @@ def place_after_health(middleware: list[str]) -> list[str]:
 
 
 class HealthcheckMiddleware:
-    """Responde /healthz/ antes de que corran las revisiones de host y de esquema."""
+    """Responde /health/ antes de que corran las revisiones de host y de esquema."""
 
     def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
         """Guarda el siguiente middleware de Django y la vista de la sonda."""

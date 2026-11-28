@@ -1,4 +1,4 @@
-"""Vista de la sonda /healthz/.
+"""Vista de la sonda /health/.
 
 La respuesta no toca la base de datos. El middleware que la sirve
 antes de revisar el host está en pyve_web.middleware.
@@ -7,8 +7,8 @@ antes de revisar el host está en pyve_web.middleware.
 from django.http import HttpRequest, HttpResponse
 from django.views import View
 
-HEALTHCHECK_PATH = '/healthz/'
-HEALTHCHECK_PATHS = (HEALTHCHECK_PATH, '/healthz')
+HEALTHCHECK_PATH = '/health/'
+HEALTHCHECK_PATHS = (HEALTHCHECK_PATH, '/health')
 HEALTHCHECK_BODY = 'ok'
 
 

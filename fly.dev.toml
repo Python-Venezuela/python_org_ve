@@ -44,7 +44,7 @@ kill_timeout = 20
     interval = '30s'
     timeout = '5s'
     method = 'GET'
-    path = '/healthz/'
+    path = '/health/'
 
 [[vm]]
   cpu_kind = 'shared'

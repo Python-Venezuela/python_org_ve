@@ -1,6 +1,6 @@
 """Rutas públicas del sitio de Python Venezuela.
 
-/healthz/ también lo responde el middleware de pyve_web.middleware, antes de revisar el host.
+/health/ también lo responde el middleware de pyve_web.middleware, antes de revisar el host.
 La ruta queda aquí para que el camino forme parte del URLconf.
 """
 
@@ -49,7 +49,7 @@ def set_language(request):
 
 
 urlpatterns = [
-    path('healthz/', HealthcheckView.as_view(), name='healthcheck'),
+    path('health/', HealthcheckView.as_view(), name='healthcheck'),
     path(f'{os.environ["DJANGO_ADMIN_URL_PATH"]}/', admin.site.urls),
     path(f'{os.environ["WAGTAIL_ADMIN_URL_PATH"]}/', include(wagtailadmin_urls)),
     path('documents/', include(wagtaildocs_urls)),
