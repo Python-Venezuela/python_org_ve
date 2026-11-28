@@ -89,7 +89,7 @@ fly secrets set --app python-org-ve-dev \
 ### Deploy
 
 ```bash
-fly deploy --config fly.dev.toml --org python-venezuela --ha=false
+fly deploy --config fly.dev.toml --ha=false
 ```
 
 `--ha=false` deja una sola máquina, que es lo que busca el workflow. Con `min_machines_running = 0` la máquina puede apagarse sin tráfico y volver a arrancar en la siguiente petición.
@@ -118,7 +118,7 @@ fly secrets set --app python-org-ve-prod \
   CICD_EMAIL_HOST_PASSWORD= \
   CICD_DJANGO_ADMIN_URL_PATH= \
   CICD_WAGTAIL_ADMIN_URL_PATH=
-fly deploy --config fly.prod.toml --org python-venezuela --ha=false
+fly deploy --config fly.prod.toml --ha=false
 ```
 
 `PROD_DATABASE_URL` tiene que ser la base de producción, no la de desarrollo. Hasta el corte de DNS, `www.python.org.ve` no apunta a esta app.
