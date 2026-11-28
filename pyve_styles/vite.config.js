@@ -1,12 +1,12 @@
 // Builds the public stylesheet and the small site script.
-// Files land in dist/ and Django serves them under /static/pyve_styles/.
+// Files land in the Django static tree and are served under /static/pyve_web/bundle/.
 // The dev server uses that same prefix so django-vite can point at it.
 import { defineConfig } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
   plugins: [tailwindcss()],
-  base: '/static/pyve_styles/',
+  base: '/static/pyve_web/bundle/',
   server: {
     host: 'localhost',
     port: 5173,
@@ -16,7 +16,7 @@ export default defineConfig({
   },
   build: {
     manifest: 'manifest.json',
-    outDir: 'dist',
+    outDir: '../pyve_web/static/pyve_web/bundle',
     emptyOutDir: true,
     rollupOptions: {
       input: 'src/main.js',

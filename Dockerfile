@@ -55,7 +55,7 @@ COPY --chown=python_org_ve:python_org_ve . .
 RUN uv sync --locked --no-dev
 
 # The Vite build is produced in the styles stage. collectstatic reads it from disk.
-COPY --from=styles --chown=python_org_ve:python_org_ve /app/pyve_styles/dist /app/pyve_styles/dist
+COPY --from=styles --chown=python_org_ve:python_org_ve /app/pyve_web/static/pyve_web/bundle /app/pyve_web/static/pyve_web/bundle
 
 # Use user "python_org_ve" to run the application.
 USER python_org_ve

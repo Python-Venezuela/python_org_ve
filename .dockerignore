@@ -16,6 +16,7 @@ __pycache__
 /.vagrant/
 /Vagrantfile.local
 node_modules/
+pyve_web/static/pyve_web/bundle/
 **/.yarn/cache
 **/.yarn/install-state.gz
 /npm-debug.log

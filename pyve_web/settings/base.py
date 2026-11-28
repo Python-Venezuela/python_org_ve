@@ -136,7 +136,6 @@ STATICFILES_FINDERS = [
 
 STATICFILES_DIRS = [
     PROJECT_DIR.joinpath('static'),
-    ('pyve_styles', BASE_DIR / 'pyve_styles' / 'dist'),
 ]
 
 # Vite's dev server is opt-in. Production reads the built manifest from disk.
@@ -147,8 +146,10 @@ DJANGO_VITE_DEV_MODE = os.environ.get('DJANGO_VITE_DEV_MODE', 'False') in (
     'yes',
     'y',
 )
-VITE_MANIFEST_PATH = BASE_DIR / 'pyve_styles' / 'dist' / 'manifest.json'
-VITE_STATIC_PREFIX = 'pyve_styles'
+VITE_MANIFEST_PATH = (
+    BASE_DIR / 'pyve_web' / 'static' / 'pyve_web' / 'bundle' / 'manifest.json'
+)
+VITE_STATIC_PREFIX = 'pyve_web/bundle'
 DJANGO_VITE = {
     'default': {
         'dev_mode': DJANGO_VITE_DEV_MODE,
