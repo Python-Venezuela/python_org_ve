@@ -96,7 +96,6 @@ Thumbs.db
 # Dependency directories (if you keep them in repo - rare nowadays)
 node_modules/
 pyve_styles/node_modules/
-pyve_web/static/pyve_web/bundle/
 .pnp.*
 **/.yarn/cache
 **/.yarn/install-state.gz
