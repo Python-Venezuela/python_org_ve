@@ -7,11 +7,14 @@ from pathlib import Path
 class ContrastRatio:
     """WCAG 2 contrast between two colors written as #rrggbb."""
 
+    SRGB_CUTOFF = 0.04045
+    CONTRAST_OFFSET = 0.05
+
     @staticmethod
     def channel(value: int) -> float:
         """Turns one 0-255 sRGB channel into linear light."""
         amount = value / 255
-        if amount <= 0.04045:
+        if amount <= ContrastRatio.SRGB_CUTOFF:
             return amount / 12.92
         return ((amount + 0.055) / 1.055) ** 2.4
 
@@ -35,7 +38,8 @@ class ContrastRatio:
             ContrastRatio.luminance(hex_color=foreground),
             ContrastRatio.luminance(hex_color=background),
         )
-        return (lighter + 0.05) / (darker + 0.05)
+        offset = ContrastRatio.CONTRAST_OFFSET
+        return (lighter + offset) / (darker + offset)
 
 
 class PaletteSheet:

@@ -2,6 +2,7 @@
 
 from datetime import date
 
+from django.conf import settings
 from django.template.loader import render_to_string
 from django.test import TestCase
 from wagtail.models import Page, Site
@@ -9,7 +10,7 @@ from wagtail.models import Page, Site
 from pyve_web.pyve_site.models import PyVEBlogPageModel, PyVEBlogPostPageModel, PyVEHomePageModel
 
 
-class PublicSiteMixin:
+class PublicSiteMixIn:
     """Creates the Spanish home page and points the default site at it."""
 
     def make_home(self) -> PyVEHomePageModel:
@@ -79,7 +80,7 @@ class ComponentRenderingTests(TestCase):
         self.assertIn('btn-block', submit)
 
 
-class HomePageDesignTests(PublicSiteMixin, TestCase):
+class HomePageDesignTests(PublicSiteMixIn, TestCase):
     """The home page stays useful before an editor fills the stream, and renders blocks after."""
 
     def setUp(self) -> None:
@@ -192,14 +193,12 @@ class HomePageDesignTests(PublicSiteMixin, TestCase):
 
     def test_compiled_stylesheet_includes_the_design_system(self) -> None:
         """The CSS file committed for collectstatic contains the shared components."""
-        from django.conf import settings
-
         css = (settings.PROJECT_DIR / 'static/pyve_web/css/pyve_web.css').read_text(encoding='utf-8')
         self.assertIn('.btn-primary', css)
         self.assertIn('--paper', css)
 
 
-class BlogDesignTests(PublicSiteMixin, TestCase):
+class BlogDesignTests(PublicSiteMixIn, TestCase):
     """Blog index order and the post body use the new templates."""
 
     def setUp(self) -> None:

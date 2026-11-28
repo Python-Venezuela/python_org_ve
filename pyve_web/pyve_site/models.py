@@ -1,6 +1,12 @@
-"""Public pages for the Python Venezuela site: home, blog, and posts."""
+"""Public Wagtail pages for Python Venezuela.
+
+The home page can carry editorial sections and a short list of featured posts.
+The blog index holds posts, and each post keeps an excerpt, a date, and a body.
+Pages that invite someone to join share one signup form.
+"""
 
 from django.db import models
+from django.http import HttpRequest
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from wagtail.admin.panels import FieldPanel
@@ -67,19 +73,19 @@ class BodyStreamBlock(StreamBlock):
     document = DocumentChooserBlock()
 
 
-class CommunitySignupMixin:
+class CommunitySignupMixIn:
     """Puts the community signup form on pages that invite people to join."""
 
     signup_source: str = 'page'
 
-    def get_context(self, request, *args, **kwargs) -> dict[str, object]:
+    def get_context(self, request: HttpRequest, *args: object, **kwargs: object) -> dict[str, object]:
         """Adds an unbound signup form and keeps the rest of the page context."""
         context = super().get_context(request, *args, **kwargs)
         context['subscriber_form'] = PyVESubscriberModelForm(initial={'source': self.signup_source})
         return context
 
 
-class PyVEHomePageModel(CommunitySignupMixin, Page):
+class PyVEHomePageModel(CommunitySignupMixIn, Page):
     """The public home page, with optional sections and a featured-post count."""
 
     template = 'pyve_site/home_page.html'
@@ -112,7 +118,7 @@ class PyVEHomePageModel(CommunitySignupMixin, Page):
             .order_by('-publish_date')[: self.featured_posts]
         )
 
-    def get_context(self, request, *args, **kwargs) -> dict[str, object]:
+    def get_context(self, request: HttpRequest, *args: object, **kwargs: object) -> dict[str, object]:
         """Adds featured posts on top of the shared signup form."""
         context = super().get_context(request, *args, **kwargs)
         context['featured_posts'] = self.get_featured_posts()
@@ -149,7 +155,7 @@ class PyVEBlogPageModel(Page):
         verbose_name_plural = _('PyVE Blog Pages')
 
 
-class PyVEBlogPostPageModel(CommunitySignupMixin, Page):
+class PyVEBlogPostPageModel(CommunitySignupMixIn, Page):
     """A single blog post, with an excerpt, a date, and a stream of body content."""
 
     template = 'pyve_site/blog_post_page.html'

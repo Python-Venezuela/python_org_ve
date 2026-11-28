@@ -1,4 +1,8 @@
-"""Shared Django settings for the Python Venezuela site."""
+"""Settings shared by the development and production environments.
+
+Each environment module imports this file, then replaces the database, mail,
+and file storage it actually uses.
+"""
 
 import os
 from pathlib import Path

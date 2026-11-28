@@ -1,4 +1,9 @@
-"""StreamField blocks an editor can stack on the Python Venezuela home page."""
+"""StreamField blocks an editor can stack on the Python Venezuela home page.
+
+Each block is one section: a hero, a row of ideas, a call to action, prose,
+or a short row of figures. The home page shows a built-in layout when the
+stream is empty.
+"""
 
 from django.utils.translation import gettext_lazy as _
 from wagtail.blocks import CharBlock, ChoiceBlock, ListBlock, RichTextBlock, StreamBlock, StructBlock, TextBlock
