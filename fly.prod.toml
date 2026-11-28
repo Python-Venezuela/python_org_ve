@@ -4,8 +4,9 @@
 # No la despliegues hasta que el DNS de www.python.org.ve apunte aquí.
 # Este archivo no cambia el DNS.
 
+# Dallas (dfw). Miami (mia) ya no acepta máquinas nuevas.
 app = 'python-org-ve-prod'
-primary_region = 'mia'
+primary_region = 'dfw'
 console_command = 'python /app/manage.py shell'
 kill_signal = 'SIGTERM'
 kill_timeout = 20

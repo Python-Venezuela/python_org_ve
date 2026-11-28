@@ -2,7 +2,7 @@
 
 Las dos apps viven en la organización de Fly `python-venezuela`. La de desarrollo publica `dev.python.org.ve` y sigue la rama `dev`. La de producción publicará `www.python.org.ve` cuando se haga el corte de DNS, y solo se despliega a mano desde `master`. `python-org-ve-dev.fly.dev` y `python-org-ve-prod.fly.dev` quedan como respaldo mientras el DNS no apunte a Fly.
 
-La región primaria es `mia` (Miami). Es la región de Fly más cercana a Venezuela. `iad` (Ashburn) sirve si Miami no tiene capacidad: cambia `primary_region` en `fly.dev.toml` o en `fly.prod.toml` y vuelve a desplegar ese archivo.
+La región primaria es `dfw` (Dallas). Fly ya no deja crear máquinas en `mia` (Miami). `iad` (Ashburn) sirve si Dallas no tiene capacidad: cambia `primary_region` en `fly.dev.toml` o en `fly.prod.toml` y vuelve a desplegar ese archivo.
 
 La imagen no sube estáticos durante `docker build`. No hay credenciales de Spaces en el build. En cada deploy, Fly ejecuta `run_release` (migraciones y `collectstatic`) en una máquina temporal que sí tiene los secretos, y solo después arranca `run_granian_wsgi_server_docker`. Los dos leen `DJANGO_SETTINGS_MODULE` del entorno. El comando no cambia.
 
@@ -39,7 +39,7 @@ fly apps create python-org-ve-dev --org python-venezuela
 Si prefieres el asistente y ya estás en un checkout que tiene `fly.dev.toml`:
 
 ```bash
-fly launch --no-deploy --copy-config --config fly.dev.toml --name python-org-ve-dev --org python-venezuela --region mia --yes
+fly launch --no-deploy --copy-config --config fly.dev.toml --name python-org-ve-dev --org python-venezuela --region dfw --yes
 ```
 
 `--copy-config` conserva `fly.dev.toml`. El intento anterior dejó una app llamada `python-org-ve`. Esta configuración usa `python-org-ve-dev`, así que hay que crear esa app. La vieja no se reutiliza.
@@ -51,7 +51,7 @@ La app de desarrollo usa `pyve_web.settings.dev`, así que la base se lee de `DE
 Fly Postgres:
 
 ```bash
-fly postgres create --name python-org-ve-dev-db --org python-venezuela --region mia
+fly postgres create --name python-org-ve-dev-db --org python-venezuela --region dfw
 fly postgres attach --app python-org-ve-dev python-org-ve-dev-db
 ```
 
