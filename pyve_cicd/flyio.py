@@ -5,8 +5,12 @@ Development follows the dev branch. Production is a manual run from master.
 that serves the site.
 """
 
+import logging
 import os
 import subprocess
+from typing import NoReturn
+
+logger = logging.getLogger(__name__)
 
 DEVELOPMENT = 'development'
 PRODUCTION = 'production'
@@ -119,7 +123,7 @@ class FlyIODeployments:
             return self.development
         if target == PRODUCTION:
             return self.production
-        raise SystemExit(f'Unknown Fly target: {target}')
+        self.abort(f'Unknown Fly target: {target}')
 
     def target_from_github(self) -> str:
         """A push is always development. A manual run uses FLY_DEPLOY_TARGET."""
@@ -136,10 +140,15 @@ class FlyIODeployments:
         target = self.target_from_github()
         app = self.app_for(target=target)
         if target == PRODUCTION and event_name != 'workflow_dispatch':
-            raise SystemExit('Production does not deploy on push.')
+            self.abort('Production does not deploy on push.')
         if git_ref != app.git_ref:
-            raise SystemExit(f'{app.name} only deploys from {app.git_ref}. This ref is {git_ref}.')
+            self.abort(f'{app.name} only deploys from {app.git_ref}. This ref is {git_ref}.')
         return app
+
+    def abort(self, message: str) -> NoReturn:
+        """Log why this deploy stops, then leave with a failing status."""
+        logger.error(message)
+        raise SystemExit(1)
 
     def flyctl(self, app: FlyApp, arguments: list[str]) -> None:
         """Run flyctl for one app. The token stays in the environment, not in argv.
@@ -149,15 +158,21 @@ class FlyIODeployments:
         """
         token = app.github_token()
         if not token:
-            raise SystemExit(f'Missing {app.token_env}.')
+            self.abort(f'Missing {app.token_env}.')
         environment = os.environ.copy()
         environment['FLY_API_TOKEN'] = token
-        subprocess.run(['flyctl', *arguments], check=True, env=environment)
+        logger.info('Running flyctl %s', ' '.join(arguments))
+        try:
+            subprocess.run(['flyctl', *arguments], check=True, env=environment)
+        except FileNotFoundError:
+            self.abort('flyctl is not installed.')
+        except subprocess.CalledProcessError as error:
+            self.abort(f'flyctl exited {error.returncode}.')
 
     def deploy(self) -> None:
         """Ship the app GitHub asked for. Fly reads the toml, not this class, for the machine config."""
         app = self.app_for_github()
-        print(f'Deploying {app.name} with {app.config_file}.')
+        logger.info('Deploying %s with %s.', app.name, app.config_file)
         self.flyctl(
             app=app,
             arguments=[
@@ -181,4 +196,5 @@ class FlyIODeployments:
 
 def cli_run_fly_deploy() -> None:
     """Entry point for `uv run run_fly_deploy`."""
+    logging.basicConfig(level=logging.INFO)
     FlyIODeployments().deploy()
