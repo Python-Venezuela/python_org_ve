@@ -1,6 +1,7 @@
 # Despliega una app de Fly con `uv run run_fly_deploy`.
 # Un push a dev despliega solo desarrollo.
 # A mano se elige desarrollo (rama dev) o producción (rama master).
+# cicd_env guarda lo compartido. development y production son el entorno del deploy.
 # No hace commits ni cambia autores. No hay script de bash.
 
 name: Deploy Fly
@@ -28,9 +29,44 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Deploy
+  cicd:
+    name: CICD
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/dev') ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'development' && github.ref == 'refs/heads/dev') ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'production' && github.ref == 'refs/heads/master')
     runs-on: ubuntu-latest
+    environment:
+      name: cicd_env
+      deployment: false
+    outputs:
+      CICD_FLY_API_TOKEN: ${{ steps.publish.outputs.CICD_FLY_API_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: '3.14'
+
+      - name: Publish shared token
+        id: publish
+        env:
+          CICD_FLY_API_TOKEN: ${{ secrets.CICD_FLY_API_TOKEN }}
+        run: uv run run_fly_publish_token
+
+  deploy-development:
+    name: Deploy development
+    needs: cicd
+    if: >-
+      needs.cicd.result == 'success' &&
+      github.ref == 'refs/heads/dev' &&
+      (github.event_name == 'push' || inputs.target == 'development')
+    runs-on: ubuntu-latest
+    environment:
+      name: development
+      url: https://dev.python.org.ve
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,6 +81,36 @@ jobs:
 
       - name: Deploy
         env:
-          FLY_DEPLOY_TARGET: ${{ inputs.target }}
-          CICD_FLY_API_TOKEN: ${{ secrets.CICD_FLY_API_TOKEN }}
+          FLY_DEPLOY_TARGET: development
+          CICD_FLY_API_TOKEN: ${{ needs.cicd.outputs.CICD_FLY_API_TOKEN }}
+        run: uv run run_fly_deploy
+
+  deploy-production:
+    name: Deploy production
+    needs: cicd
+    if: >-
+      needs.cicd.result == 'success' &&
+      github.event_name == 'workflow_dispatch' &&
+      inputs.target == 'production' &&
+      github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://www.python.org.ve
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: '3.14'
+
+      - name: Install flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy
+        env:
+          FLY_DEPLOY_TARGET: production
+          CICD_FLY_API_TOKEN: ${{ needs.cicd.outputs.CICD_FLY_API_TOKEN }}
         run: uv run run_fly_deploy

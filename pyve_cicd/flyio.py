@@ -7,6 +7,7 @@ that serves the site.
 
 import logging
 import os
+import secrets
 import subprocess
 from typing import NoReturn
 
@@ -194,8 +195,34 @@ class FlyIODeployments:
             arguments=['apps', 'create', app.name, '--org', self.organization],
         )
 
+    def publish_token(self) -> None:
+        """Hand CICD_FLY_API_TOKEN to the deploy job.
+
+        GitHub gives a job one environment. cicd_env holds this token.
+        The deploy job opens development or production, so it cannot
+        read cicd_env. The value is masked and written for that job.
+        """
+        token = self.github_token()
+        if not token:
+            self.abort(f'Missing {TOKEN_ENV}.')
+        output_path = os.environ.get('GITHUB_OUTPUT', '').strip()
+        if not output_path:
+            self.abort('Missing GITHUB_OUTPUT.')
+        print(f'::add-mask::{token}', flush=True)
+        delimiter = f'CICD_{secrets.token_hex(16)}'
+        with open(output_path, 'a', encoding='utf-8') as output:
+            output.write(f'{TOKEN_ENV}<<{delimiter}\n')
+            output.write(f'{token}\n')
+            output.write(f'{delimiter}\n')
+
 
 def cli_run_fly_deploy() -> None:
     """Entry point for `uv run run_fly_deploy`."""
     logging.basicConfig(level=logging.INFO)
     FlyIODeployments().deploy()
+
+
+def cli_publish_cicd_token() -> None:
+    """Entry point for `uv run run_fly_publish_token`."""
+    logging.basicConfig(level=logging.INFO)
+    FlyIODeployments().publish_token()
