@@ -220,39 +220,50 @@ class FlyIODeployments:
         app = self.app_for_github()
         logger.info('Deploying %s with %s.', app.name, app.config_file)
         self.ensure_app(app=app)
-        if app is self.development:
-            self.stage_dev_basic_auth(app=app)
-        self.flyctl(
-            app=app,
-            arguments=[
-                'deploy',
-                '--config',
-                app.config_file,
-                '--remote-only',
-                '--ha=false',
-            ],
-        )
+        self.stage_app_secrets(app=app)
+        self.flyctl(app=app, arguments=self.deploy_arguments(app=app))
 
-    def stage_dev_basic_auth(self, app: FlyIOApp) -> None:
-        """Stage the dev site password on the Fly app. Deploy applies it.
+    def deploy_arguments(self, app: FlyIOApp) -> list[str]:
+        """fly deploy flags, including the non-secret machine environment.
 
-        The values come from the GitHub development environment. They go
-        to flyctl on stdin, so the log only shows the command, not the
-        password. Production does not call this.
+        The toml has the same values. Passing them here is what the
+        release actually sets on the machines.
         """
-        username = os.environ.get('DEV_BASIC_AUTH_USER', '').strip()
-        password = os.environ.get('DEV_BASIC_AUTH_PASSWORD', '')
-        if not username or password == '':
-            self.abort('Missing DEV_BASIC_AUTH_USER or DEV_BASIC_AUTH_PASSWORD.')
-        if '\n' in username or '\r' in username or '\n' in password or '\r' in password:
-            self.abort('DEV_BASIC_AUTH_USER and DEV_BASIC_AUTH_PASSWORD must be one line.')
-        logger.info('Staging basic auth on %s.', app.name)
-        payload = f'DEV_BASIC_AUTH_USER={username}\nDEV_BASIC_AUTH_PASSWORD={password}\n'
+        arguments = [
+            'deploy',
+            '--config',
+            app.config_file,
+            '--remote-only',
+            '--ha=false',
+        ]
+        for name, value in app.environment.items():
+            arguments.extend(['--env', f'{name}={value}'])
+        return arguments
+
+    def stage_app_secrets(self, app: FlyIOApp) -> None:
+        """Stage every secret this app needs. The deploy that follows applies them.
+
+        Values come from the GitHub environment for this deploy. Basic
+        auth, the Django secret, the database, and Spaces all go through
+        this one import. The values ride on stdin, so the log lists names
+        only. A missing name stops the deploy.
+        """
+        missing = []
+        lines = []
+        for name in app.secrets:
+            value = os.environ.get(name, '')
+            if value == '' or '\n' in value or '\r' in value:
+                missing.append(name)
+                continue
+            lines.append(f'{name}={value}')
+        if missing:
+            self.abort('Missing secrets: ' + ', '.join(missing))
+        logger.info('Staging secrets on %s: %s.', app.name, ', '.join(app.secrets))
         self.run_flyctl(
             arguments=['secrets', 'import', '--stage', '--app', app.name],
             check=True,
             capture=False,
-            stdin=payload,
+            stdin='\n'.join(lines) + '\n',
         )
 
     def create_app(self, app: FlyIOApp) -> None:
