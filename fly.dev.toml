@@ -28,8 +28,8 @@ kill_timeout = 20
   ALLOWED_HOSTS = 'dev.python.org.ve'
   CSRF_TRUSTED_ORIGINS = 'https://dev.python.org.ve'
   WAGTAILADMIN_BASE_URL = 'https://dev.python.org.ve'
-  # La contraseña no va aquí. El deploy de development la deja en Fly
-  # como DEV_BASIC_AUTH_USER y DEV_BASIC_AUTH_PASSWORD.
+  # Los secretos no van aquí. El deploy los deja en Fly: DEV_SECRET_KEY,
+  # DEV_DATABASE_URL, DEV_AWS_*, CICD_* y la contraseña DEV_BASIC_AUTH_*.
 
 [http_service]
   internal_port = 8000
