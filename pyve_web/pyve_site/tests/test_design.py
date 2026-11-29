@@ -10,7 +10,7 @@ from django.test.utils import CaptureQueriesContext
 from wagtail.models import Page, Site
 
 from pyve_web.pyve_site.core.privacy import PrivacyLedger
-from pyve_web.pyve_site.models import PyVEBlogPageModel, PyVEBlogPostPageModel, PyVEHomePageModel
+from pyve_web.pyve_site.models import AboutPageModel, PyVEBlogPageModel, PyVEBlogPostPageModel, PyVEHomePageModel
 
 
 class PublicSiteMixIn:
@@ -126,7 +126,8 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='name="email"')
         self.assertContains(response=response, text='field-control')
         self.assertContains(response=response, text='value="home-page"')
-        self.assertContains(response=response, text='Código de conducta')
+        self.assertContains(response=response, text='Inicio')
+        self.assertNotContains(response=response, text='href="/codigo-de-conducta/"')
         self.assertNotContains(response=response, text='guacamaya_video.mp4')
         self.assertNotContains(response=response, text='<video')
         self.assertNotContains(response=response, text='bootstrap')
@@ -207,11 +208,19 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertNotContains(response=response, text='Python Venezuela sigue adelante')
         self.assertNotContains(response=response, text='autoplay')
 
-    def test_hub_slot_uses_a_published_child_page(self) -> None:
-        """Una página en vivo con el slug del espacio reemplaza el ancla de la portada."""
-        self.home.add_child(instance=PyVEBlogPageModel(title='Acerca', slug='acerca'))
+    def test_published_hub_page_joins_the_community_menu(self) -> None:
+        """Una página del hub publicada entra a Comunidad con su título y su URL."""
+        self.home.add_child(instance=AboutPageModel(title='Quiénes somos', slug='acerca'))
         response = self.client.get(path='/')
         self.assertContains(response=response, text='href="/acerca/"')
+        self.assertContains(response=response, text='Quiénes somos')
+
+    def test_a_page_left_out_of_menus_stays_out(self) -> None:
+        """Si el editor apaga «Mostrar en menús», esa página no sale en Comunidad."""
+        self.home.add_child(instance=AboutPageModel(title='Quiénes somos', slug='acerca', show_in_menus=False))
+        response = self.client.get(path='/')
+        self.assertNotContains(response=response, text='href="/acerca/"')
+        self.assertNotContains(response=response, text='Quiénes somos')
 
     def test_compiled_stylesheet_includes_the_design_system(self) -> None:
         """La hoja compilada sigue definiendo los componentes compartidos."""
