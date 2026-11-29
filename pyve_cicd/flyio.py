@@ -144,9 +144,36 @@ class FlyIODeployments:
         logger.error(message)
         raise SystemExit(1)
 
+    def read_setting(self, value: str) -> tuple[str, bool]:
+        """Return the text and whether a value was stored.
+
+        gh secret set and the GitHub UI often store a final newline.
+        That is still one value. A line break in the middle is stored
+        but unusable, so the text comes back empty and present stays true.
+        """
+        if value.strip('\r\n') == '':
+            return '', False
+        trimmed = value.strip('\r\n')
+        if '\n' in trimmed or '\r' in trimmed:
+            return '', True
+        return trimmed, True
+
+    def configured_secret(self, name: str) -> str:
+        """The GitHub secret for this name, or the variable when the secret is empty.
+
+        The workflow passes the secret as NAME and the variable as
+        NAME__FROM_VAR. They are not combined in a GitHub expression,
+        because `secrets.NAME || vars.NAME` can arrive empty.
+        """
+        for key in (name, f'{name}__FROM_VAR'):
+            text, present = self.read_setting(value=os.environ.get(key, ''))
+            if present:
+                return text
+        return ''
+
     def github_token(self) -> str:
         """The one deploy token GitHub injected, or an empty string."""
-        return os.environ.get(TOKEN_ENV, '').strip()
+        return self.configured_secret(name=TOKEN_ENV)
 
     def run_flyctl(
         self,
@@ -251,8 +278,8 @@ class FlyIODeployments:
         missing = []
         lines = []
         for name in app.secrets:
-            value = os.environ.get(name, '')
-            if value == '' or '\n' in value or '\r' in value:
+            value = self.configured_secret(name=name)
+            if value == '':
                 missing.append(name)
                 continue
             lines.append(f'{name}={value}')
