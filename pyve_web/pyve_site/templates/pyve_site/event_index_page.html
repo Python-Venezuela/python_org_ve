@@ -8,7 +8,7 @@
 {% block content %}
 <section class="band">
     <div class="mx-auto w-full max-w-6xl px-5">
-        {% include "components/section_header.html" with title=page.title %}
+        {% include "components/section_header.html" with title=page.title entrance="yes" %}
         {% if page.intro %}
             <div class="rich-text mt-6 max-w-3xl">{{ page.intro|richtext }}</div>
         {% endif %}
@@ -18,7 +18,7 @@
             {% include "components/button.html" with label=ical_label url=ical_url variant="secondary" %}
         </p>
 
-        <div class="mt-12">
+        <div class="mt-12" data-aos="fade-up">
             {% trans "Próximos eventos" as upcoming_title %}
             {% include "components/section_header.html" with title=upcoming_title %}
             <div class="mt-6 grid gap-4">
@@ -30,7 +30,7 @@
             </div>
         </div>
 
-        <div class="mt-12">
+        <div class="mt-12" data-aos="fade-up">
             {% trans "Eventos pasados" as past_title %}
             {% include "components/section_header.html" with title=past_title %}
             <div class="mt-6 grid gap-4">

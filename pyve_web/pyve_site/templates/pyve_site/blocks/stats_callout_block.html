@@ -1,4 +1,4 @@
-<section class="band"{% if value.anchor %} id="{{ value.anchor|slugify }}"{% endif %}>
+<section class="band"{% if value.anchor %} id="{{ value.anchor|slugify }}"{% endif %} data-aos="fade-up">
     <div class="mx-auto w-full max-w-6xl px-5">
         {% include "components/callout.html" with eyebrow=value.eyebrow title=value.title text=value.text stats=value.stats %}
     </div>

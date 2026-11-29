@@ -4,11 +4,11 @@
 {% block content %}
 <section class="band">
     <div class="mx-auto w-full max-w-6xl px-5">
-        {% include "components/section_header.html" with title=page.title %}
+        {% include "components/section_header.html" with title=page.title entrance="yes" %}
         {% if page.intro %}
             <div class="rich-text mt-6 max-w-3xl">{{ page.intro|richtext }}</div>
         {% endif %}
-        <div class="mt-10 grid gap-4 md:grid-cols-2">
+        <div class="mt-10 grid gap-4 md:grid-cols-2" data-aos="fade-up">
             {% for organizer in page.organizers %}
                 {% firstof organizer.github_url organizer.x_url organizer.linkedin_url as profile_url %}
                 {% if organizer.photo %}
