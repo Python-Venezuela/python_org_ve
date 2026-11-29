@@ -1,8 +1,10 @@
-"""The two Fly apps and the command GitHub Actions uses to deploy them.
+"""Las dos apps de Fly y el comando con el que GitHub Actions las despliega.
 
-Development follows the dev branch. Production is a manual run from master.
-`uv run run_fly_deploy` is that command. It does not live in the image
-that serves the site.
+La rama elige el entorno. main publica producción y dev publica desarrollo.
+Cualquier otra rama no despliega. Da lo mismo si el evento es un push o una
+corrida a mano: manda la rama desde la que corre el workflow.
+`uv run run_fly_deploy` hace el deploy. No vive en la imagen que sirve el sitio.
+`uv run run_fly_plan` le dice al workflow cuál entorno abrir.
 """
 
 import logging
@@ -58,15 +60,34 @@ class FlyIOApp:
 
 
 class FlyIODeployments:
-    """Development and production on Fly, and the flyctl calls that ship them."""
+    """Desarrollo y producción en Fly, y las llamadas a flyctl que las publican.
+
+    BRANCH_ENVIRONMENTS es el único mapa de rama a entorno. main publica
+    producción y dev publica desarrollo. El workflow pregunta aquí antes de
+    abrir el entorno y antes de correr el job Deploy.
+    """
+
+    # Una sola tabla. El workflow y el deploy leen esta misma tabla.
+    BRANCH_ENVIRONMENTS: dict[str, str] = {
+        'refs/heads/main': PRODUCTION,
+        'refs/heads/dev': DEVELOPMENT,
+    }
+
+    @classmethod
+    def git_ref_for(cls, *, target: str) -> str:
+        """Devuelve la rama que publica este entorno, según BRANCH_ENVIRONMENTS."""
+        for git_ref, name in cls.BRANCH_ENVIRONMENTS.items():
+            if name == target:
+                return git_ref
+        raise ValueError(f'Ninguna rama de BRANCH_ENVIRONMENTS apunta a {target}.')
 
     def __init__(self) -> None:
-        """Build the two apps. Both live in the python-venezuela Fly org."""
+        """Arma las dos apps. Las dos viven en la organización python-venezuela de Fly."""
         self.organization = ORGANIZATION
         self.development = FlyIOApp(
             name='python-org-ve-dev',
             config_file='fly.dev.toml',
-            git_ref='refs/heads/dev',
+            git_ref=self.git_ref_for(target=DEVELOPMENT),
             settings_module='pyve_web.settings.dev',
             environment={
                 **SHARED_ENVIRONMENT,
@@ -91,7 +112,7 @@ class FlyIODeployments:
         self.production = FlyIOApp(
             name='python-org-ve-prod',
             config_file='fly.prod.toml',
-            git_ref='refs/heads/master',
+            git_ref=self.git_ref_for(target=PRODUCTION),
             settings_module='pyve_web.settings.prod',
             environment={
                 **SHARED_ENVIRONMENT,
@@ -119,25 +140,63 @@ class FlyIODeployments:
             return self.production
         self.abort(f'Unknown Fly target: {target}')
 
+    def plan_for_ref(self, *, git_ref: str) -> dict[str, str] | None:
+        """El entorno, el módulo de settings y la URL pública de esta rama.
+
+        Devuelve None cuando la rama no está en BRANCH_ENVIRONMENTS.
+        En ese caso el workflow corre, pero el job Deploy se salta.
+        """
+        target = self.BRANCH_ENVIRONMENTS.get(git_ref, '')
+        if not target:
+            return None
+        app = self.app_for(target=target)
+        return {
+            'target': target,
+            'settings': app.settings_module,
+            'url': app.environment['WAGTAILADMIN_BASE_URL'],
+        }
+
     def target_from_github(self) -> str:
-        """A push is always development. A manual run uses FLY_DEPLOY_TARGET."""
-        event_name = os.environ.get('GITHUB_EVENT_NAME', '').strip()
-        if event_name == 'push':
-            return DEVELOPMENT
-        chosen = os.environ.get('FLY_DEPLOY_TARGET', '').strip()
-        return chosen or DEVELOPMENT
+        """La rama del evento elige el entorno, en un push y en una corrida a mano."""
+        git_ref = os.environ.get('GITHUB_REF', '').strip()
+        plan = self.plan_for_ref(git_ref=git_ref)
+        if plan is None:
+            self.abort(f'Esta rama no despliega: {git_ref or "(vacía)"}.')
+        return plan['target']
 
     def app_for_github(self) -> FlyIOApp:
-        """Pick the app for this GitHub event, or stop if the branch is wrong."""
-        event_name = os.environ.get('GITHUB_EVENT_NAME', '').strip()
+        """Elige la app de esta rama. Si la rama no despliega, se detiene."""
         git_ref = os.environ.get('GITHUB_REF', '').strip()
         target = self.target_from_github()
         app = self.app_for(target=target)
-        if target == PRODUCTION and event_name != 'workflow_dispatch':
-            self.abort('Production does not deploy on push.')
         if git_ref != app.git_ref:
-            self.abort(f'{app.name} only deploys from {app.git_ref}. This ref is {git_ref}.')
+            self.abort(f'{app.name} solo se despliega desde {app.git_ref}. Esta referencia es {git_ref}.')
         return app
+
+    def publish_github_plan(self) -> None:
+        """Escribe en GITHUB_OUTPUT si esta corrida despliega y a qué entorno.
+
+        El job Deploy lee deploy, target, settings y url. Si la rama no está
+        en el mapa, deploy queda en false y ese job se salta sin abrir entorno.
+        """
+        output_path = os.environ.get('GITHUB_OUTPUT', '').strip()
+        if not output_path:
+            self.abort('Falta GITHUB_OUTPUT. Este comando corre dentro de GitHub Actions.')
+        git_ref = os.environ.get('GITHUB_REF', '').strip()
+        plan = self.plan_for_ref(git_ref=git_ref)
+        if plan is None:
+            lines = ['deploy=false', 'target=', 'settings=', 'url=']
+            logger.info('La rama %s no despliega. El job Deploy se salta.', git_ref or '(vacía)')
+        else:
+            lines = [
+                'deploy=true',
+                f'target={plan["target"]}',
+                f'settings={plan["settings"]}',
+                f'url={plan["url"]}',
+            ]
+            logger.info('La rama %s despliega el entorno %s.', git_ref, plan['target'])
+        with open(output_path, 'a', encoding='utf-8') as handle:
+            handle.write('\n'.join(lines) + '\n')
 
     def abort(self, message: str) -> NoReturn:
         """Log why this deploy stops, then leave with a failing status."""
@@ -275,6 +334,16 @@ class FlyIODeployments:
 
 
 def cli_run_fly_deploy() -> None:
-    """Entry point for `uv run run_fly_deploy`."""
+    """Punto de entrada de `uv run run_fly_deploy`."""
     logging.basicConfig(level=logging.INFO)
     FlyIODeployments().deploy()
+
+
+def cli_run_fly_plan() -> None:
+    """Punto de entrada de `uv run run_fly_plan`.
+
+    Le dice al workflow cuál entorno abrir. Si la rama no despliega,
+    deja deploy=false y el job Deploy se salta.
+    """
+    logging.basicConfig(level=logging.INFO)
+    FlyIODeployments().publish_github_plan()
