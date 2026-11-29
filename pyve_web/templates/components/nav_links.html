@@ -1,15 +1,13 @@
 {% load i18n navigation_tags %}
-{# Inicio and Blog are real pages. The Comunidad menu lists hub slots from SiteNavigation. #}
-{% url 'wagtail_serve' '' as home_url %}
-{% blog_href as blog_url %}
-{% navigation_hub as hub_links %}
-<a class="nav-link" href="{{ home_url }}" {% if request.path == home_url %}aria-current="page"{% endif %}>{% trans "Inicio" %}</a>
-<a class="nav-link" href="{{ blog_url }}" {% if request.path == blog_url %}aria-current="page"{% endif %}>{% trans "Blog" %}</a>
-{% if hub_links %}
+{# Inicio y Blog van sueltos. Comunidad sale de las páginas marcadas para menús. #}
+{% site_menu as menu %}
+<a class="nav-link" href="{{ menu.home_url }}" {% if menu.home_current %}aria-current="page"{% endif %}>{% trans "Inicio" %}</a>
+<a class="nav-link" href="{{ menu.blog_url }}" {% if menu.blog_current %}aria-current="page"{% endif %}>{% trans "Blog" %}</a>
+{% if menu.community %}
     <details class="hub-menu">
-        <summary>{% trans "Comunidad" %}</summary>
+        <summary {% if menu.community_current %}aria-current="page"{% endif %}>{% trans "Comunidad" %}</summary>
         <ul>
-            {% for link in hub_links %}
+            {% for link in menu.community %}
                 <li>
                     <a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>{{ link.label }}</a>
                 </li>

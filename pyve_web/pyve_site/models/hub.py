@@ -1,7 +1,7 @@
 """Páginas del hub, charlas de cada evento y el directorio de organizadores.
 
 Acerca, código de conducta, cómo participar y gobernanza usan el mismo cuerpo.
-Eventos, organizadores y recursos tienen el suyo. El menú las pide en un orden fijo.
+Eventos, organizadores, recursos y legado tienen el suyo. El menú las pide en un orden fijo.
 """
 
 from datetime import datetime
@@ -25,8 +25,10 @@ from pyve_web.pyve_site.community import (
     CommunityNavigation,
     CommunityStreamBlock,
     ResourceStreamBlock,
+    ShownInMenusMixin,
 )
 from pyve_web.pyve_site.core.privacy import PrivacyLedger, PublicPageMixIn
+from pyve_web.pyve_site.legacy_content import LegacyCatalog
 
 
 class CommunityBodyPageModel(PublicPageMixIn, Page):
@@ -67,7 +69,7 @@ class DraftNoticePageMixin(Page):
         abstract = True
 
 
-class AboutPageModel(CommunityBodyPageModel):
+class AboutPageModel(ShownInMenusMixin, CommunityBodyPageModel):
     """Quién es PyVE, para qué existe y cómo llegó la comunidad hasta aquí."""
 
     template = 'pyve_site/community_page.html'
@@ -82,7 +84,43 @@ class AboutPageModel(CommunityBodyPageModel):
         verbose_name_plural = _('Páginas Quiénes somos')
 
 
-class CodeOfConductPageModel(DraftNoticePageMixin, CommunityBodyPageModel):
+class LegacyPageModel(ShownInMenusMixin, PublicPageMixIn, Page):
+    """El archivo del trabajo que la comunidad ya hizo, con el crédito al lado de cada pieza."""
+
+    template = 'pyve_site/legacy_page.html'
+    parent_page_types = ['pyve_site.PyVEHomePageModel']
+    subpage_types: list[str] = []
+    max_count_per_parent = 1
+
+    intro = RichTextField(
+        blank=True,
+        features=RICH_TEXT_FEATURES,
+        verbose_name=_('Introducción'),
+    )
+
+    content_panels = Page.content_panels + [
+        FieldPanel(field_name='intro'),
+    ]
+
+    search_fields = Page.search_fields + [
+        index.SearchField(field_name='intro'),
+    ]
+
+    class Meta:
+        """Nombre en el admin de la página Legado."""
+
+        verbose_name = _('Página Legado')
+        verbose_name_plural = _('Páginas Legado')
+
+    def catalog(self) -> LegacyCatalog:
+        """Devuelve los hechos verificados en el idioma de esta página."""
+        language = LegacyCatalog.SPANISH
+        if self.locale_id:
+            language = self.locale.language_code
+        return LegacyCatalog.for_language(language=language)
+
+
+class CodeOfConductPageModel(ShownInMenusMixin, DraftNoticePageMixin, CommunityBodyPageModel):
     """El trato que se espera, cómo avisar y qué pasa cuando alguien se pasa."""
 
     template = 'pyve_site/community_page.html'
@@ -101,7 +139,7 @@ class CodeOfConductPageModel(DraftNoticePageMixin, CommunityBodyPageModel):
         verbose_name_plural = _('Páginas Código de conducta')
 
 
-class ContributePageModel(CommunityBodyPageModel):
+class ContributePageModel(ShownInMenusMixin, CommunityBodyPageModel):
     """Cómo se suma la gente, propone charlas y eventos, y ayuda con el sitio."""
 
     template = 'pyve_site/community_page.html'
@@ -116,7 +154,7 @@ class ContributePageModel(CommunityBodyPageModel):
         verbose_name_plural = _('Páginas Cómo participar')
 
 
-class GovernancePageModel(DraftNoticePageMixin, CommunityBodyPageModel):
+class GovernancePageModel(ShownInMenusMixin, DraftNoticePageMixin, CommunityBodyPageModel):
     """Cómo se organiza la comunidad mientras se arma el primer comité."""
 
     template = 'pyve_site/community_page.html'
@@ -281,7 +319,7 @@ class EventPageModel(PublicPageMixIn, Page):
         return self.end_at.astimezone(tz=timezone.UTC)
 
 
-class EventIndexPageModel(PublicPageMixIn, Page):
+class EventIndexPageModel(ShownInMenusMixin, PublicPageMixIn, Page):
     """Lista los eventos que vienen y los que ya pasaron, y apunta al calendario iCal."""
 
     template = 'pyve_site/event_index_page.html'
@@ -322,7 +360,7 @@ class EventIndexPageModel(PublicPageMixIn, Page):
         return self.child_events().filter(end_at__lt=timezone.now()).order_by('-start_at')
 
 
-class OrganizersPageModel(PublicPageMixIn, Page):
+class OrganizersPageModel(ShownInMenusMixin, PublicPageMixIn, Page):
     """Directorio público de organizadores activos en este idioma."""
 
     template = 'pyve_site/organizers_page.html'
@@ -355,7 +393,7 @@ class OrganizersPageModel(PublicPageMixIn, Page):
         return OrganizerModel.objects.filter(locale=self.locale, active=True).order_by('sort_order', 'name')
 
 
-class ResourcesPageModel(PublicPageMixIn, Page):
+class ResourcesPageModel(ShownInMenusMixin, PublicPageMixIn, Page):
     """Enlaces para aprender, agrupados en categorías que el editor puede reordenar."""
 
     template = 'pyve_site/resources_page.html'
@@ -450,6 +488,7 @@ class OrganizerModel(TranslatableMixin, models.Model):
 # La portada arma el menú con esta tupla, en este orden.
 CommunityNavigation.PAGE_MODELS = (
     AboutPageModel,
+    LegacyPageModel,
     CodeOfConductPageModel,
     ContributePageModel,
     GovernancePageModel,

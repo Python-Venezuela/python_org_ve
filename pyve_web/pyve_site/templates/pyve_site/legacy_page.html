@@ -1,0 +1,96 @@
+{% extends "skeleton.html" %}
+{% load wagtailcore_tags i18n %}
+
+{% block content %}
+<section class="band">
+    <div class="mx-auto w-full max-w-6xl px-5">
+        {% trans "Archivo de la comunidad" as legado_eyebrow %}
+        {% include "components/section_header.html" with eyebrow=legado_eyebrow title=page.title %}
+
+        <div class="mt-12" id="introduccion">
+            {% trans "Introducción" as intro_title %}
+            {% include "components/section_header.html" with title=intro_title %}
+            <div class="rich-text mt-6 max-w-3xl">
+                {% if page.intro %}
+                    {{ page.intro|richtext }}
+                {% else %}
+                    {% for paragraph in page.catalog.intro_paragraphs %}
+                        <p>{{ paragraph }}</p>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="mt-12" id="entrevistas">
+            {% trans "Entrevistas" as interviews_title %}
+            {% include "components/section_header.html" with title=interviews_title intro=page.catalog.interviews_note %}
+            <div class="mt-8 grid gap-4 md:grid-cols-2">
+                {% for interview in page.catalog.interviews %}
+                    <article class="card" id="entrevista-{{ interview.video_id }}">
+                        <p class="card-kicker">2018</p>
+                        <h3>{{ interview.name }}</h3>
+                        <p class="card-link"><a href="{{ interview.github_url }}">{{ interview.github_login }}</a></p>
+                        <div class="legacy-frame">
+                            <iframe
+                                src="{{ interview.embed_url }}"
+                                title="{{ interview.frame_title }}"
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen
+                            ></iframe>
+                        </div>
+                        <p>{{ interview.credit }}</p>
+                        {% for source in interview.sources %}
+                            <p class="card-link"><a href="{{ source.url }}">{{ source.label }}</a></p>
+                        {% endfor %}
+                        {% trans "Ver en YouTube" as watch_label %}
+                        <p class="card-link"><a href="{{ interview.watch_url }}">{{ watch_label }}</a></p>
+                    </article>
+                {% endfor %}
+            </div>
+            <div class="rich-text mt-6">
+                <p><a href="{{ page.catalog.CHANNEL_URL }}">{% trans "Canal de la Fundación Python Venezuela en YouTube" %}</a></p>
+            </div>
+        </div>
+
+        <div class="mt-12" id="eventos-pasados">
+            {% trans "Eventos pasados" as events_title %}
+            {% include "components/section_header.html" with title=events_title intro=page.catalog.events_note %}
+            <div class="mt-8 grid gap-4">
+                {% for event in page.catalog.events %}
+                    <article class="card">
+                        {% if event.when %}<p class="card-kicker">{{ event.when }}</p>{% endif %}
+                        <h3>{{ event.title }}</h3>
+                        {% if event.where %}<p>{{ event.where }}</p>{% endif %}
+                        <p>{{ event.summary }}</p>
+                        {% for link in event.links %}
+                            <p class="card-link"><a href="{{ link.url }}">{{ link.label }}</a></p>
+                        {% endfor %}
+                    </article>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="mt-12" id="recursos">
+            {% trans "Recursos y repositorios" as resources_title %}
+            {% include "components/section_header.html" with title=resources_title intro=page.catalog.resources_note %}
+            <div class="mt-8 grid gap-4 md:grid-cols-2">
+                {% for resource in page.catalog.resources %}
+                    {% include "components/card.html" with kicker=resource.kicker title=resource.title text=resource.note url=resource.url link_label=resource.link_label %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="mt-12" id="personas">
+            {% trans "Personas" as people_title %}
+            {% include "components/section_header.html" with title=people_title intro=page.catalog.people_note %}
+            <div class="mt-8 grid gap-4 md:grid-cols-2">
+                {% for person in page.catalog.people %}
+                    {% include "components/person_card.html" with name=person.name role=person.role bio=person.contribution url=person.github_url link_label=person.github_login %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
