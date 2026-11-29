@@ -1,21 +1,19 @@
 {% load i18n navigation_tags %}
-{% url 'wagtail_serve' '' as home_url %}
-{% blog_href as blog_url %}
-{% navigation_hub as hub_links %}
+{% site_menu as menu %}
 <div>
     <h2>{% trans "Comunidad" %}</h2>
     <ul>
-        {% for link in hub_links %}
-            <li><a href="{{ link.url }}">{{ link.label }}</a></li>
+        {% for link in menu.community %}
+            <li><a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>{{ link.label }}</a></li>
         {% endfor %}
     </ul>
 </div>
 <div>
     <h2>{% trans "Sitio" %}</h2>
     <ul>
-        <li><a href="{{ home_url }}">{% trans "Inicio" %}</a></li>
-        <li><a href="{{ blog_url }}">{% trans "Blog" %}</a></li>
-        <li><a href="{{ home_url }}#participar">{% trans "Únete a la lista" %}</a></li>
+        <li><a href="{{ menu.home_url }}" {% if menu.home_current %}aria-current="page"{% endif %}>{% trans "Inicio" %}</a></li>
+        <li><a href="{{ menu.blog_url }}" {% if menu.blog_current %}aria-current="page"{% endif %}>{% trans "Blog" %}</a></li>
+        <li><a href="{{ menu.home_url }}#participar">{% trans "Únete a la lista" %}</a></li>
     </ul>
 </div>
 <div>

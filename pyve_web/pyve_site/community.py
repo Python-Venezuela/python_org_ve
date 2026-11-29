@@ -79,6 +79,15 @@ class ResourceStreamBlock(StreamBlock):
         label = _('Recursos')
 
 
+class ShownInMenusMixin:
+    """Estas páginas nacen marcadas para el menú automático de Wagtail.
+
+    El editor puede quitarlas después, desde «Mostrar en menús», sin tocar el título.
+    """
+
+    show_in_menus_default = True
+
+
 class CommunityNavigation:
     """Elige las páginas del hub que van junto a Inicio y Blog."""
 

@@ -284,7 +284,8 @@ html.js .nav-panel.is-open {
 
 .nav-link:hover,
 .hub-menu > summary:hover,
-.nav-link[aria-current="page"] {
+.nav-link[aria-current="page"],
+.hub-menu > summary[aria-current="page"] {
   background: color-mix(in srgb, var(--solid) 8%, transparent);
   color: var(--blue);
 }

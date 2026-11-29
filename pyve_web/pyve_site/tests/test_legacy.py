@@ -31,21 +31,38 @@ class LegacyPageTests(TestCase):
         page.save_revision().publish()
         return page
 
-    def test_nav_and_footer_name_legado_before_the_page_exists(self) -> None:
-        """El menú y el pie ya dicen Legado, aunque la página todavía no esté publicada."""
+    def test_menu_omits_legado_until_the_page_is_published(self) -> None:
+        """Sin la página publicada, Comunidad no inventa un enlace a Legado."""
         response = self.client.get(path='/')
-        self.assertContains(response, 'Legado')
-        self.assertGreaterEqual(response.content.decode().count('>Legado<'), 2)
-        english = self.client.get(path='/en/')
-        self.assertContains(english, 'Legacy')
+        self.assertNotContains(response, 'href="/legado/"')
+        self.assertNotContains(response, '>Legado<')
 
     def test_published_page_is_linked_from_the_nav_and_the_footer(self) -> None:
-        """Con la página en vivo, el menú y el pie apuntan a /legado/."""
+        """Con la página en vivo, el menú y el pie usan su título y su URL."""
         self.publish_legacy()
         response = self.client.get(path='/')
         html = response.content.decode()
         self.assertGreaterEqual(html.count('href="/legado/"'), 2)
-        self.assertIn('>Legado<', html)
+        self.assertGreaterEqual(html.count('>Legado<'), 2)
+        on_page = self.client.get(path='/legado/')
+        self.assertContains(on_page, 'href="/legado/" aria-current="page"')
+
+    def test_english_menu_points_at_the_english_page(self) -> None:
+        """En inglés, Comunidad enlaza /en/legado/ con el título de esa traducción."""
+        self.publish_legacy()
+        english = Locale.objects.create(language_code='en')
+        english_home = self.home.copy_for_translation(locale=english)
+        english_home.save_revision().publish()
+        page = LegacyPageModel.objects.child_of(other=self.home).get()
+        translated = page.copy_for_translation(locale=english)
+        translated.title = 'Legacy'
+        translated.save_revision().publish()
+        home = self.client.get(path='/en/')
+        self.assertContains(home, 'href="/en/legado/"')
+        self.assertContains(home, '>Legacy<')
+        on_page = self.client.get(path='/en/legado/')
+        self.assertContains(on_page, 'href="/en/legado/" aria-current="page"')
+        self.assertContains(on_page, 'href="/en/"')
 
     def test_page_renders_the_five_sections_in_order(self) -> None:
         """La plantilla hereda el esqueleto y muestra las secciones en el orden pedido."""
