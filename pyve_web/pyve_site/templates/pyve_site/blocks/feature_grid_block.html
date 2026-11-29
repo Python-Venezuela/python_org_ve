@@ -1,4 +1,4 @@
-<section class="band"{% if value.anchor %} id="{{ value.anchor|slugify }}"{% endif %}>
+<section class="band"{% if value.anchor %} id="{{ value.anchor|slugify }}"{% endif %} data-aos="fade-up">
     <div class="mx-auto w-full max-w-6xl px-5">
         {% include "components/section_header.html" with eyebrow=value.eyebrow title=value.title intro=value.intro %}
         <div class="feature-grid mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

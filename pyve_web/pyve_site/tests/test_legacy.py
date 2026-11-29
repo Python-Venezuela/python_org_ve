@@ -1,12 +1,86 @@
 """Pruebas de la página Legado: secciones, videos, créditos y el menú."""
 
+import re
+from html.parser import HTMLParser
 from io import StringIO
 
 from django.core.management import call_command
-from django.test import TestCase
+from django.template import Context, Template
+from django.test import SimpleTestCase, TestCase
 from wagtail.models import Locale, Page, Site
 
+from pyve_web.pyve_site.legacy_content import LegacyCatalog
 from pyve_web.pyve_site.models import LegacyPageModel, PyVEHomePageModel
+
+
+class LooseAddressCheck(HTMLParser):
+    """Junta direcciones que se leen fuera de un enlace."""
+
+    ADDRESS = re.compile(r'https?://|www\.|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}', re.IGNORECASE)
+
+    def __init__(self) -> None:
+        """Arranca el recorrido sin anclas abiertas."""
+        super().__init__()
+        self.anchor_depth = 0
+        self.hidden_depth = 0
+        self.found: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        """Cuenta anclas y se salta el texto de script y de style."""
+        if tag in {'script', 'style'}:
+            self.hidden_depth += 1
+        if tag == 'a':
+            self.anchor_depth += 1
+
+    def handle_endtag(self, tag: str) -> None:
+        """Cierra lo que abrió handle_starttag."""
+        if tag in {'script', 'style'} and self.hidden_depth:
+            self.hidden_depth -= 1
+        if tag == 'a' and self.anchor_depth:
+            self.anchor_depth -= 1
+
+    def handle_data(self, data: str) -> None:
+        """Guarda una dirección solo si está suelta en el texto."""
+        if self.hidden_depth or self.anchor_depth:
+            return
+        self.found.extend(self.ADDRESS.findall(data))
+
+
+class LegacyCopyLinkTests(SimpleTestCase):
+    """Los sitios que el archivo nombra en una frase pasan a ser enlaces."""
+
+    def test_known_hosts_and_mail_become_links(self) -> None:
+        """www, el dominio pelado y los dos correos quedan con href, y python.info.ve no."""
+        text = (
+            'Hoy es www.python.org.ve. El CNAME apunta a python.org.ve. '
+            'pyve.github.io redirige. Escribe a python-venezuela@googlegroups.com '
+            'o a conferences@python.org. python.info.ve se queda afuera.'
+        )
+        html = LegacyCatalog.link_known_sites(text=text)
+        self.assertEqual(html.count('href="https://www.python.org.ve/"'), 2)
+        self.assertIn('>www.python.org.ve</a>', html)
+        self.assertIn('>python.org.ve</a>', html)
+        self.assertNotIn('>www.<a', html)
+        self.assertIn('href="https://pyve.github.io/"', html)
+        self.assertIn('href="mailto:python-venezuela@googlegroups.com"', html)
+        self.assertIn('href="mailto:conferences@python.org"', html)
+        self.assertNotIn('href="http://python.info.ve', html)
+        self.assertNotIn('href="https://python.info.ve', html)
+        self.assertIn('python.info.ve', html)
+
+    def test_an_existing_anchor_is_left_alone(self) -> None:
+        """Si el sitio ya está dentro de un enlace, no se arma otro adentro."""
+        already = '<a href="https://www.python.org.ve/">www.python.org.ve</a>'
+        self.assertEqual(LegacyCatalog.link_known_sites(text=already), already)
+
+    def test_template_filter_escapes_markup_and_then_links(self) -> None:
+        """Un menor que en el texto no se vuelve HTML, y el sitio sí se enlaza."""
+        rendered = Template('{% load legacy_tags %}{{ text|enlazar_sitios }}').render(
+            context=Context({'text': 'Ver <b> www.python.org.ve'}),
+        )
+        self.assertIn('href="https://www.python.org.ve/"', rendered)
+        self.assertIn('&lt;b&gt;', rendered)
+        self.assertNotIn('<b>', rendered)
 
 
 class LegacyPageTests(TestCase):
@@ -183,6 +257,31 @@ class LegacyPageTests(TestCase):
         self.assertIn('People', english)
         self.assertIn('people who built PyVE', english)
         self.assertIn('861 conversations', english)
+
+    def test_addresses_are_links_or_buttons_and_the_page_moves_a_little(self) -> None:
+        """No queda una dirección suelta, y las acciones se leen como botón o como enlace."""
+        self.publish_legacy()
+        html = self.client.get(path='/legado/').content.decode()
+        loose = LooseAddressCheck()
+        loose.feed(html)
+        self.assertEqual(loose.found, [])
+        main = html.split('<main id="contenido">', maxsplit=1)[1].split('</main>', maxsplit=1)[0]
+        for tag in re.findall(r'<a\b[^>]*>', main):
+            self.assertIn('class="', tag)
+        self.assertIn('class="btn btn-primary"', html)
+        self.assertIn('class="btn btn-secondary"', html)
+        self.assertIn('btn-quiet', html)
+        self.assertIn('class="text-link"', html)
+        self.assertIn('>www.python.org.ve</a>', html)
+        self.assertIn('Abrir materiales-eventos', html)
+        self.assertIn('Ver en YouTube', html)
+        self.assertIn('legacy-timeline', html)
+        self.assertIn('legacy-jump', html)
+        self.assertIn('data-aos="fade-up"', html)
+        self.assertIn('animate__fadeIn', html)
+        self.assertEqual(html.count('legacy-frame'), 3)
+        self.assertNotIn('cdn.jsdelivr.net', html)
+        self.assertNotIn('unpkg.com', html)
 
 
 class LegacySetupTests(TestCase):

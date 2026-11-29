@@ -1,4 +1,8 @@
 import './main.css'
+import 'aos/dist/aos.css'
+import 'animate.css'
+import './motion.css'
+import AOS from 'aos'
 
 // Opens the site navigation on small screens. Desktop CSS shows the links either way.
 class MobileNavigation {
@@ -85,3 +89,27 @@ const themeButtons = document.querySelectorAll('[data-theme-toggle]')
 if (themeButtons.length) {
   new ThemeToggle(themeButtons)
 }
+
+// One short fade as a section enters. Nothing loops, and a reduced-motion
+// preference leaves the page still. The ready class is what lets the CSS
+// hide off-screen sections only after this has run.
+class PageMotion {
+  constructor() {
+    this.media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (this.media.matches) {
+      return
+    }
+    AOS.init({
+      duration: PageMotion.DURATION,
+      easing: 'ease-out-cubic',
+      once: true,
+      offset: PageMotion.OFFSET,
+    })
+    document.documentElement.classList.add('aos-ready')
+  }
+}
+
+PageMotion.DURATION = 480
+PageMotion.OFFSET = 24
+
+new PageMotion()

@@ -4,7 +4,7 @@
 {% trans "La comunidad pythonista venezolana está viva. Nos reunimos, compartimos lo que vamos aprendiendo y armamos proyectos juntos, aquí y en la diáspora." as hero_text %}
 {% include "pyve_site/includes/hero.html" with eyebrow=hero_eyebrow title=hero_title text=hero_text use_default_links="yes" show_signup="yes" %}
 
-<section class="band" id="comunidad">
+<section class="band" id="comunidad" data-aos="fade-up">
     <div class="mx-auto w-full max-w-6xl px-5">
         {% trans "Lo que sigue" as features_eyebrow %}
         {% trans "Lo que estamos moviendo" as features_title %}
@@ -27,7 +27,7 @@
     </div>
 </section>
 
-<section class="band band-follow">
+<section class="band band-follow" data-aos="fade-up">
     <div class="mx-auto w-full max-w-6xl px-5">
         {% trans "Sin fronteras" as callout_title %}
         {% trans "Python Venezuela es de quien participa: de quien vive en el país y de quien se fue, de quien está empezando y de quien lleva años en el oficio." as callout_text %}
@@ -53,7 +53,7 @@
     </div>
 </section>
 
-<section class="band band-follow" id="encuentros">
+<section class="band band-follow" id="encuentros" data-aos="fade-up">
     <div class="mx-auto grid w-full max-w-6xl items-start gap-8 px-5 lg:grid-cols-2">
         <div>
             {% trans "Calendario" as events_eyebrow %}
