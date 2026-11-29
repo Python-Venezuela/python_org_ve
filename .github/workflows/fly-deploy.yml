@@ -1,7 +1,9 @@
 # Despliega una app de Fly con `uv run run_fly_deploy`.
-# Un push a cualquier rama dispara el workflow. El job solo sigue en dev.
-# A mano, development exige la rama dev y production exige master.
-# Un push nunca despliega producción.
+# Un push a cualquier rama dispara el workflow. El filtro de ramas no existe, y se queda así.
+# FlyIODeployments.BRANCH_ENVIRONMENTS es el único mapa: main es production, dev es development.
+# El job Plan lee ese mapa. Deploy abre ese environment y solo corre si la rama está ahí.
+# Una corrida a mano usa la rama desde la que se disparó.
+# Otra rama deja el job Deploy en skipped. No abre entorno ni toca Fly.
 # collectstatic corre en el release solo si collect_static viene marcado.
 # En un push esa bandera queda en false.
 # Cada entorno trae sus secretos y variables, incluidos los CICD_.
@@ -13,14 +15,6 @@ on:
   push:
   workflow_dispatch:
     inputs:
-      target:
-        description: App de Fly
-        type: choice
-        required: true
-        default: development
-        options:
-          - development
-          - production
       collect_static:
         description: Correr collectstatic en el release
         type: boolean
@@ -31,24 +25,42 @@ permissions:
   contents: read
 
 concurrency:
-  group: fly-deploy-${{ github.event_name == 'workflow_dispatch' && inputs.target || 'development' }}
+  group: fly-deploy-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.rama.outputs.deploy }}
+      target: ${{ steps.rama.outputs.target }}
+      settings: ${{ steps.rama.outputs.settings }}
+      url: ${{ steps.rama.outputs.url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: '3.14'
+
+      - name: Elegir el entorno
+        id: rama
+        run: uv run run_fly_plan
+
   deploy:
     name: Deploy
-    if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/dev') ||
-      (github.event_name == 'workflow_dispatch' && inputs.target == 'development' && github.ref == 'refs/heads/dev') ||
-      (github.event_name == 'workflow_dispatch' && inputs.target == 'production' && github.ref == 'refs/heads/master')
+    needs: plan
+    if: needs.plan.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     environment:
-      name: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' && 'production' || 'development' }}
-      url: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' && 'https://www.python.org.ve' || 'https://dev.python.org.ve' }}
+      name: ${{ needs.plan.outputs.target }}
+      url: ${{ needs.plan.outputs.url }}
     env:
-      FLY_DEPLOY_TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'development' }}
       CICD_FLY_API_TOKEN: ${{ secrets.CICD_FLY_API_TOKEN }}
-      DJANGO_SETTINGS_MODULE: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' && 'pyve_web.settings.prod' || 'pyve_web.settings.dev' }}
+      DJANGO_SETTINGS_MODULE: ${{ needs.plan.outputs.settings }}
       DJANGO_DEBUG: ${{ vars.DJANGO_DEBUG || secrets.DJANGO_DEBUG || 'false' }}
       CICD_PYVE_FROM_EMAIL: ${{ secrets.CICD_PYVE_FROM_EMAIL || vars.CICD_PYVE_FROM_EMAIL }}
       CICD_EMAIL_HOST: ${{ secrets.CICD_EMAIL_HOST || vars.CICD_EMAIL_HOST }}
