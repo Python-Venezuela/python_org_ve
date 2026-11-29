@@ -4,17 +4,19 @@ Las dos apps viven en la organización de Fly `python-venezuela`. La de desarrol
 
 La región primaria es `dfw` (Dallas). Fly ya no deja crear máquinas en `mia` (Miami). `iad` (Ashburn) sirve si Dallas no tiene capacidad: cambia `primary_region` en `fly.dev.toml` o en `fly.prod.toml` y vuelve a desplegar ese archivo.
 
-La imagen no sube estáticos durante `docker build`. No hay credenciales de Spaces en el build. GitHub Actions corre `uv run run_release` (migraciones y `collectstatic`) antes de `fly deploy`, con los secretos del entorno `development` o `production`. Fly no lanza una máquina de release. Después arranca `run_granian_wsgi_server_docker`. Los dos leen `DJANGO_SETTINGS_MODULE` del entorno. El comando no cambia.
+La imagen no sube estáticos durante `docker build`. No hay credenciales de Spaces en el build. GitHub Actions corre `uv run run_release` antes de `fly deploy`, con los secretos del entorno `development` o `production`. Ese paso siempre migra. `collectstatic` corre solo cuando `CICD_COLLECT_STATIC` es `true`, `1` o `yes`, da igual si viene en mayúsculas. Si no, no corre, y el log lo dice. Fly no lanza una máquina de release. Después arranca `run_granian_wsgi_server_docker`. Los dos leen `DJANGO_SETTINGS_MODULE` del entorno. El comando no cambia.
 
 Hay una sola imagen y dos apps de Fly. `fly.dev.toml` es la de desarrollo (`python-org-ve-dev`, `pyve_web.settings.dev`, secretos `DEV_*`). `fly.prod.toml` es la de producción (`python-org-ve-prod`, `pyve_web.settings.prod`, secretos `PROD_*`). No hay `fly.toml`: hay que pasar `--config`, así un deploy no elige la app por accidente. `DJANGO_DEBUG=false` en la app de desarrollo deja el almacenamiento en Spaces. Con debug encendido, `collectstatic` escribiría en el disco de la máquina y se perdería. El DNS de `www.python.org.ve` no se cambia hasta el corte.
 
 ## Entornos de GitHub
 
-El job abre un solo entorno. Un push a `dev`, o una corrida a mano con `development` en esa rama, abre `development`. Una corrida a mano con `production` en `master` abre `production`. La regla de ramas del entorno tiene que coincidir: `development` solo `dev`, `production` solo `master`.
+El workflow se dispara en cada push, a cualquier rama, y también a mano. El job abre un solo entorno, y solo cuando la condición lo deja correr. Un push a `dev`, o una corrida a mano con `development` en esa rama, abre el entorno `development` y despliega la app `python-org-ve-dev`. Una corrida a mano con `production` en `master` abre el entorno `production` y despliega `python-org-ve-prod`. Un push a cualquier otra rama dispara el workflow, el job se salta, no abre ningún entorno de GitHub y no toca ninguna app de Fly. Un push nunca despliega producción, ni siquiera un push a `master`. La regla de ramas del entorno tiene que coincidir: `development` solo `dev`, `production` solo `master`.
 
 Cada entorno lleva sus secretos y sus variables, también los que se llaman `CICD_`. El de desarrollo lleva los `DEV_*`. El de producción lleva los `PROD_*`. `CICD_FLY_API_TOKEN` va en los dos, con el mismo valor.
 
-El workflow `.github/workflows/fly-deploy.yml` solo llama a `uv run run_fly_deploy`. La clase `FlyIODeployments` en `pyve_cicd/flyio.py` elige la app, corre `flyctl` y lista las variables y los secretos de cada despliegue. Un push a `dev` usa `fly.dev.toml`. A mano, `development` exige la rama `dev`, y `production` exige la rama `master` y `fly.prod.toml`. Un push nunca despliega producción. El workflow solo lee el repositorio: no crea commits ni cambia el autor. No hay script de bash ni un comando de deploy dentro de la imagen que sirve el sitio.
+El workflow `.github/workflows/fly-deploy.yml` corre `uv run run_release` y después `uv run run_fly_deploy`. La clase `FlyIODeployments` en `pyve_cicd/flyio.py` elige la app, corre `flyctl` y lista las variables y los secretos de cada despliegue. Un push a `dev` usa `fly.dev.toml`. A mano, `development` exige la rama `dev`, y `production` exige la rama `master` y `fly.prod.toml`. Un push nunca despliega producción. El workflow solo lee el repositorio: no crea commits ni cambia el autor. No hay script de bash ni un comando de deploy dentro de la imagen que sirve el sitio.
+
+`workflow_dispatch` tiene un input booleano, `collect_static`, que arranca en `false`. El paso de release lo recibe como `CICD_COLLECT_STATIC`, con `${{ inputs.collect_static || 'false' }}`. En un push no hay input, así que la variable queda en `false` y `collectstatic` no corre. Para recoger estáticos hay que disparar el workflow a mano y marcar `collect_static`. Las migraciones corren igual, con o sin esa marca.
 
 El token se le pasa a `flyctl` con `--access-token`. El log dice que el flag va, y no imprime el valor. Es un token de la organización, así sirve para las dos apps. No lo pongas en el repositorio.
 
@@ -94,7 +96,7 @@ fly deploy --config fly.dev.toml --ha=false
 
 `--ha=false` deja una sola máquina, que es lo que busca el workflow. Con `min_machines_running = 0` la máquina puede apagarse sin tráfico y volver a arrancar en la siguiente petición.
 
-Cuando el secreto `CICD_FLY_API_TOKEN` existe en el entorno `development`, un push a `dev` hace el mismo deploy. Un push a `master` no despliega nada. El workflow, en ese push, usa `fly.dev.toml`.
+Cuando el secreto `CICD_FLY_API_TOKEN` existe en el entorno `development`, un push a `dev` hace el mismo deploy, sin `collectstatic`. Un push a otra rama, `master` incluida, no despliega nada: el workflow arranca y el job no corre, así que no abre el entorno `development` ni el `production`, y no llega a `python-org-ve-dev` ni a `python-org-ve-prod`. El push a `dev` usa `fly.dev.toml`. Para subir estáticos nuevos a Spaces, corre el workflow a mano sobre `dev` con `collect_static` marcado.
 
 ## Producción en Fly, cuando toque
 

@@ -1,6 +1,9 @@
 # Despliega una app de Fly con `uv run run_fly_deploy`.
-# Un push a dev abre el entorno development.
+# Un push a cualquier rama dispara el workflow. El job solo sigue en dev.
 # A mano, development exige la rama dev y production exige master.
+# Un push nunca despliega producción.
+# collectstatic corre en el release solo si collect_static viene marcado.
+# En un push esa bandera queda en false.
 # Cada entorno trae sus secretos y variables, incluidos los CICD_.
 # No hace commits ni cambia autores. No hay script de bash.
 
@@ -8,8 +11,6 @@ name: Deploy Fly
 
 on:
   push:
-    branches:
-      - dev
   workflow_dispatch:
     inputs:
       target:
@@ -20,6 +21,11 @@ on:
         options:
           - development
           - production
+      collect_static:
+        description: Correr collectstatic en el release
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -75,6 +81,8 @@ jobs:
           python-version: '3.14'
 
       - name: Migrate and collect static
+        env:
+          CICD_COLLECT_STATIC: ${{ inputs.collect_static || 'false' }}
         run: uv run run_release
 
       - name: Install flyctl
