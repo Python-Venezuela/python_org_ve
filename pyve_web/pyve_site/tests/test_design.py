@@ -1,5 +1,6 @@
 """Pruebas de render del sistema visual y de los bloques de la portada."""
 
+import json
 from datetime import date
 
 from django.conf import settings
@@ -122,6 +123,10 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         """Sin contenido en el stream, la página igual invita a la gente a entrar."""
         response = self.client.get(path='/')
         self.assertContains(response=response, text='Python Venezuela sigue adelante')
+        self.assertContains(response=response, text='animate__fadeIn')
+        self.assertContains(response=response, text='data-aos="fade-up"')
+        self.assertNotContains(response=response, text='unpkg.com')
+        self.assertNotContains(response=response, text='cdnjs.cloudflare.com')
         self.assertContains(response=response, text='La comunidad pythonista venezolana está viva')
         self.assertContains(response=response, text='name="email"')
         self.assertContains(response=response, text='field-control')
@@ -226,8 +231,20 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         """La hoja compilada sigue definiendo los componentes compartidos."""
         css_path = settings.BASE_DIR / 'pyve_web' / 'static' / 'pyve_web' / 'bundle' / 'assets' / 'pyve.css'
         css = css_path.read_text(encoding='utf-8')
+        script = (css_path.parent / 'pyve.js').read_text(encoding='utf-8')
+        package = json.loads((settings.BASE_DIR / 'pyve_styles' / 'package.json').read_text(encoding='utf-8'))
+        self.assertEqual(package['dependencies']['animate.css'], '4.1.1')
+        self.assertEqual(package['dependencies']['aos'], '2.3.4')
         self.assertIn('.btn-primary', css)
         self.assertIn('--paper', css)
+        self.assertIn('prefers-reduced-motion', css)
+        self.assertIn('[data-aos]', css)
+        self.assertIn('animate__fadeIn', css)
+        self.assertNotIn('cdn.jsdelivr.net', css)
+        self.assertNotIn('unpkg.com', css)
+        self.assertIn('prefers-reduced-motion', script)
+        self.assertNotIn('cdn.jsdelivr.net', script)
+        self.assertNotIn('unpkg.com', script)
 
 
 class BlogDesignTests(PublicSiteMixIn, TestCase):

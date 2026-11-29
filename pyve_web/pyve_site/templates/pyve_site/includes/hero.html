@@ -1,6 +1,6 @@
 {% load i18n navigation_tags %}
 <section class="hero"{% if anchor %} id="{{ anchor|slugify }}"{% endif %}>
-    <div class="mx-auto grid w-full max-w-6xl items-start gap-10 px-5{% if show_signup == "yes" %} lg:grid-cols-12{% endif %}">
+    <div class="mx-auto grid w-full max-w-6xl items-start gap-10 px-5 animate__animated animate__fadeIn animate__faster{% if show_signup == "yes" %} lg:grid-cols-12{% endif %}">
         <div class="{% if show_signup == "yes" %}lg:col-span-7{% endif %}">
             <span class="flag-rule" aria-hidden="true"></span>
             {% if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}

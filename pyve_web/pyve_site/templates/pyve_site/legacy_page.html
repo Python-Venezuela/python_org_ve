@@ -1,35 +1,53 @@
 {% extends "skeleton.html" %}
-{% load wagtailcore_tags i18n %}
+{% load wagtailcore_tags i18n legacy_tags %}
 
 {% block content %}
-<section class="band">
-    <div class="mx-auto w-full max-w-6xl px-5">
-        {% trans "Archivo de la comunidad" as legado_eyebrow %}
-        {% include "components/section_header.html" with eyebrow=legado_eyebrow title=page.title %}
+{% trans "Archivo de la comunidad" as legado_eyebrow %}
+{% trans "Introducción" as intro_title %}
+{% trans "Entrevistas" as interviews_title %}
+{% trans "Eventos pasados" as events_title %}
+{% trans "Recursos y repositorios" as resources_title %}
+{% trans "Personas" as people_title %}
+{% trans "Ver en YouTube" as watch_label %}
+{% trans "Canal de la Fundación Python Venezuela en YouTube" as channel_label %}
 
-        <div class="mt-12" id="introduccion">
-            {% trans "Introducción" as intro_title %}
+<section class="hero">
+    <div class="mx-auto w-full max-w-6xl px-5 animate__animated animate__fadeIn animate__faster">
+        <span class="flag-rule" aria-hidden="true"></span>
+        <p class="eyebrow">{{ legado_eyebrow }}</p>
+        <h1 class="page-title">{{ page.title }}</h1>
+        <nav class="legacy-jump" aria-label="{% trans 'Secciones' %}">
+            <a class="nav-link" href="#introduccion">{{ intro_title }}</a>
+            <a class="nav-link" href="#entrevistas">{{ interviews_title }}</a>
+            <a class="nav-link" href="#eventos-pasados">{{ events_title }}</a>
+            <a class="nav-link" href="#recursos">{{ resources_title }}</a>
+            <a class="nav-link" href="#personas">{{ people_title }}</a>
+        </nav>
+    </div>
+</section>
+
+<section class="band band-follow">
+    <div class="mx-auto w-full max-w-6xl px-5">
+        <div id="introduccion" data-aos="fade-up">
             {% include "components/section_header.html" with title=intro_title %}
             <div class="rich-text mt-6 max-w-3xl">
                 {% if page.intro %}
-                    {{ page.intro|richtext }}
+                    {{ page.intro|richtext|enlazar_sitios }}
                 {% else %}
                     {% for paragraph in page.catalog.intro_paragraphs %}
-                        <p>{{ paragraph }}</p>
+                        <p>{{ paragraph|enlazar_sitios }}</p>
                     {% endfor %}
                 {% endif %}
             </div>
         </div>
 
-        <div class="mt-12" id="entrevistas">
-            {% trans "Entrevistas" as interviews_title %}
+        <div class="mt-16" id="entrevistas" data-aos="fade-up">
             {% include "components/section_header.html" with title=interviews_title intro=page.catalog.interviews_note %}
-            <div class="mt-8 grid gap-4 md:grid-cols-2">
+            <div class="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {% for interview in page.catalog.interviews %}
                     <article class="card" id="entrevista-{{ interview.video_id }}">
                         <p class="card-kicker">2018</p>
                         <h3>{{ interview.name }}</h3>
-                        <p class="card-link"><a href="{{ interview.github_url }}">{{ interview.github_login }}</a></p>
                         <div class="legacy-frame">
                             <iframe
                                 src="{{ interview.embed_url }}"
@@ -40,54 +58,68 @@
                                 allowfullscreen
                             ></iframe>
                         </div>
-                        <p>{{ interview.credit }}</p>
-                        {% for source in interview.sources %}
-                            <p class="card-link"><a href="{{ source.url }}">{{ source.label }}</a></p>
-                        {% endfor %}
-                        {% trans "Ver en YouTube" as watch_label %}
-                        <p class="card-link"><a href="{{ interview.watch_url }}">{{ watch_label }}</a></p>
+                        <p>{{ interview.credit|enlazar_sitios }}</p>
+                        <div class="legacy-actions">
+                            {% include "components/button.html" with label=watch_label url=interview.watch_url variant="primary" new_tab="yes" %}
+                            {% include "components/button.html" with label=interview.github_login url=interview.github_url variant="secondary" new_tab="yes" %}
+                        </div>
+                        {% if interview.sources %}
+                            <div class="legacy-sources">
+                                {% for source in interview.sources %}
+                                    <a class="btn btn-quiet" href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
                     </article>
                 {% endfor %}
             </div>
-            <div class="rich-text mt-6">
-                <p><a href="{{ page.catalog.CHANNEL_URL }}">{% trans "Canal de la Fundación Python Venezuela en YouTube" %}</a></p>
+            <div class="legacy-actions">
+                {% include "components/button.html" with label=channel_label url=page.catalog.CHANNEL_URL variant="primary" new_tab="yes" %}
             </div>
         </div>
 
-        <div class="mt-12" id="eventos-pasados">
-            {% trans "Eventos pasados" as events_title %}
+        <div class="mt-16" id="eventos-pasados" data-aos="fade-up">
             {% include "components/section_header.html" with title=events_title intro=page.catalog.events_note %}
-            <div class="mt-8 grid gap-4">
+            <div class="legacy-timeline">
                 {% for event in page.catalog.events %}
                     <article class="card">
                         {% if event.when %}<p class="card-kicker">{{ event.when }}</p>{% endif %}
                         <h3>{{ event.title }}</h3>
                         {% if event.where %}<p>{{ event.where }}</p>{% endif %}
-                        <p>{{ event.summary }}</p>
-                        {% for link in event.links %}
-                            <p class="card-link"><a href="{{ link.url }}">{{ link.label }}</a></p>
-                        {% endfor %}
+                        <p>{{ event.summary|enlazar_sitios }}</p>
+                        {% if event.links %}
+                            <div class="legacy-actions">
+                                {% for link in event.links %}
+                                    {% include "components/button.html" with label=link.label url=link.url variant="secondary" new_tab="yes" %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
                     </article>
                 {% endfor %}
             </div>
         </div>
 
-        <div class="mt-12" id="recursos">
-            {% trans "Recursos y repositorios" as resources_title %}
+        <div class="mt-16" id="recursos" data-aos="fade-up">
             {% include "components/section_header.html" with title=resources_title intro=page.catalog.resources_note %}
-            <div class="mt-8 grid gap-4 md:grid-cols-2">
+            <div class="feature-grid mt-8 grid gap-4 md:grid-cols-2">
                 {% for resource in page.catalog.resources %}
-                    {% include "components/card.html" with kicker=resource.kicker title=resource.title text=resource.note url=resource.url link_label=resource.link_label %}
+                    <article class="card">
+                        {% if resource.kicker %}<p class="card-kicker">{{ resource.kicker }}</p>{% endif %}
+                        <h3><a class="legacy-title-link" href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">{{ resource.title }}</a></h3>
+                        <p>{{ resource.note|enlazar_sitios }}</p>
+                        <div class="legacy-actions">
+                            {% include "components/button.html" with label=resource.link_label url=resource.url variant="primary" new_tab="yes" %}
+                        </div>
+                    </article>
                 {% endfor %}
             </div>
         </div>
 
-        <div class="mt-12" id="personas">
-            {% trans "Personas" as people_title %}
+        <div class="mt-16" id="personas" data-aos="fade-up">
             {% include "components/section_header.html" with title=people_title intro=page.catalog.people_note %}
             <div class="mt-8 grid gap-4 md:grid-cols-2">
                 {% for person in page.catalog.people %}
-                    {% include "components/person_card.html" with name=person.name role=person.role bio=person.contribution url=person.github_url link_label=person.github_login %}
+                    {% include "components/person_card.html" with name=person.name role=person.role bio=person.contribution|enlazar_sitios url=person.github_url link_label=person.github_login new_tab="yes" %}
                 {% endfor %}
             </div>
         </div>

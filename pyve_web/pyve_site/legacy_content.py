@@ -5,6 +5,8 @@ en la rama generator, el repo de materiales, un programa, una lámina o un
 video de 2018. Si un usuario de GitHub no está en esa pieza, no se inventa.
 """
 
+import re
+
 from pyve_web.pyve_site.legacy_records import (
     LegacyEvent,
     LegacyInterview,
@@ -21,6 +23,16 @@ class LegacyCatalog:
     ENGLISH = 'en'
     REVIEWED_ON = '29 de noviembre de 2026'
     REVIEWED_ON_EN = '29 November 2026'
+    # El orden importa: el nombre más largo va primero, para no partir www.python.org.ve.
+    SITE_LINKS = (
+        ('www.python.org.ve', 'https://www.python.org.ve/'),
+        ('pyve.github.io', 'https://pyve.github.io/'),
+        ('python-venezuela@googlegroups.com', 'mailto:python-venezuela@googlegroups.com'),
+        ('conferences@python.org', 'mailto:conferences@python.org'),
+        ('python.org.ve', 'https://www.python.org.ve/'),
+    )
+    SITE_PATTERN = re.compile(r'\b(?:' + '|'.join(re.escape(pair[0]) for pair in SITE_LINKS) + r')\b')
+    MARKUP_PARTS = re.compile(r'(<[^>]*>)')
 
     CHANNEL_URL = 'https://www.youtube.com/channel/UCRwNHOZLuGxUcEXM8-0iUAA'
     VIDEO_LUIS = 'mWUzcw7Bzvg'
@@ -78,6 +90,56 @@ class LegacyCatalog:
     def link(self, *, spanish: str, english: str, url: str) -> LegacyLink:
         """Arma un enlace con la etiqueta en el idioma de la página."""
         return LegacyLink(label=self.pick(spanish=spanish, english=english), url=url)
+
+    @classmethod
+    def tag_name(cls, *, markup: str) -> str:
+        """Devuelve el nombre de una etiqueta, en minúscula, con la barra si cierra."""
+        body = markup[1:-1].strip()
+        if not body:
+            return ''
+        return body.split(maxsplit=1)[0].lower()
+
+    @classmethod
+    def href_for(cls, *, label: str) -> str:
+        """Devuelve la dirección del sitio o del correo que el texto nombra."""
+        for name, href in cls.SITE_LINKS:
+            if name == label:
+                return href
+        return ''
+
+    @classmethod
+    def site_link(cls, match: re.Match[str]) -> str:
+        """Arma el enlace de un sitio o un correo que el texto ya nombra."""
+        label = match.group(0)
+        href = cls.href_for(label=label)
+        if href.startswith('mailto:'):
+            return f'<a class="text-link" href="{href}">{label}</a>'
+        return f'<a class="text-link" href="{href}" target="_blank" rel="noopener noreferrer">{label}</a>'
+
+    @classmethod
+    def link_known_sites(cls, *, text: str) -> str:
+        """Pone enlace a los sitios y correos sueltos, sin tocar un enlace que ya existe.
+
+        python.info.ve no está en la lista, así que se queda como texto. El nombre
+        más largo se reconoce primero, para que www.python.org.ve no se parta.
+        """
+        pieces = cls.MARKUP_PARTS.split(text)
+        inside_anchor = False
+        built: list[str] = []
+        for piece in pieces:
+            if piece.startswith('<') and piece.endswith('>'):
+                built.append(piece)
+                name = cls.tag_name(markup=piece)
+                if name == 'a':
+                    inside_anchor = True
+                elif name == '/a':
+                    inside_anchor = False
+                continue
+            if inside_anchor or not piece:
+                built.append(piece)
+                continue
+            built.append(cls.SITE_PATTERN.sub(cls.site_link, piece))
+        return ''.join(built)
 
     def intro_paragraphs(self) -> list[str]:
         """Los tres párrafos de la introducción, sin HTML."""

@@ -4,11 +4,11 @@
 {% block content %}
 <section class="band">
     <div class="mx-auto w-full max-w-3xl px-5">
-        {% include "components/section_header.html" with title=page.title %}
+        {% include "components/section_header.html" with title=page.title entrance="yes" %}
         {% if page.intro %}
             <div class="rich-text mt-6">{{ page.intro|richtext }}</div>
         {% endif %}
-        <div class="rich-text mt-8">
+        <div class="rich-text mt-8" data-aos="fade-up">
             {{ page.body }}
         </div>
     </div>

@@ -525,8 +525,20 @@ html.js .nav-panel.is-open {
   text-underline-offset: 0.2rem;
 }
 
+.text-link {
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18rem;
+}
+
+.text-link:hover {
+  color: var(--blue-hover);
+}
+
 .btn-quiet:hover,
 .rich-text a:hover,
+.text-link:hover,
 .nav-link:hover,
 .hub-menu > summary:hover,
 .hub-menu a:hover,
@@ -745,6 +757,73 @@ html.js .nav-panel.is-open {
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+.legacy-title-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16rem;
+  text-decoration-color: color-mix(in srgb, var(--blue) 55%, var(--line));
+}
+
+.legacy-title-link:hover {
+  color: var(--blue);
+  text-decoration-color: var(--blue);
+}
+
+.legacy-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem;
+  margin-top: 1.15rem;
+}
+
+.legacy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.legacy-actions .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+.legacy-sources {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin-top: 0.85rem;
+}
+
+.legacy-timeline {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.5rem;
+  margin-left: 0.3rem;
+  padding-left: 1.2rem;
+  border-left: 2px solid color-mix(in srgb, var(--gold) 70%, var(--line));
+}
+
+.legacy-timeline .card {
+  position: relative;
+}
+
+.legacy-timeline .card::before {
+  content: "";
+  position: absolute;
+  top: 1.35rem;
+  left: calc(-1.2rem - 0.42rem);
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 2px solid var(--paper);
+  border-radius: 999px;
+  background: var(--gold);
 }
 
 .signup-band {

@@ -7,7 +7,7 @@
         {% if role %}<p class="person-role">{{ role }}</p>{% endif %}
         {% if bio %}<p>{{ bio }}</p>{% endif %}
         {% if url %}
-            <p><a href="{{ url }}">{{ link_label|default:name }}</a></p>
+            <p><a class="btn btn-quiet" href="{{ url }}"{% if new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ link_label|default:name }}</a></p>
         {% endif %}
     </div>
 </article>

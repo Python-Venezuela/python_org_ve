@@ -18,7 +18,7 @@
                         </span>
                     {% endif %}
                 </p>
-                <h1 class="article-title">{{ page.title }}</h1>
+                <h1 class="article-title animate__animated animate__fadeIn animate__faster">{{ page.title }}</h1>
                 {% if page.excerpt %}
                     <div class="rich-text mt-4 text-muted">{{ page.excerpt|richtext }}</div>
                 {% endif %}
@@ -28,7 +28,7 @@
                     {% image page.featured_image width-1600 loading="eager" fetchpriority="high" decoding="async" class="w-full rounded-2xl" %}
                 </div>
             {% endif %}
-            <div class="rich-text mt-8 max-w-[68ch]">
+            <div class="rich-text mt-8 max-w-[68ch]" data-aos="fade-up">
                 {% if page.body %}
                     {% for block in page.body %}
                         {% include "pyve_site/includes/blog_child.html" with block=block %}

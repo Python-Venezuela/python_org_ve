@@ -4,7 +4,7 @@
 {% block content %}
 <section class="band">
     <article class="mx-auto w-full max-w-3xl px-5">
-        {% include "components/section_header.html" with title=page.title intro=page.schedule_label %}
+        {% include "components/section_header.html" with title=page.title intro=page.schedule_label entrance="yes" %}
         <dl class="mt-6 grid gap-3 text-muted">
             {% if page.location %}
                 <div>
@@ -15,7 +15,7 @@
             {% if page.online_url %}
                 <div>
                     <dt>{% trans "En línea" %}</dt>
-                    <dd><a href="{{ page.online_url }}">{{ page.online_url }}</a></dd>
+                    <dd><a class="text-link" href="{{ page.online_url }}">{{ page.online_url }}</a></dd>
                 </div>
             {% endif %}
         </dl>

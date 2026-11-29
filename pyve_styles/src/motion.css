@@ -1,0 +1,30 @@
+/*
+Overrides that have to come after Animate.css and AOS.
+
+The travel is short on purpose. AOS ships a 100px fade, and Animate.css
+uses a full second. Both feel loud on this site. Reduced motion, and a
+browser with JavaScript off, keep the text where it is.
+*/
+
+[data-aos='fade-up'] {
+  transform: translate3d(0, 12px, 0);
+}
+
+.animate__animated {
+  --animate-duration: 0.5s;
+}
+
+html.js:not(.aos-ready) [data-aos],
+html:not(.js) [data-aos] {
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+}
