@@ -1,6 +1,6 @@
 # Despliegue en Fly.io
 
-Las dos apps viven en la organización de Fly `python-venezuela`. La de desarrollo publica `dev.python.org.ve` y sigue la rama `dev`. La de producción publicará `www.python.org.ve` cuando se haga el corte de DNS, y solo se despliega a mano desde `master`. `python-org-ve-dev.fly.dev` y `python-org-ve-prod.fly.dev` quedan como respaldo mientras el DNS no apunte a Fly.
+Las dos apps viven en la organización de Fly `python-venezuela`. La de desarrollo publica `dev.python.org.ve` y sigue la rama `dev`. La de producción publicará `www.python.org.ve` cuando se haga el corte de DNS, y se despliega con cada push a `main` y con una corrida a mano desde esa rama. `python-org-ve-dev.fly.dev` y `python-org-ve-prod.fly.dev` quedan como respaldo mientras el DNS no apunte a Fly.
 
 La región primaria es `dfw` (Dallas). Fly ya no deja crear máquinas en `mia` (Miami). `iad` (Ashburn) sirve si Dallas no tiene capacidad: cambia `primary_region` en `fly.dev.toml` o en `fly.prod.toml` y vuelve a desplegar ese archivo.
 
@@ -10,11 +10,11 @@ Hay una sola imagen y dos apps de Fly. `fly.dev.toml` es la de desarrollo (`pyth
 
 ## Entornos de GitHub
 
-El workflow se dispara en cada push, a cualquier rama, y también a mano. El job abre un solo entorno, y solo cuando la condición lo deja correr. Un push a `dev`, o una corrida a mano con `development` en esa rama, abre el entorno `development` y despliega la app `python-org-ve-dev`. Una corrida a mano con `production` en `master` abre el entorno `production` y despliega `python-org-ve-prod`. Un push a cualquier otra rama dispara el workflow, el job se salta, no abre ningún entorno de GitHub y no toca ninguna app de Fly. Un push nunca despliega producción, ni siquiera un push a `master`. La regla de ramas del entorno tiene que coincidir: `development` solo `dev`, `production` solo `master`.
+El workflow se dispara en cada push, a cualquier rama, y también a mano. El mapa de rama a entorno vive en un solo sitio, `FlyIODeployments.BRANCH_ENVIRONMENTS`: `main` es `production` y `dev` es `development`. El job Plan lo lee. El job Deploy usa esa misma respuesta para el `environment` y para decidir si corre. Un push a `dev`, o una corrida a mano desde `dev`, abre el entorno `development` y despliega la app `python-org-ve-dev` con `fly.dev.toml`, `pyve_web.settings.dev` y los secretos `DEV_*`. Un push a `main`, o una corrida a mano desde `main`, abre el entorno `production` y despliega `python-org-ve-prod` con `fly.prod.toml`, `pyve_web.settings.prod` y los secretos `PROD_*`. Cualquier otra rama dispara el workflow, el job Deploy se salta, no abre ningún entorno de GitHub y no toca ninguna app de Fly. La corrida a mano no elige el entorno: usa la rama desde la que se disparó. La regla de ramas del entorno tiene que coincidir: `development` solo `dev`, `production` solo `main`.
 
 Cada entorno lleva sus secretos y sus variables, también los que se llaman `CICD_`. El de desarrollo lleva los `DEV_*`. El de producción lleva los `PROD_*`. `CICD_FLY_API_TOKEN` va en los dos, con el mismo valor.
 
-El workflow `.github/workflows/fly-deploy.yml` corre `uv run run_release` y después `uv run run_fly_deploy`. La clase `FlyIODeployments` en `pyve_cicd/flyio.py` elige la app, corre `flyctl` y lista las variables y los secretos de cada despliegue. Un push a `dev` usa `fly.dev.toml`. A mano, `development` exige la rama `dev`, y `production` exige la rama `master` y `fly.prod.toml`. Un push nunca despliega producción. El workflow solo lee el repositorio: no crea commits ni cambia el autor. No hay script de bash ni un comando de deploy dentro de la imagen que sirve el sitio.
+El workflow `.github/workflows/fly-deploy.yml` corre `uv run run_fly_plan`, después `uv run run_release` y después `uv run run_fly_deploy`. La clase `FlyIODeployments` en `pyve_cicd/flyio.py` elige la app, corre `flyctl` y lista las variables y los secretos de cada despliegue. `main` usa `fly.prod.toml`. `dev` usa `fly.dev.toml`. El workflow solo lee el repositorio: no crea commits ni cambia el autor. No hay script de bash ni un comando de deploy dentro de la imagen que sirve el sitio.
 
 `workflow_dispatch` tiene un input booleano, `collect_static`, que arranca en `false`. El paso de release lo recibe como `CICD_COLLECT_STATIC`, con `${{ inputs.collect_static || 'false' }}`. En un push no hay input, así que la variable queda en `false` y `collectstatic` no corre. Para recoger estáticos hay que disparar el workflow a mano y marcar `collect_static`. Las migraciones corren igual, con o sin esa marca.
 
@@ -96,11 +96,11 @@ fly deploy --config fly.dev.toml --ha=false
 
 `--ha=false` deja una sola máquina, que es lo que busca el workflow. Con `min_machines_running = 0` la máquina puede apagarse sin tráfico y volver a arrancar en la siguiente petición.
 
-Cuando el secreto `CICD_FLY_API_TOKEN` existe en el entorno `development`, un push a `dev` hace el mismo deploy, sin `collectstatic`. Un push a otra rama, `master` incluida, no despliega nada: el workflow arranca y el job no corre, así que no abre el entorno `development` ni el `production`, y no llega a `python-org-ve-dev` ni a `python-org-ve-prod`. El push a `dev` usa `fly.dev.toml`. Para subir estáticos nuevos a Spaces, corre el workflow a mano sobre `dev` con `collect_static` marcado.
+Cuando el secreto `CICD_FLY_API_TOKEN` existe en el entorno `development`, un push a `dev` hace el mismo deploy, sin `collectstatic`. Un push a `main` despliega producción, con los secretos del entorno `production` y `fly.prod.toml`, también sin `collectstatic`. Un push a cualquier otra rama no despliega nada: el workflow arranca y el job Deploy no corre, así que no abre el entorno `development` ni el `production`, y no llega a `python-org-ve-dev` ni a `python-org-ve-prod`. Para subir estáticos nuevos a Spaces, corre el workflow a mano sobre la rama que toca (`dev` o `main`) con `collect_static` marcado.
 
-## Producción en Fly, cuando toque
+## Producción en Fly
 
-No la despliegues ahora. `fly.prod.toml` ya describe la app. En GitHub Actions, elige `production` y la rama `master`. El job abre el entorno `production`, que tiene su propia copia de `CICD_FLY_API_TOKEN`. Una máquina se queda encendida (`min_machines_running = 1`). El hostname público previsto es `www.python.org.ve`. `python-org-ve-prod.fly.dev` queda como respaldo.
+Un push a `main`, o una corrida a mano desde `main`, despliega esta app. `fly.prod.toml` ya la describe. El job abre el entorno `production`, que tiene su propia copia de `CICD_FLY_API_TOKEN`. Una máquina se queda encendida (`min_machines_running = 1`). El hostname público previsto es `www.python.org.ve`. `python-org-ve-prod.fly.dev` queda como respaldo. El DNS de `www` sigue siendo un paso aparte: hasta el corte, ese nombre no apunta aquí.
 
 Cuando decidas crear la app, sin cambiar DNS:
 
