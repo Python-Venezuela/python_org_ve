@@ -52,6 +52,7 @@ class SiteNavigation:
 
     HUB_SLOTS: tuple[NavigationSlot, ...] = (
         NavigationSlot(key='about', label=_('Acerca de'), slug='acerca', anchor='comunidad'),
+        NavigationSlot(key='legacy', label=_('Legado'), slug='legado', anchor='comunidad'),
         NavigationSlot(
             key='conduct',
             label=_('Código de conducta'),

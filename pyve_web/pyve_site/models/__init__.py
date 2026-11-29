@@ -4,7 +4,7 @@ blog.py guarda la portada y el blog: PyVEHomePageModel, PyVEBlogPageModel
 y PyVEBlogPostPageModel.
 
 hub.py guarda las páginas de la comunidad, el índice y la ficha de cada
-evento, las charlas, el directorio y el fragmento de organizadores.
+evento, las charlas, el directorio, el fragmento de organizadores y Legado.
 También están ahí las bases abstractas CommunityBodyPageModel y
 DraftNoticePageMixin, que esas páginas comparten.
 
@@ -25,6 +25,7 @@ from pyve_web.pyve_site.models.hub import (
     EventPageModel,
     EventTalkModel,
     GovernancePageModel,
+    LegacyPageModel,
     OrganizerModel,
     OrganizersPageModel,
     ResourcesPageModel,
@@ -40,6 +41,7 @@ __all__ = [
     'EventPageModel',
     'EventTalkModel',
     'GovernancePageModel',
+    'LegacyPageModel',
     'OrganizerModel',
     'OrganizersPageModel',
     'PyVEBlogPageModel',

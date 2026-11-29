@@ -139,6 +139,9 @@ msgstr ""
 msgid "Acerca de"
 msgstr "About"
 
+msgid "Legado"
+msgstr "Legacy"
+
 msgid "Código de conducta"
 msgstr "Code of conduct"
 
@@ -594,6 +597,30 @@ msgstr "Talks"
 #: pyve_web/pyve_site/templates/pyve_site/organizers_page.html
 msgid "Por ahora no hay organizadores publicados."
 msgstr "No organizers are published right now."
+
+#: pyve_web/pyve_site/templates/pyve_site/legacy_page.html
+msgid "Archivo de la comunidad"
+msgstr "Community archive"
+
+#: pyve_web/pyve_site/templates/pyve_site/legacy_page.html
+msgid "Entrevistas"
+msgstr "Interviews"
+
+#: pyve_web/pyve_site/templates/pyve_site/legacy_page.html
+msgid "Ver en YouTube"
+msgstr "Watch on YouTube"
+
+#: pyve_web/pyve_site/templates/pyve_site/legacy_page.html
+msgid "Canal de la Fundación Python Venezuela en YouTube"
+msgstr "Fundación Python Venezuela channel on YouTube"
+
+#: pyve_web/pyve_site/templates/pyve_site/legacy_page.html
+msgid "Recursos y repositorios"
+msgstr "Resources and repositories"
+
+#: pyve_web/pyve_site/templates/pyve_site/legacy_page.html
+msgid "Personas"
+msgstr "People"
 
 #~ msgid "¡Mantente Informado!"
 #~ msgstr "Stay Informed!"

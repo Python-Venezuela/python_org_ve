@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 
 from wagtail.models import Page
 
+from pyve_web.pyve_site.legacy_content import LegacyCatalog
 from pyve_web.pyve_site.models import (
     AboutPageModel,
     CodeOfConductPageModel,
@@ -12,6 +13,7 @@ from pyve_web.pyve_site.models import (
     EventIndexPageModel,
     EventPageModel,
     GovernancePageModel,
+    LegacyPageModel,
     OrganizersPageModel,
     ResourcesPageModel,
 )
@@ -178,6 +180,7 @@ class HubContent:
         """Devuelve cada página del hub, en el mismo orden del menú."""
         return [
             cls.about_page(),
+            cls.legacy_page(),
             cls.conduct_page(),
             cls.contribute_page(),
             cls.governance_page(),
@@ -344,6 +347,30 @@ class HubContent:
             content_field='body',
             spanish_content=spanish,
             english_content=english,
+        )
+
+    @classmethod
+    def legacy_page(cls) -> HubPageSpec:
+        """La página Legado. Las secciones de archivo viven en el catálogo, no en el editor."""
+        spanish = LegacyCatalog.for_language(language=cls.SPANISH)
+        english = LegacyCatalog.for_language(language=cls.ENGLISH)
+        return HubPageSpec(
+            model=LegacyPageModel,
+            spanish_title='Legado',
+            english_title='Legacy',
+            spanish_slug='legado',
+            english_slug='legado',
+            spanish_description=(
+                'Archivo del trabajo que la comunidad de Python Venezuela ya había hecho: '
+                'entrevistas, eventos, repositorios y créditos.'
+            ),
+            english_description=(
+                'Archive of work the Python Venezuela community had already done: '
+                'interviews, events, repositories, and credits.'
+            ),
+            content_field='intro',
+            spanish_content=spanish.intro_html(),
+            english_content=english.intro_html(),
         )
 
     @classmethod

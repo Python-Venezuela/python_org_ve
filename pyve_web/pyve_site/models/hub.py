@@ -1,7 +1,7 @@
 """Páginas del hub, charlas de cada evento y el directorio de organizadores.
 
 Acerca, código de conducta, cómo participar y gobernanza usan el mismo cuerpo.
-Eventos, organizadores y recursos tienen el suyo. El menú las pide en un orden fijo.
+Eventos, organizadores, recursos y legado tienen el suyo. El menú las pide en un orden fijo.
 """
 
 from datetime import datetime
@@ -27,6 +27,7 @@ from pyve_web.pyve_site.community import (
     ResourceStreamBlock,
 )
 from pyve_web.pyve_site.core.privacy import PrivacyLedger, PublicPageMixIn
+from pyve_web.pyve_site.legacy_content import LegacyCatalog
 
 
 class CommunityBodyPageModel(PublicPageMixIn, Page):
@@ -80,6 +81,42 @@ class AboutPageModel(CommunityBodyPageModel):
 
         verbose_name = _('Página Quiénes somos')
         verbose_name_plural = _('Páginas Quiénes somos')
+
+
+class LegacyPageModel(PublicPageMixIn, Page):
+    """El archivo del trabajo que la comunidad ya hizo, con el crédito al lado de cada pieza."""
+
+    template = 'pyve_site/legacy_page.html'
+    parent_page_types = ['pyve_site.PyVEHomePageModel']
+    subpage_types: list[str] = []
+    max_count_per_parent = 1
+
+    intro = RichTextField(
+        blank=True,
+        features=RICH_TEXT_FEATURES,
+        verbose_name=_('Introducción'),
+    )
+
+    content_panels = Page.content_panels + [
+        FieldPanel(field_name='intro'),
+    ]
+
+    search_fields = Page.search_fields + [
+        index.SearchField(field_name='intro'),
+    ]
+
+    class Meta:
+        """Nombre en el admin de la página Legado."""
+
+        verbose_name = _('Página Legado')
+        verbose_name_plural = _('Páginas Legado')
+
+    def catalog(self) -> LegacyCatalog:
+        """Devuelve los hechos verificados en el idioma de esta página."""
+        language = LegacyCatalog.SPANISH
+        if self.locale_id:
+            language = self.locale.language_code
+        return LegacyCatalog.for_language(language=language)
 
 
 class CodeOfConductPageModel(DraftNoticePageMixin, CommunityBodyPageModel):
@@ -450,6 +487,7 @@ class OrganizerModel(TranslatableMixin, models.Model):
 # La portada arma el menú con esta tupla, en este orden.
 CommunityNavigation.PAGE_MODELS = (
     AboutPageModel,
+    LegacyPageModel,
     CodeOfConductPageModel,
     ContributePageModel,
     GovernancePageModel,
