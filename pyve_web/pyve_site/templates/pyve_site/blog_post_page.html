@@ -1,67 +1,47 @@
-{% extends "base.html" %}
-{% load static wagtailcore_tags wagtailimages_tags i18n %}
-
-
-{% block extra_css %}
-    <style>
-        .blog-post-body img {
-            display: block;
-            margin-left: auto;
-            margin-right: auto;
-        }
-    </style>
-{% endblock %}
+{% extends "skeleton.html" %}
+{% load i18n wagtailcore_tags wagtailimages_tags %}
 
 {% block content %}
-    <main class="py-5">
-        <div class="container-fluid">
-            <div class="row justify-content-center">
-                <article class="blog-post-content animate-up">
-                    <header class="blog-post-header">
-                        <div class="blog-post-meta">
-                    <span class="me-3">
-                        <i class="bi bi-calendar3 me-2"></i> {{ page.publish_date|date:"d F, Y" }}
-                    </span>
-                            {% if page.owner %}
-                                <span class="d-inline-flex align-items-center">
-                                    {% if page.owner.wagtail_userprofile.avatar %}
-                                        <img src="{{ page.owner.wagtail_userprofile.avatar.url }}" alt="{{ page.owner.get_full_name|default:page.owner.username }}" class="author-avatar">
-                                    {% endif %}
-                                    {{ page.owner.get_full_name|default:page.owner.username }}
-                                </span>
-                            {% endif %}
-                        </div>
-                        <h1 class="display-4 fw-bold mb-4">{{ page.title }}</h1>
-                        {% if page.excerpt %}
-                            <div class="lead text-muted mb-4">
-                                {{ page.excerpt|richtext }}
-                            </div>
-                        {% endif %}
-                    </header>
-
-                    {% if page.featured_image %}
-                        <div class="mb-5 rounded-4 overflow-hidden shadow-lg">
-                            {% image page.featured_image width-1200 as img %}
-                            <img src="{{ img.url }}" alt="{{ img.alt }}" class="w-100">
-                        </div>
+    <div class="mx-auto grid w-full max-w-6xl gap-10 px-5 py-16 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <article>
+            <header class="max-w-[68ch]">
+                <p class="post-meta">
+                    {% if page.publish_date %}
+                        <time datetime="{{ page.publish_date|date:'Y-m-d' }}">{{ page.publish_date|date:"j F Y" }}</time>
                     {% endif %}
-
-                    <div class="blog-post-body">
-                        {% for block in page.body %}
-                            {% include_block block %}
-                        {% endfor %}
-                    </div>
-
-                    <footer class="mt-5 pt-5 border-top text-center">
-                        <a href="{% pageurl page.get_parent %}" class="btn btn-outline-primary rounded-pill px-4">
-                            <i class="bi bi-arrow-left me-2"></i> {% trans "Volver al Blog" %}
-                        </a>
-                    </footer>
-                </article>
-                <div class="col-lg-4 animate-up delay-1 mx-auto">
-                    {% include 'pyve_site/includes/signup_form.html' with subscriber_form=subscriber_form %}
+                    {% if page.owner %}
+                        <span class="inline-flex items-center gap-2">
+                            {% if page.owner.wagtail_userprofile.avatar %}
+                                <img class="avatar" src="{{ page.owner.wagtail_userprofile.avatar.url }}" alt="" width="32" height="32" loading="lazy">
+                            {% endif %}
+                            {{ page.owner.get_full_name|default:page.owner.username }}
+                        </span>
+                    {% endif %}
+                </p>
+                <h1 class="article-title">{{ page.title }}</h1>
+                {% if page.excerpt %}
+                    <div class="rich-text mt-4 text-muted">{{ page.excerpt|richtext }}</div>
+                {% endif %}
+            </header>
+            {% if page.featured_image %}
+                <div class="mt-8">
+                    {% image page.featured_image width-1600 loading="eager" fetchpriority="high" decoding="async" class="w-full rounded-2xl" %}
                 </div>
+            {% endif %}
+            <div class="rich-text mt-8 max-w-[68ch]">
+                {% if page.body %}
+                    {% for block in page.body %}
+                        {% include "pyve_site/includes/blog_child.html" with block=block %}
+                    {% endfor %}
+                {% endif %}
             </div>
-        </div>
-    </main>
+            <p class="mt-10">
+                {% trans "Volver al blog" as back_label %}
+                {% include "components/button.html" with label=back_label url=page.get_parent.url variant="secondary" %}
+            </p>
+        </article>
+        <aside class="lg:sticky lg:top-24 lg:self-start">
+            {% include "pyve_site/includes/signup_form.html" %}
+        </aside>
+    </div>
 {% endblock %}

@@ -218,18 +218,6 @@ wheels = [
 ]
 
 [[package]]
-name = "django-bootstrap5"
-version = "26.4"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "django" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/9c/bb/bceb757caaf1c5fb5be32fa0cc30a791924ee420adb3856c07a313f9899c/django_bootstrap5-26.4.tar.gz", hash = "sha256:33b6b13096ac22220a84615f389886df19b49508b1e5a6360dd26e8b7b5606fe", size = 83829, upload-time = "2026-10-11T09:51:19.951Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/48/c1/215ffc3efa11d98cc01b6bff378ea4aa54c79d74315728938c327afe5c98/django_bootstrap5-26.4-py3-none-any.whl", hash = "sha256:252aba43c7bc3bde363a77bc7d0cf27c7b337afe30dfd32e90bce8961c505198", size = 28388, upload-time = "2026-10-11T09:51:19.011Z" },
-]
-
-[[package]]
 name = "django-countries"
 version = "9.1.0"
 source = { registry = "https://pypi.org/simple" }
@@ -790,7 +778,7 @@ wheels = [
 
 [[package]]
 name = "python-venezuela"
-version = "0.2.0"
+version = "0.7.0"
 source = { editable = "." }
 default-groups = ["web"]
 
@@ -798,7 +786,6 @@ default-groups = ["web"]
 web = [
     { name = "dj-database-url" },
     { name = "django" },
-    { name = "django-bootstrap5" },
     { name = "django-countries" },
     { name = "django-debug-toolbar" },
     { name = "django-storages", extra = ["s3"] },
@@ -815,7 +802,6 @@ web = [
 web = [
     { name = "dj-database-url", specifier = ">=3.1.0" },
     { name = "django", specifier = ">=6.0.1" },
-    { name = "django-bootstrap5", specifier = ">=26.1" },
     { name = "django-countries", specifier = ">=8.2.0" },
     { name = "django-debug-toolbar", specifier = ">=6.1.0" },
     { name = "django-storages", extras = ["s3"], specifier = ">=1.14.6" },

@@ -1,0 +1,11 @@
+{
+  "src/main.js": {
+    "file": "assets/pyve.js",
+    "name": "main",
+    "src": "src/main.js",
+    "isEntry": true,
+    "css": [
+      "assets/pyve.css"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+<section>
+    <h2>{{ value.heading }}</h2>
+    {% if value.introduction %}
+        <p>{{ value.introduction }}</p>
+    {% endif %}
+    <ul>
+        {% for link in value.links %}
+            <li>
+                <a href="{{ link.url }}">{{ link.title }}</a>
+                {% if link.description %}
+                    <p>{{ link.description }}</p>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+</section>

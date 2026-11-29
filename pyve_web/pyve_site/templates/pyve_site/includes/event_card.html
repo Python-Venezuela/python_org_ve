@@ -1,0 +1,4 @@
+{% load i18n wagtailcore_tags %}
+{% pageurl event as event_url %}
+{% trans "Ver detalle" as detail_label %}
+{% include "components/event_card.html" with title=event.title when=event.schedule_label where=event.location|default:event.online_url summary=event.description|richtext|striptags|truncatewords:40 url=event_url link_label=detail_label %}

@@ -1,4 +1,9 @@
-import os
+"""Rutas públicas del sitio de Python Venezuela.
+
+/health/ también lo responde el middleware de pyve_web.middleware, antes de revisar el host.
+La ruta queda aquí para que el camino forme parte del URLconf.
+"""
+
 from debug_toolbar.toolbar import debug_toolbar_urls
 from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
@@ -13,6 +18,9 @@ from wagtail.contrib.sitemaps.views import sitemap
 from wagtail.documents import urls as wagtaildocs_urls
 from wagtail.models import Site
 
+from pyve_web.health import HealthcheckView
+from pyve_web.pyve_site.views import EventsICalFeedView
+
 
 def robots_txt(request):
     """Indica a los buscadores las rutas administrativas y el sitemap del sitio."""
@@ -23,8 +31,8 @@ def robots_txt(request):
         sitemap_url = request.build_absolute_uri('/sitemap.xml')
     lines = [
         'User-agent: *',
-        f'Disallow: /{os.environ["DJANGO_ADMIN_URL_PATH"]}/',
-        f'Disallow: /{os.environ["WAGTAIL_ADMIN_URL_PATH"]}/',
+        f'Disallow: /{settings.CICD_DJANGO_ADMIN_URL_PATH}/',
+        f'Disallow: /{settings.CICD_WAGTAIL_ADMIN_URL_PATH}/',
         f'Sitemap: {sitemap_url}',
     ]
     return HttpResponse(content='\n'.join(lines), content_type='text/plain')
@@ -32,15 +40,16 @@ def robots_txt(request):
 
 def set_language(request):
     next_url = request.POST.get('next', request.GET.get('next', ''))
-    # Unprefixed utility URLs activate the default language, even for an English next URL.
+    # Las URLs de utilidad sin prefijo activan el idioma por defecto, aunque el next venga en inglés.
     source_language = translation.get_language_from_path(next_url) or settings.LANGUAGE_CODE
     with translation.override(source_language):
         return django_set_language(request)
 
 
 urlpatterns = [
-    path(f'{os.environ["DJANGO_ADMIN_URL_PATH"]}/', admin.site.urls),
-    path(f'{os.environ["WAGTAIL_ADMIN_URL_PATH"]}/', include(wagtailadmin_urls)),
+    path('health/', HealthcheckView.as_view(), name='healthcheck'),
+    path(f'{settings.CICD_DJANGO_ADMIN_URL_PATH}/', admin.site.urls),
+    path(f'{settings.CICD_WAGTAIL_ADMIN_URL_PATH}/', include(wagtailadmin_urls)),
     path('documents/', include(wagtaildocs_urls)),
     path('i18n/setlang/', set_language, name='set_language'),
     path('i18n/', include('django.conf.urls.i18n')),
@@ -53,15 +62,15 @@ if settings.DEBUG:
     from django.conf.urls.static import static
     from django.contrib.staticfiles.urls import staticfiles_urlpatterns
 
-    # Serve static and media files from development server
+    # En desarrollo, Django sirve estáticos y media.
     urlpatterns += staticfiles_urlpatterns()
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 urlpatterns += i18n_patterns(
     path('subscribers/', include('pyve_web.pyve_subscribers.urls', namespace='pyve_subscribers')),
-    # For anything not caught by a more specific rule above, hand over to
-    # Wagtail's page serving mechanism. This should be the last pattern in
-    # the list:
+    path('eventos/feed.ics', EventsICalFeedView.as_view(), name='pyve_events_ical'),
+    # Lo que no agarró una regla de más arriba se lo queda Wagtail.
+    # Tiene que ser el último patrón de la lista:
     path('', include(wagtail_urls)),
     prefix_default_language=False,
 )

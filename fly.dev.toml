@@ -1,0 +1,52 @@
+# App de desarrollo en Fly.io.
+# Despliega con: fly deploy --config fly.dev.toml
+# No hay fly.toml a propósito, para que `fly deploy` sin -c no elija una app.
+# La producción está en fly.prod.toml y no se despliega sola.
+# Dallas (dfw). Miami (mia) ya no acepta máquinas nuevas.
+# Ashburn (iad) queda como alternativa si Dallas no tiene capacidad.
+
+app = 'python-org-ve-dev'
+primary_region = 'dfw'
+console_command = 'python /app/manage.py shell'
+kill_signal = 'SIGTERM'
+kill_timeout = 20
+
+[build]
+  dockerfile = 'Dockerfile'
+
+[deploy]
+  # migrate y collectstatic corren en GitHub Actions, no en una máquina de Fly.
+  strategy = 'rolling'
+
+[env]
+  CICD_PORT = '8000'
+  CICD_WEB_WORKERS = '1'
+  CICD_WEB_THREADS = '2'
+  DJANGO_SETTINGS_MODULE = 'pyve_web.settings.dev'
+  # false usa Spaces. Con debug encendido los estáticos se quedan en el disco de la máquina.
+  DJANGO_DEBUG = 'false'
+  ALLOWED_HOSTS = 'dev.python.org.ve'
+  CSRF_TRUSTED_ORIGINS = 'https://dev.python.org.ve'
+  WAGTAILADMIN_BASE_URL = 'https://dev.python.org.ve'
+  # Los secretos no van aquí. El deploy los deja en Fly: DEV_SECRET_KEY,
+  # DEV_DATABASE_URL, DEV_AWS_*, CICD_* y la contraseña DEV_BASIC_AUTH_*.
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ['app']
+
+  [[http_service.checks]]
+    grace_period = '40s'
+    interval = '30s'
+    timeout = '5s'
+    method = 'GET'
+    path = '/health/'
+
+[[vm]]
+  cpu_kind = 'shared'
+  cpus = 1
+  memory = '1gb'

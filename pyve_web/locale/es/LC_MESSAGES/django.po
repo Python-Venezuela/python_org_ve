@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: pyve_web\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-01-11 14:08-0400\n"
+"POT-Creation-Date: 2026-11-27 13:37-0400\n"
 "PO-Revision-Date: 2026-01-10 15:55-0400\n"
 "Last-Translator: Junie\n"
 "Language-Team: Spanish\n"
@@ -14,96 +14,420 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:11
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:19
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:28
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:46
-msgid ""
-"Comunidad de Python en Venezuela. Únete para aprender, compartir y crecer "
-"con la tecnología Python en nuestro país."
+msgid "Mostrar el video"
 msgstr ""
-"Comunidad de Python en Venezuela. Únete para aprender, compartir y crecer "
-"con la tecnología Python en nuestro país."
 
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:17
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:26
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:32
-msgid "Python Venezuela - Próximamente"
-msgstr "Python Venezuela - Próximamente"
+msgid "Sin video"
+msgstr ""
 
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:102
+msgid "Etiqueta"
+msgstr ""
+
+msgid "Enlace"
+msgstr ""
+
+msgid "Ruta (/blog/), ancla (#participar) o dirección completa."
+msgstr ""
+
+msgid "Encabezado corto"
+msgstr ""
+
+msgid "Título"
+msgstr ""
+
+msgid "Texto"
+msgstr ""
+
+msgid "Enlaces"
+msgstr ""
+
+msgid "Video"
+msgstr ""
+
+msgid "Ancla"
+msgstr ""
+
+msgid "Opcional. Sin el símbolo #. Se guarda en minúsculas y guiones."
+msgstr ""
+
+msgid "Hero"
+msgstr ""
+
+msgid "Portada"
+msgstr ""
+
+msgid "Etiqueta del enlace"
+msgstr ""
+
+msgid "Idea"
+msgstr ""
+
+msgid "Introducción"
+msgstr ""
+
+msgid "Ideas"
+msgstr ""
+
+msgid "Rejilla"
+msgstr ""
+
+msgid "Botón"
+msgstr ""
+
+msgid "Destino del botón"
+msgstr ""
+
+msgid "Llamado"
+msgstr ""
+
+msgid "Valor"
+msgstr ""
+
+msgid "Detalle"
+msgstr ""
+
+msgid "Cifra"
+msgstr ""
+
+msgid "Cifras"
+msgstr ""
+
+msgid "Cifras y nota"
+msgstr ""
+
+msgid "Secciones de la portada"
+msgstr ""
+
+msgid "Alineado a la izquierda"
+msgstr ""
+
+msgid "Alineado a la derecha"
+msgstr ""
+
+msgid "Centrado"
+msgstr ""
+
+msgid ""
+"Secciones de la portada. Si queda vacío, se muestra la portada "
+"predeterminada."
+msgstr ""
+
+msgid "PyVE Home Page"
+msgstr ""
+
+msgid "PyVE Home Pages"
+msgstr ""
+
+msgid "PyVE Blog Page"
+msgstr ""
+
+msgid "PyVE Blog Pages"
+msgstr ""
+
+msgid "Fecha de publicación."
+msgstr ""
+
+msgid "Imagen destacada opcional para el post."
+msgstr ""
+
+msgid "PyVE Blog Post"
+msgstr ""
+
+msgid "PyVE Blog Posts"
+msgstr ""
+
+msgid "Acerca de"
+msgstr ""
+
+msgid "Código de conducta"
+msgstr ""
+
+msgid "Cómo contribuir"
+msgstr ""
+
+msgid "Gobernanza"
+msgstr ""
+
+msgid "Eventos"
+msgstr ""
+
+msgid "Organizadores"
+msgstr ""
+
+msgid "Recursos"
+msgstr ""
+
+msgid "Blog"
+msgstr ""
+
+#, fuzzy
+#| msgid ""
+#| "Estamos construyendo algo increíble para la comunidad Pythonista en "
+#| "Venezuela."
+msgid ""
+"Noticias, tutoriales y artículos sobre la comunidad Python en Venezuela."
+msgstr ""
+"Estamos construyendo algo increíble para la comunidad Pythonista en "
+"Venezuela."
+
+msgid "Todavía no hay artículos publicados. Vuelve pronto."
+msgstr ""
+
+msgid "Volver al blog"
+msgstr ""
+
+msgid "Del blog"
+msgstr ""
+
+msgid "Lo que la comunidad ha publicado"
+msgstr ""
+
+msgid "Leer el blog"
+msgstr ""
+
+msgid ""
+"Todavía no hay artículos destacados. El blog está en pie: vuelve pronto."
+msgstr ""
+
 msgid "Video animado del logo de Python Venezuela"
 msgstr "Video animado del logo de Python Venezuela"
 
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:104
 msgid "Tu navegador no soporta el elemento de video."
 msgstr "Tu navegador no soporta el elemento de video."
 
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:109
-msgid ""
-"Estamos construyendo algo increíble para la comunidad Pythonista en "
-"Venezuela."
+msgid "Únete a la lista"
 msgstr ""
-"Estamos construyendo algo increíble para la comunidad Pythonista en "
-"Venezuela."
 
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:114
-msgid "¡Mantente Informado!"
-msgstr "¡Mantente Informado!"
-
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:115
-msgid ""
-"Únete a nuestra lista de espera y sé el primero en enterarte de nuestras "
-"novedades y eventos."
+msgid "Ver encuentros"
 msgstr ""
-"Únete a nuestra lista de espera y sé el primero en enterarte de nuestras "
-"novedades y eventos."
 
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:137
+msgid "Escribir a la comunidad"
+msgstr ""
+
+msgid "Comunidad en marcha"
+msgstr ""
+
+#, fuzzy
+#| msgid "Python Venezuela - Próximamente"
+msgid "Python Venezuela sigue adelante"
+msgstr "Python Venezuela - Próximamente"
+
+msgid ""
+"La comunidad pythonista venezolana está viva. Nos reunimos, compartimos lo "
+"que vamos aprendiendo y armamos proyectos juntos, aquí y en la diáspora."
+msgstr ""
+
+msgid "Lo que sigue"
+msgstr ""
+
+msgid "Lo que estamos moviendo"
+msgstr ""
+
+msgid ""
+"Esto no es una página de espera. Es el sitio de una comunidad que sigue "
+"trabajando."
+msgstr ""
+
+msgid "Encuentros"
+msgstr ""
+
+msgid ""
+"Charlas, talleres y espacios para vernos, aunque estemos en ciudades "
+"distintas."
+msgstr ""
+
+msgid "Aprendizaje en público"
+msgstr ""
+
+msgid ""
+"Artículos y notas para que lo que una persona aprende le sirva a las demás."
+msgstr ""
+
+msgid "Proyectos con sentido"
+msgstr ""
+
+msgid "Ideas que atienden problemas reales, con Python como herramienta."
+msgstr ""
+
+msgid "Una casa cuidada"
+msgstr ""
+
+msgid ""
+"Acuerdos claros para participar y puertas abiertas para quien quiera sumar."
+msgstr ""
+
+msgid "Sin fronteras"
+msgstr ""
+
+msgid ""
+"Python Venezuela es de quien participa: de quien vive en el país y de quien "
+"se fue, de quien está empezando y de quien lleva años en el oficio."
+msgstr ""
+
+msgid "Hablamos en español y en inglés"
+msgstr ""
+
+msgid "Abierta"
+msgstr ""
+
+msgid "La lista sigue recibiendo gente"
+msgstr ""
+
+msgid "En marcha"
+msgstr ""
+
+msgid "Blog, encuentros y convocatorias"
+msgstr ""
+
+msgid "Diáspora"
+msgstr ""
+
+msgid "También la hacemos desde fuera"
+msgstr ""
+
+msgid "Calendario"
+msgstr ""
+
+msgid ""
+"El calendario va a tener su página. Mientras tanto, avisamos la próxima "
+"fecha por la lista y por el blog."
+msgstr ""
+
+msgid "Próxima fecha por anunciar"
+msgstr ""
+
+msgid "Calendario en preparación"
+msgstr ""
+
+msgid "En línea, y presenciales cuando se pueda"
+msgstr ""
+
+msgid "Te avisamos por la lista y por el blog."
+msgstr ""
+
+msgid "Leer artículo"
+msgstr ""
+
+msgid "Súmate a la lista"
+msgstr ""
+
+msgid ""
+"Deja tu nombre y tu correo. Avisamos de encuentros, convocatorias y "
+"novedades."
+msgstr ""
+
 #, fuzzy
 #| msgid "Quiero participar"
 msgid "Quiero Participar"
 msgstr "Quiero participar"
 
-#: pyve_web/pyve_site/templates/pyve_site/home_page.html:144
 #, fuzzy
 #| msgid "Síguenos y Contáctanos:"
 msgid "Síguenos y Contáctanos"
 msgstr "Síguenos y Contáctanos:"
 
-#: pyve_web/pyve_subscribers/admin.py:21
+msgid "Correo"
+msgstr ""
+
+msgid "Python Venezuela - Comunidad Venezolana de Pythonistas"
+msgstr ""
+
+msgid ""
+"Comunidad de Python en Venezuela. Únete para aprender, compartir y crecer "
+"con la tecnología Python en nuestro país."
+msgstr ""
+"Comunidad de Python en Venezuela. Únete para aprender, compartir y crecer "
+"con la tecnología Python en nuestro país."
+
+msgid "Panel de Administración de PyVE"
+msgstr ""
+
 msgid "Enviar email de bienvenida"
 msgstr "Enviar correo de bienvenida"
 
-#: pyve_web/pyve_subscribers/forms.py:12 pyve_web/pyve_subscribers/forms.py:17
+#, fuzzy
+#| msgid "Enviar email de bienvenida"
+msgid "Enviar email de verificación"
+msgstr "Enviar correo de bienvenida"
+
+msgid "Enviar notificación de nuevo suscriptor al administrador"
+msgstr ""
+
 msgid "Nombre"
 msgstr "Nombre"
 
-#: pyve_web/pyve_subscribers/forms.py:13 pyve_web/pyve_subscribers/forms.py:18
 msgid "Apellido"
 msgstr "Apellido"
 
-#: pyve_web/pyve_subscribers/forms.py:14 pyve_web/pyve_subscribers/forms.py:19
 msgid "Correo Electrónico"
 msgstr "Correo Electrónico"
 
-#: pyve_web/pyve_subscribers/models.py:49
-msgid "[PyVE] Verifica tu correo electrónico"
+msgid "País"
+msgstr ""
+
+#, fuzzy
+#| msgid "Verificar Correo"
+msgid "Verificado"
+msgstr "Verificar Correo"
+
+msgid "Activo"
+msgstr ""
+
+msgid "Origen del suscriptor"
+msgstr ""
+
+msgid "Fecha de creación"
+msgstr ""
+
+msgid "Fecha de actualización"
+msgstr ""
+
+msgid "Datos adicionales"
+msgstr ""
+
+msgid "Suscriptor PyVE"
+msgstr ""
+
+msgid "Suscriptores PyVE"
+msgstr ""
+
+#, fuzzy
+#| msgid "[PyVE] Verifica tu correo electrónico"
+msgid "Verifica tu correo electrónico"
 msgstr "[PyVE] Verifica tu correo electrónico"
 
-#: pyve_web/pyve_subscribers/models.py:62
-msgid "[PyVE] ¡Bienvenido a Python Venezuela!"
-msgstr "[PyVE] ¡Bienvenido a Python Venezuela!"
+msgid "¡Bienvenido a Python Venezuela!"
+msgstr "¡Bienvenido a Python Venezuela!"
 
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.html:11
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.txt:2
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.html:11
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.txt:2
+msgid "Nuevo Suscriptor"
+msgstr ""
+
+msgid "Nuevo subscriptor de python.org.ve!"
+msgstr ""
+
+#, fuzzy
+#| msgid "Nombre"
+msgid "Nombre:"
+msgstr "Nombre"
+
+#, fuzzy
+#| msgid "Apellido"
+msgid "Apellido:"
+msgstr "Apellido"
+
+msgid "Email:"
+msgstr ""
+
+msgid "País:"
+msgstr ""
+
+msgid "Origen:"
+msgstr ""
+
 #, python-format
 msgid "Hola %(name)s,"
 msgstr "Hola %(name)s,"
 
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.html:12
 msgid ""
 "Gracias por registrarte en Python Venezuela. Por favor, haz clic en el botón "
 "de abajo para verificar tu correo electrónico:"
@@ -111,36 +435,23 @@ msgstr ""
 "Gracias por registrarte en Python Venezuela. Por favor, haz clic en el botón "
 "de abajo para verificar tu correo electrónico:"
 
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.html:13
 msgid "Verificar Correo"
 msgstr "Verificar Correo"
 
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.html:14
 msgid ""
 "Si el botón no funciona, copia y pega el siguiente enlace en tu navegador:"
 msgstr ""
 "Si el botón no funciona, copia y pega el siguiente enlace en tu navegador:"
 
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.html:16
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.txt:8
 msgid "Si no te registraste en nuestro sitio, puedes ignorar este correo."
 msgstr "Si no te registraste en nuestro sitio, puedes ignorar este correo."
 
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.html:17
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.txt:10
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.html:15
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.txt:8
 msgid "¡Saludos!"
 msgstr "¡Saludos!"
 
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.html:18
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.txt:11
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.html:16
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.txt:9
 msgid "El equipo de Python Venezuela"
 msgstr "El equipo de Python Venezuela"
 
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/verification_email.txt:4
 msgid ""
 "Gracias por registrarte en Python Venezuela. Por favor, haz clic en el "
 "siguiente enlace para verificar tu correo electrónico:"
@@ -148,15 +459,9 @@ msgstr ""
 "Gracias por registrarte en Python Venezuela. Por favor, haz clic en el "
 "siguiente enlace para verificar tu correo electrónico:"
 
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.html:12
-msgid "¡Bienvenido a Python Venezuela!"
-msgstr "¡Bienvenido a Python Venezuela!"
-
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.html:13
 msgid "Tu correo electrónico ha sido verificado con éxito."
 msgstr "Tu correo electrónico ha sido verificado con éxito."
 
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.html:14
 msgid ""
 "Estamos muy emocionados de tenerte en nuestra comunidad. Te mantendremos "
 "informado sobre nuestras próximas actividades, eventos y lanzamientos."
@@ -164,11 +469,9 @@ msgstr ""
 "Estamos muy emocionados de tenerte en nuestra comunidad. Te mantendremos "
 "informado sobre nuestras próximas actividades, eventos y lanzamientos."
 
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.txt:4
 msgid "¡Tu correo electrónico ha sido verificado con éxito!"
 msgstr "¡Tu correo electrónico ha sido verificado con éxito!"
 
-#: pyve_web/pyve_subscribers/templates/pyve_subscribers/email/welcome_email.txt:6
 msgid ""
 "Bienvenido oficialmente a la comunidad de Python Venezuela. Te mantendremos "
 "informado sobre nuestras próximas actividades y lanzamientos."
@@ -176,7 +479,6 @@ msgstr ""
 "Bienvenido oficialmente a la comunidad de Python Venezuela. Te mantendremos "
 "informado sobre nuestras próximas actividades y lanzamientos."
 
-#: pyve_web/pyve_subscribers/views.py:25 pyve_web/pyve_subscribers/views.py:54
 msgid ""
 "¡Gracias por registrarte! Por favor, revisa tu correo para verificar tu "
 "cuenta."
@@ -184,25 +486,79 @@ msgstr ""
 "¡Gracias por registrarte! Por favor, revisa tu correo para verificar tu "
 "cuenta."
 
-#: pyve_web/pyve_subscribers/views.py:27 pyve_web/pyve_subscribers/views.py:56
 msgid "Tus datos han sido actualizados. ¡Gracias por seguir con nosotros!"
 msgstr "Tus datos han sido actualizados. ¡Gracias por seguir con nosotros!"
 
-#: pyve_web/pyve_subscribers/views.py:58 pyve_web/pyve_subscribers/views.py:60
 msgid "Hubo un error en el formulario. Por favor, revisa los datos."
 msgstr "Hubo un error en el formulario. Por favor, revisa los datos."
 
-#: pyve_web/pyve_subscribers/views.py:74
 msgid "¡Tu correo ha sido verificado! Bienvenido a Python Venezuela."
 msgstr "¡Tu correo ha sido verificado! Bienvenido a Python Venezuela."
 
-#: pyve_web/pyve_subscribers/views.py:76
 msgid "Tu correo ya ha sido verificado anteriormente."
 msgstr "Tu correo ya ha sido verificado anteriormente."
 
-#: pyve_web/pyve_subscribers/views.py:78
 msgid "El enlace de verificación es inválido o ha expirado."
 msgstr "El enlace de verificación es inválido o ha expirado."
+
+msgid "No encontramos esta página"
+msgstr ""
+
+msgid "El enlace no llega a ninguna página publicada. Puedes volver al inicio."
+msgstr ""
+
+msgid "Volver al inicio"
+msgstr ""
+
+msgid "Algo salió mal"
+msgstr ""
+
+msgid ""
+"Tuvimos un problema al abrir esta página. Inténtalo de nuevo en un momento."
+msgstr ""
+
+msgid "Saltar al contenido"
+msgstr ""
+
+msgid "Ver detalle"
+msgstr ""
+
+msgid "Código, comunidad y oficio. En Venezuela y en la diáspora."
+msgstr ""
+
+msgid "Comunidad"
+msgstr ""
+
+msgid "Sitio"
+msgstr ""
+
+msgid "Inicio"
+msgstr ""
+
+msgid "Contacto"
+msgstr ""
+
+msgid "Idioma"
+msgstr ""
+
+msgid "Menú"
+msgstr ""
+
+msgid "Secciones"
+msgstr ""
+
+#~ msgid "¡Mantente Informado!"
+#~ msgstr "¡Mantente Informado!"
+
+#~ msgid ""
+#~ "Únete a nuestra lista de espera y sé el primero en enterarte de nuestras "
+#~ "novedades y eventos."
+#~ msgstr ""
+#~ "Únete a nuestra lista de espera y sé el primero en enterarte de nuestras "
+#~ "novedades y eventos."
+
+#~ msgid "[PyVE] ¡Bienvenido a Python Venezuela!"
+#~ msgstr "[PyVE] ¡Bienvenido a Python Venezuela!"
 
 #~ msgid "Python Venezuela Logo"
 #~ msgstr "Logo de Python Venezuela"

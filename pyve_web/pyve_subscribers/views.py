@@ -33,7 +33,7 @@ def subscriber_new(request):
             else:
                 messages.success(request, _('Tus datos han sido actualizados. ¡Gracias por seguir con nosotros!'))
         else:
-            # Check if it's just a duplicate email error
+            # A ver si el único problema es que el correo ya estaba.
             email_errors = form.errors.get('email', [])
 
             is_duplicate = False

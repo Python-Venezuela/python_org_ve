@@ -1,3 +1,3 @@
 from django.contrib import admin
 
-# Register your models here.
+# Aquí se registran los modelos en el admin.

@@ -1,6 +1,6 @@
 [project]
 name = "python-venezuela"
-version = "0.2.0"
+version = "0.7.0"
 description = "Add your description here"
 requires-python = ">=3.14"
 dependencies = [
@@ -11,7 +11,6 @@ web = [
     "django>=6.0.1",
     "wagtail>=7.2.1",
     "django-debug-toolbar>=6.1.0",
-    "django-bootstrap5>=26.1",
     "django-storages[s3]>=1.14.6",
     "dj-database-url>=3.1.0",
     "psycopg[binary,pool]>=3.3.2",
@@ -23,6 +22,7 @@ web = [
 
 [tool.setuptools]
 py-modules = ["entrypoints"]
+packages = ["pyve_cicd"]
 
 [build-system]
 requires = ["setuptools>=61.0"]
@@ -42,3 +42,6 @@ run_wsgi_server = "entrypoints:cli_run_wsgi_server"
 run_wsgi_server_docker = "entrypoints:cli_run_wsgi_server_docker"
 run_granian_wsgi_server = "entrypoints:cli_run_granian_wsgi_server"
 run_granian_wsgi_server_docker = "entrypoints:cli_run_granian_wsgi_server_docker"
+run_release = "entrypoints:cli_run_release"
+run_healthcheck = "entrypoints:cli_run_healthcheck"
+run_fly_deploy = "pyve_cicd.flyio:cli_run_fly_deploy"

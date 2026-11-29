@@ -1,0 +1,92 @@
+# Despliega una app de Fly con `uv run run_fly_deploy`.
+# Un push a cualquier rama dispara el workflow. El job solo sigue en dev.
+# A mano, development exige la rama dev y production exige master.
+# Un push nunca despliega producción.
+# collectstatic corre en el release solo si collect_static viene marcado.
+# En un push esa bandera queda en false.
+# Cada entorno trae sus secretos y variables, incluidos los CICD_.
+# No hace commits ni cambia autores. No hay script de bash.
+
+name: Deploy Fly
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: App de Fly
+        type: choice
+        required: true
+        default: development
+        options:
+          - development
+          - production
+      collect_static:
+        description: Correr collectstatic en el release
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fly-deploy-${{ github.event_name == 'workflow_dispatch' && inputs.target || 'development' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/dev') ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'development' && github.ref == 'refs/heads/dev') ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'production' && github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' && 'production' || 'development' }}
+      url: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' && 'https://www.python.org.ve' || 'https://dev.python.org.ve' }}
+    env:
+      FLY_DEPLOY_TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'development' }}
+      CICD_FLY_API_TOKEN: ${{ secrets.CICD_FLY_API_TOKEN }}
+      DJANGO_SETTINGS_MODULE: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'production' && 'pyve_web.settings.prod' || 'pyve_web.settings.dev' }}
+      DJANGO_DEBUG: ${{ vars.DJANGO_DEBUG || secrets.DJANGO_DEBUG || 'false' }}
+      CICD_PYVE_FROM_EMAIL: ${{ secrets.CICD_PYVE_FROM_EMAIL || vars.CICD_PYVE_FROM_EMAIL }}
+      CICD_EMAIL_HOST: ${{ secrets.CICD_EMAIL_HOST || vars.CICD_EMAIL_HOST }}
+      CICD_EMAIL_PORT: ${{ secrets.CICD_EMAIL_PORT || vars.CICD_EMAIL_PORT }}
+      CICD_EMAIL_HOST_USER: ${{ secrets.CICD_EMAIL_HOST_USER || vars.CICD_EMAIL_HOST_USER }}
+      CICD_EMAIL_HOST_PASSWORD: ${{ secrets.CICD_EMAIL_HOST_PASSWORD || vars.CICD_EMAIL_HOST_PASSWORD }}
+      CICD_DJANGO_ADMIN_URL_PATH: ${{ secrets.CICD_DJANGO_ADMIN_URL_PATH || vars.CICD_DJANGO_ADMIN_URL_PATH }}
+      CICD_WAGTAIL_ADMIN_URL_PATH: ${{ secrets.CICD_WAGTAIL_ADMIN_URL_PATH || vars.CICD_WAGTAIL_ADMIN_URL_PATH }}
+      DEV_SECRET_KEY: ${{ secrets.DEV_SECRET_KEY || vars.DEV_SECRET_KEY }}
+      DEV_DATABASE_URL: ${{ secrets.DEV_DATABASE_URL || vars.DEV_DATABASE_URL }}
+      DEV_AWS_BUCKET: ${{ secrets.DEV_AWS_BUCKET || vars.DEV_AWS_BUCKET }}
+      DEV_AWS_ACCESS_KEY_ID: ${{ secrets.DEV_AWS_ACCESS_KEY_ID || vars.DEV_AWS_ACCESS_KEY_ID }}
+      DEV_AWS_SECRET_ACCESS_KEY: ${{ secrets.DEV_AWS_SECRET_ACCESS_KEY || vars.DEV_AWS_SECRET_ACCESS_KEY }}
+      DEV_AWS_ENDPOINT_URL: ${{ secrets.DEV_AWS_ENDPOINT_URL || vars.DEV_AWS_ENDPOINT_URL }}
+      DEV_BASIC_AUTH_USER: ${{ secrets.DEV_BASIC_AUTH_USER || vars.DEV_BASIC_AUTH_USER }}
+      DEV_BASIC_AUTH_PASSWORD: ${{ secrets.DEV_BASIC_AUTH_PASSWORD || vars.DEV_BASIC_AUTH_PASSWORD }}
+      PROD_SECRET_KEY: ${{ secrets.PROD_SECRET_KEY || vars.PROD_SECRET_KEY }}
+      PROD_DATABASE_URL: ${{ secrets.PROD_DATABASE_URL || vars.PROD_DATABASE_URL }}
+      PROD_AWS_BUCKET: ${{ secrets.PROD_AWS_BUCKET || vars.PROD_AWS_BUCKET }}
+      PROD_AWS_ACCESS_KEY_ID: ${{ secrets.PROD_AWS_ACCESS_KEY_ID || vars.PROD_AWS_ACCESS_KEY_ID }}
+      PROD_AWS_SECRET_ACCESS_KEY: ${{ secrets.PROD_AWS_SECRET_ACCESS_KEY || vars.PROD_AWS_SECRET_ACCESS_KEY }}
+      PROD_AWS_ENDPOINT_URL: ${{ secrets.PROD_AWS_ENDPOINT_URL || vars.PROD_AWS_ENDPOINT_URL }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: '3.14'
+
+      - name: Migrate and collect static
+        env:
+          CICD_COLLECT_STATIC: ${{ inputs.collect_static || 'false' }}
+        run: uv run run_release
+
+      - name: Install flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy
+        run: uv run run_fly_deploy

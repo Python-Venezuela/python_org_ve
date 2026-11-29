@@ -1,0 +1,7 @@
+{% if block.block_type == "content" %}
+    {% for child in block.value %}
+        {% include "pyve_site/includes/blog_piece.html" with child=child %}
+    {% endfor %}
+{% else %}
+    {% include "pyve_site/includes/blog_piece.html" with child=block %}
+{% endif %}
