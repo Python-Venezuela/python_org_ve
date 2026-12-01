@@ -106,10 +106,18 @@ class LegacyPageTests(TestCase):
         return page
 
     def test_menu_omits_legado_until_the_page_is_published(self) -> None:
-        """Sin la página publicada, Comunidad no inventa un enlace a Legado."""
+        """Sin la página publicada, Comunidad no inventa un enlace a Legado.
+
+        La convocatoria de la portada sí nombra /legado/. El menú no.
+        """
         response = self.client.get(path='/')
-        self.assertNotContains(response, 'href="/legado/"')
-        self.assertNotContains(response, '>Legado<')
+        html = response.content.decode()
+        navigation = html.split('id="site-nav-panel"', 1)[1].split('</nav>', 1)[0]
+        community = html.split('<h2>Comunidad</h2>', 1)[1].split('<h2>', 1)[0]
+        self.assertNotIn('href="/legado/"', navigation)
+        self.assertNotIn('>Legado<', navigation)
+        self.assertNotIn('href="/legado/"', community)
+        self.assertIn('href="/legado/"', html)
 
     def test_published_page_is_linked_from_the_nav_and_the_footer(self) -> None:
         """Con la página en vivo, el menú y el pie usan su título y su URL."""

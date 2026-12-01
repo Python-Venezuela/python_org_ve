@@ -60,7 +60,13 @@ class PageSEO:
         return self.page.title
 
     def description(self) -> str:
-        """Elige la descripción editorial o, si no hay, una según el tipo de página."""
+        """Elige la descripción editorial o, si no hay, una según el tipo de página.
+
+        La portada usa la frase de la convocatoria. Una descripción vieja
+        guardada en Wagtail no puede volver a salir en buscadores.
+        """
+        if isinstance(self.page, PyVEHomePageModel):
+            return _('Estamos reconstruyendo Python Venezuela. Entra al grupo de WhatsApp o apúntate a la lista.')
         if self.page.search_description:
             return self.page.search_description
         if isinstance(self.page, PyVEBlogPostPageModel) and self.page.excerpt:

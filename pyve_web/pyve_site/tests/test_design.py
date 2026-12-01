@@ -123,31 +123,83 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='bg-flag-yellow')
 
     def test_home_page_offers_the_whatsapp_group(self) -> None:
-        """La portada invita al grupo de WhatsApp, en español y en inglés."""
+        """WhatsApp y la lista son los dos llamados, y WhatsApp va primero."""
         response = self.client.get(path='/')
+        html = response.content.decode()
         escaped = WHATSAPP_GROUP_URL.replace('&', '&amp;')
-        self.assertContains(response=response, text=f'href="{escaped}"')
+        whatsapp = f'href="{escaped}"'
+        self.assertIn(whatsapp, html)
+        self.assertLess(html.index(whatsapp), html.index('href="#lista"'))
         self.assertContains(response=response, text='target="_blank"')
         self.assertContains(response=response, text='rel="noopener noreferrer"')
         self.assertContains(response=response, text='Únete al grupo de WhatsApp')
+        self.assertContains(response=response, text='Apúntate a la lista')
+        self.assertContains(response=response, text='class="btn btn-primary" href="#lista"')
         self.assertContains(response=response, text='bg-warning')
         self.assertContains(response=response, text='text-warning-foreground')
+        self.assertContains(response=response, text='snake-mark')
         english = self.client.get(path='/en/')
         self.assertContains(response=english, text='Join the WhatsApp group')
+        self.assertContains(response=english, text='Sign up for the list')
         self.assertContains(response=english, text=f'href="{escaped}"')
 
-    def test_empty_home_says_the_community_is_alive(self) -> None:
-        """Sin contenido en el stream, la página igual invita a la gente a entrar."""
+    def test_home_is_a_call_to_join(self) -> None:
+        """La portada dice la convocatoria y no el texto de una comunidad ya en marcha."""
         response = self.client.get(path='/')
-        self.assertContains(response=response, text='Python Venezuela sigue adelante')
-        self.assertContains(response=response, text='animate__fadeIn')
-        self.assertContains(response=response, text='data-aos="fade-up"')
-        self.assertNotContains(response=response, text='unpkg.com')
-        self.assertNotContains(response=response, text='cdnjs.cloudflare.com')
-        self.assertContains(response=response, text='La comunidad pythonista venezolana está viva')
+        self.assertContains(response=response, text='Estamos reconstruyendo Python Venezuela')
+        self.assertContains(response=response, text='Convocatoria')
+        self.assertContains(response=response, text='pyve_web/brand/seal-navy.svg')
+        self.assertContains(response=response, text='pyve_web/brand/seal-white.svg')
+        self.assertContains(response=response, text='alt="Sello de Python Venezuela"')
+        self.assertContains(response=response, text='width="256"')
+        self.assertContains(response=response, text='height="256"')
+        self.assertContains(response=response, text='class="hero-seal" data-aos="fade-up"')
+        self.assertContains(
+            response=response,
+            text='Entra al grupo de WhatsApp y apúntate a la lista.',
+        )
+        self.assertNotContains(response=response, text='estructura formal')
+        self.assertNotContains(response=response, text='Si prefieres avisos por correo')
+        self.assertContains(response=response, text='Qué está pasando')
+        self.assertContains(response=response, text='Cómo sumarte')
+        self.assertContains(response=response, text='De dónde viene esto')
+        self.assertContains(response=response, text='href="/legado/"')
+        self.assertContains(response=response, text='Ver el legado de PyVE')
+        self.assertContains(response=response, text='Preguntas frecuentes')
+        self.assertContains(response=response, text='¿Ya hay una fundación o un comité?')
+        self.assertContains(response=response, text='Súmate')
+        self.assertContains(response=response, text='admin@python.org.ve')
+        self.assertContains(response=response, text='id="lista"')
         self.assertContains(response=response, text='name="email"')
         self.assertContains(response=response, text='field-control')
         self.assertContains(response=response, text='value="home-page"')
+        self.assertContains(
+            response=response,
+            text='Usamos tu correo solo para avisos de la comunidad. Puedes salir de la lista cuando quieras.',
+        )
+        self.assertContains(response=response, text='animate__fadeIn')
+        self.assertContains(response=response, text='data-aos="fade-up"')
+        self.assertNotContains(response=response, text='Del blog')
+        self.assertNotContains(response=response, text='Hay quienes estuvieron en esa primera etapa')
+        for retired in (
+            'Python Venezuela sigue adelante',
+            'La comunidad pythonista venezolana está viva',
+            'Esto no es una página de espera',
+            'Próxima fecha por anunciar',
+            'Calendario en preparación',
+            'Ver encuentros',
+            'Escribir a la comunidad',
+            'Comunidad en marcha',
+            'Blog, encuentros y convocatorias',
+            'Quiero Participar',
+            'Lo que la comunidad ha publicado',
+            'El blog está en pie',
+            'href="/gobernanza/"',
+            'href="/organizadores/"',
+        ):
+            self.assertNotContains(response=response, text=retired)
+        self.assertNotContains(response=response, text='unpkg.com')
+        self.assertNotContains(response=response, text='cdnjs.cloudflare.com')
         self.assertContains(response=response, text='Inicio')
         self.assertNotContains(response=response, text='href="/codigo-de-conducta/"')
         self.assertNotContains(response=response, text='guacamaya_video.mp4')
@@ -160,29 +212,17 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='/static/pyve_web/bundle/assets/pyve.js')
         self.assertNotContains(response=response, text='/static/pyve_web/css/pyve_web.css')
 
-    def test_streamfield_blocks_replace_the_fallback_copy(self) -> None:
-        """Las secciones armadas en el editor se pintan, y el texto de espera se queda afuera."""
+    def test_saved_home_body_cannot_bring_the_old_copy_back(self) -> None:
+        """Un stream guardado en Wagtail no reemplaza la convocatoria."""
         self.home.body = [
             (
                 'hero',
                 {
-                    'eyebrow': 'En marcha',
-                    'title': 'Un título del bloque',
-                    'text': 'Texto del bloque hero.',
+                    'eyebrow': 'Comunidad en marcha',
+                    'title': 'Python Venezuela sigue adelante',
+                    'text': 'La comunidad pythonista venezolana está viva.',
                     'anchor': 'arriba',
-                    'links': [{'label': 'Ir al blog', 'url': '/blog/'}],
-                },
-            ),
-            (
-                'feature_grid',
-                {
-                    'eyebrow': 'Frentes',
-                    'title': 'Lo que el bloque lista',
-                    'intro': 'Introducción del bloque.',
-                    'anchor': 'frentes',
-                    'features': [
-                        {'title': 'Charlas', 'text': 'Nos vemos.', 'href': '/blog/', 'href_label': 'Ver notas'},
-                    ],
+                    'links': [{'label': 'Ver encuentros', 'url': '#encuentros'}],
                 },
             ),
             (
@@ -190,44 +230,35 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
                 {
                     'eyebrow': '',
                     'title': 'Cifras del bloque',
-                    'text': 'Una nota del bloque.',
+                    'text': 'Esto no es una página de espera.',
                     'anchor': '',
-                    'stats': [{'value': '2', 'label': 'Idiomas', 'detail': 'ES y EN'}],
-                },
-            ),
-            (
-                'rich_text',
-                {
-                    'eyebrow': '',
-                    'title': 'Nota del bloque',
-                    'body': '<p>Párrafo del bloque de texto.</p>',
-                    'anchor': 'nota',
+                    'stats': [{'value': 'En marcha', 'label': 'Blog, encuentros y convocatorias', 'detail': ''}],
                 },
             ),
             (
                 'call_to_action',
                 {
                     'eyebrow': '',
-                    'title': 'Súmate desde el bloque',
-                    'text': 'El bloque invita.',
-                    'button_label': 'Ver la lista',
-                    'button_url': '#participar',
+                    'title': 'Próxima fecha por anunciar',
+                    'text': 'Calendario en preparación',
+                    'button_label': 'Escribir a la comunidad',
+                    'button_url': 'mailto:admin@python.org.ve',
                     'anchor': '',
                 },
             ),
         ]
+        self.home.search_description = 'Comunidad de Python en Venezuela. Únete para aprender.'
         self.home.save()
 
         response = self.client.get(path='/')
-        self.assertContains(response=response, text='Un título del bloque')
-        self.assertContains(response=response, text='Lo que el bloque lista')
-        self.assertContains(response=response, text='Charlas')
-        self.assertContains(response=response, text='Cifras del bloque')
-        self.assertContains(response=response, text='Párrafo del bloque de texto.')
-        self.assertContains(response=response, text='Súmate desde el bloque')
-        self.assertContains(response=response, text='href="#participar"')
-        self.assertContains(response=response, text='id="participar"')
+        self.assertContains(response=response, text='Estamos reconstruyendo Python Venezuela')
+        self.assertContains(
+            response=response,
+            text='Estamos reconstruyendo Python Venezuela. Entra al grupo de WhatsApp o apúntate a la lista.',
+        )
         self.assertNotContains(response=response, text='Python Venezuela sigue adelante')
+        self.assertNotContains(response=response, text='Cifras del bloque')
+        self.assertNotContains(response=response, text='Próxima fecha por anunciar')
         self.assertNotContains(response=response, text='autoplay')
 
     def test_published_hub_page_joins_the_community_menu(self) -> None:
@@ -293,6 +324,26 @@ class BlogDesignTests(PublicSiteMixIn, TestCase):
         html = response.content.decode()
         self.assertLess(html.index('Nuevo'), html.index('Viejo'))
         self.assertContains(response=response, text='Noticias, tutoriales y artículos')
+
+    def test_home_lists_published_notes_and_skips_the_strip_when_there_are_none(self) -> None:
+        """Del blog sale solo cuando hay una nota publicada y destacada."""
+        empty = self.client.get(path='/')
+        self.assertNotContains(response=empty, text='Algunas notas recientes')
+        self.post = self.blog.add_child(
+            instance=PyVEBlogPostPageModel(
+                title='Una nota reciente',
+                slug='una-nota-reciente',
+                publish_date=date(2026, 9, 11),
+                featured=True,
+            )
+        )
+        response = self.client.get(path='/')
+        self.assertContains(response=response, text='Del blog')
+        self.assertContains(response=response, text='Algunas notas recientes, para quien quiera leer con más calma.')
+        self.assertContains(response=response, text='Ir al blog')
+        self.assertContains(response=response, text='Una nota reciente')
+        self.assertNotContains(response=response, text='Lo que la comunidad ha publicado')
+        self.assertNotContains(response=response, text='El blog está en pie')
 
     def test_post_body_renders_heading_quote_and_list(self) -> None:
         """La plantilla del artículo le pone estilo al stream que ya existe, no al marcado de fábrica."""

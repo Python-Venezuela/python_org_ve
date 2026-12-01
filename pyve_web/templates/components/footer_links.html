@@ -1,4 +1,4 @@
-{% load i18n navigation_tags %}
+{% load i18n navigation_tags site_tags %}
 {% site_menu as menu %}
 <div>
     <h2>{% trans "Comunidad" %}</h2>
@@ -13,7 +13,9 @@
     <ul>
         <li><a href="{{ menu.home_url }}" {% if menu.home_current %}aria-current="page"{% endif %}>{% trans "Inicio" %}</a></li>
         <li><a href="{{ menu.blog_url }}" {% if menu.blog_current %}aria-current="page"{% endif %}>{% trans "Blog" %}</a></li>
-        <li><a href="{{ menu.home_url }}#participar">{% trans "Únete a la lista" %}</a></li>
+        {% whatsapp_group_url as whatsapp_url %}
+        <li><a href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer">{% trans "Únete al grupo de WhatsApp" %}</a></li>
+        <li><a href="{{ menu.home_url }}#lista">{% trans "Apúntate a la lista" %}</a></li>
     </ul>
 </div>
 <div>
