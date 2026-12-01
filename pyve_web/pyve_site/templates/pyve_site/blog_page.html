@@ -4,15 +4,18 @@
 {% block content %}
     <div class="mx-auto w-full max-w-6xl px-5 py-16">
         <header class="section-header">
-            <p class="eyebrow">Python Venezuela</p>
+            <p class="eyebrow text-info">Python Venezuela</p>
             <h1 class="page-title animate__animated animate__fadeIn animate__faster">{% trans "Blog" %}</h1>
-            <p class="section-intro">{% trans "Noticias, tutoriales y artículos sobre la comunidad Python en Venezuela." %}</p>
+            <p class="section-intro text-muted">{% trans "Noticias, tutoriales y artículos sobre la comunidad Python en Venezuela." %}</p>
         </header>
         <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-aos="fade-up">
             {% for post in page.get_posts %}
                 {% include "pyve_site/includes/post_card.html" with post=post heading_level="h2" %}
             {% empty %}
-                <p class="empty-note">{% trans "Todavía no hay artículos publicados. Vuelve pronto." %}</p>
+                <div class="empty-state">
+                    {% include "components/snake.html" %}
+                    <p class="empty-note">{% trans "Todavía no hay artículos publicados. Vuelve pronto." %}</p>
+                </div>
             {% endfor %}
         </div>
     </div>

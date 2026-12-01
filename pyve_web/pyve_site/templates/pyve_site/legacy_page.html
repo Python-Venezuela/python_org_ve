@@ -14,7 +14,7 @@
 <section class="hero">
     <div class="mx-auto w-full max-w-6xl px-5 animate__animated animate__fadeIn animate__faster">
         <span class="flag-rule" aria-hidden="true"></span>
-        <p class="eyebrow">{{ legado_eyebrow }}</p>
+        <p class="eyebrow text-info">{{ legado_eyebrow }}</p>
         <h1 class="page-title">{{ page.title }}</h1>
         <nav class="legacy-jump" aria-label="{% trans 'Secciones' %}">
             <a class="nav-link" href="#introduccion">{{ intro_title }}</a>
@@ -45,10 +45,10 @@
             {% include "components/section_header.html" with title=interviews_title intro=page.catalog.interviews_note %}
             <div class="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {% for interview in page.catalog.interviews %}
-                    <article class="card" id="entrevista-{{ interview.video_id }}">
+                    <article class="card bg-surface border border-divider" id="entrevista-{{ interview.video_id }}">
                         <p class="card-kicker">2018</p>
                         <h3>{{ interview.name }}</h3>
-                        <div class="legacy-frame">
+                        <div class="legacy-frame bg-brand-navy">
                             <iframe
                                 src="{{ interview.embed_url }}"
                                 title="{{ interview.frame_title }}"
@@ -66,7 +66,7 @@
                         {% if interview.sources %}
                             <div class="legacy-sources">
                                 {% for source in interview.sources %}
-                                    <a class="btn btn-quiet" href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
+                                    <a class="btn btn-quiet text-info" href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
                                 {% endfor %}
                             </div>
                         {% endif %}
@@ -82,7 +82,7 @@
             {% include "components/section_header.html" with title=events_title intro=page.catalog.events_note %}
             <div class="legacy-timeline">
                 {% for event in page.catalog.events %}
-                    <article class="card">
+                    <article class="card bg-surface border border-divider">
                         {% if event.when %}<p class="card-kicker">{{ event.when }}</p>{% endif %}
                         <h3>{{ event.title }}</h3>
                         {% if event.where %}<p>{{ event.where }}</p>{% endif %}
@@ -103,7 +103,7 @@
             {% include "components/section_header.html" with title=resources_title intro=page.catalog.resources_note %}
             <div class="feature-grid mt-8 grid gap-4 md:grid-cols-2">
                 {% for resource in page.catalog.resources %}
-                    <article class="card">
+                    <article class="card bg-surface border border-divider">
                         {% if resource.kicker %}<p class="card-kicker">{{ resource.kicker }}</p>{% endif %}
                         <h3><a class="legacy-title-link" href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">{{ resource.title }}</a></h3>
                         <p>{{ resource.note|enlazar_sitios }}</p>

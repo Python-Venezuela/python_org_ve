@@ -1,0 +1,4 @@
+{% load i18n site_tags %}
+{% trans "Únete al grupo de WhatsApp" as whatsapp_label %}
+{% whatsapp_group_url as whatsapp_url %}
+{% include "components/button.html" with label=whatsapp_label url=whatsapp_url variant="warning" new_tab="yes" mark="snake" %}

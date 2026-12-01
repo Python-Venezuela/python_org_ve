@@ -10,6 +10,7 @@ from django.test import TestCase
 from django.test.utils import CaptureQueriesContext
 from wagtail.models import Page, Site
 
+from pyve_web.pyve_site.core.links import WHATSAPP_GROUP_URL
 from pyve_web.pyve_site.core.privacy import PrivacyLedger
 from pyve_web.pyve_site.models import AboutPageModel, PyVEBlogPageModel, PyVEBlogPostPageModel, PyVEHomePageModel
 
@@ -118,6 +119,22 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='Activar tema oscuro')
         english = self.client.get(path='/en/')
         self.assertContains(response=english, text='Turn on dark theme')
+        self.assertContains(response=response, text='bg-background')
+        self.assertContains(response=response, text='bg-flag-yellow')
+
+    def test_home_page_offers_the_whatsapp_group(self) -> None:
+        """La portada invita al grupo de WhatsApp, en español y en inglés."""
+        response = self.client.get(path='/')
+        escaped = WHATSAPP_GROUP_URL.replace('&', '&amp;')
+        self.assertContains(response=response, text=f'href="{escaped}"')
+        self.assertContains(response=response, text='target="_blank"')
+        self.assertContains(response=response, text='rel="noopener noreferrer"')
+        self.assertContains(response=response, text='Únete al grupo de WhatsApp')
+        self.assertContains(response=response, text='bg-warning')
+        self.assertContains(response=response, text='text-warning-foreground')
+        english = self.client.get(path='/en/')
+        self.assertContains(response=english, text='Join the WhatsApp group')
+        self.assertContains(response=english, text=f'href="{escaped}"')
 
     def test_empty_home_says_the_community_is_alive(self) -> None:
         """Sin contenido en el stream, la página igual invita a la gente a entrar."""
@@ -236,7 +253,8 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertEqual(package['dependencies']['animate.css'], '4.1.1')
         self.assertEqual(package['dependencies']['aos'], '2.3.4')
         self.assertIn('.btn-primary', css)
-        self.assertIn('--paper', css)
+        self.assertIn('--background', css)
+        self.assertIn('bg-background', css)
         self.assertIn('prefers-reduced-motion', css)
         self.assertIn('[data-aos]', css)
         self.assertIn('animate__fadeIn', css)

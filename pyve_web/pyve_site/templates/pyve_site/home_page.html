@@ -3,6 +3,9 @@
 
 {% block content %}
     {% if page.body %}
+        <div class="mx-auto w-full max-w-6xl px-5 pt-8">
+            {% include "pyve_site/includes/whatsapp_join.html" %}
+        </div>
         {% for block in page.body %}
             {% include_block block %}
         {% endfor %}

@@ -547,6 +547,9 @@ msgstr ""
 msgid "Secciones"
 msgstr ""
 
+msgid "Únete al grupo de WhatsApp"
+msgstr ""
+
 #~ msgid "¡Mantente Informado!"
 #~ msgstr "¡Mantente Informado!"
 

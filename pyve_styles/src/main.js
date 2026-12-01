@@ -41,6 +41,11 @@ if (navButton && navPanel) {
   new MobileNavigation(navButton, navPanel)
 }
 
+// Same background colors as tailwind.custom.css. The head script uses them too,
+// because it has to run before this file loads.
+const THEME_COLOR_LIGHT = '#F8FAFC'
+const THEME_COLOR_DARK = '#0B1726'
+
 // Remembers the light or dark choice and keeps the header buttons in sync.
 class ThemeToggle {
   constructor(buttons) {
@@ -67,7 +72,7 @@ class ThemeToggle {
     })
     const themeColor = document.querySelector('meta[name="theme-color"]')
     if (themeColor) {
-      themeColor.setAttribute('content', dark ? '#141210' : '#f3efe4')
+      themeColor.setAttribute('content', dark ? THEME_COLOR_DARK : THEME_COLOR_LIGHT)
     }
   }
 

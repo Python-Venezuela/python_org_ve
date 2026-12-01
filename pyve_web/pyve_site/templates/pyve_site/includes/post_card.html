@@ -1,5 +1,5 @@
 {% load i18n wagtailcore_tags wagtailimages_tags %}
-<article class="card post-card">
+<article class="card post-card bg-surface border border-divider">
     {% if post.featured_image %}
         <a href="{% pageurl post %}" tabindex="-1" aria-hidden="true">
             {% image post.featured_image fill-800x450 loading="lazy" decoding="async" class="post-card-image" %}
@@ -28,7 +28,7 @@
             <div class="rich-text post-excerpt">{{ post.excerpt|richtext }}</div>
         {% endif %}
         <p class="mt-4">
-            <a class="btn btn-quiet" href="{% pageurl post %}">{% trans "Leer artículo" %}</a>
+            <a class="btn btn-quiet text-info" href="{% pageurl post %}">{% trans "Leer artículo" %}</a>
         </p>
     </div>
 </article>

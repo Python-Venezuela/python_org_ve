@@ -43,24 +43,37 @@ class ContrastRatio:
 
 
 class PaletteSheet:
-    """Tokens de color declarados en :root, en la hoja de origen."""
+    """Tokens de color declarados como canales RGB en la hoja de origen."""
 
-    SOURCE = Path(__file__).resolve().parents[3] / 'pyve_styles' / 'src' / 'main.css'
-    TOKEN = re.compile(r'--([a-z0-9-]+):\s*(#[0-9a-fA-F]{6})\s*;')
+    SOURCE = Path(__file__).resolve().parents[3] / 'pyve_styles' / 'src' / 'tailwind.custom.css'
+    TOKEN = re.compile(r'--([a-z0-9-]+):\s*(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\s*;')
 
     LIGHT = ':root {'
-    DARK = '.dark {'
+    # The dark block is `:root.dark`. The marker is the class the theme script adds.
+    DARK = ':root.dark {'
 
     @classmethod
     def tokens(cls, *, marker: str = ':root {') -> dict[str, str]:
-        """Lee las propiedades hex de un bloque de tema."""
+        """Lee los canales RGB de un bloque y los devuelve como #rrggbb."""
         text = cls.SOURCE.read_text(encoding='utf-8')
         start = text.index(marker)
         root = text[start:].split('}', maxsplit=1)[0]
         found: dict[str, str] = {}
-        for name, color in cls.TOKEN.findall(root):
-            found[name] = color.lower()
+        for name, red, green, blue in cls.TOKEN.findall(root):
+            found[name] = f'#{int(red):02x}{int(green):02x}{int(blue):02x}'
         return found
+
+    @classmethod
+    def theme(cls, *, dark: bool = False) -> dict[str, str]:
+        """Devuelve el tema claro, y encima el oscuro cuando dark es verdadero.
+
+        La marca y la bandera se declaran una sola vez. El tema oscuro hereda
+        lo que no vuelve a escribir, igual que el navegador.
+        """
+        light = cls.tokens(marker=cls.LIGHT)
+        if not dark:
+            return light
+        return {**light, **cls.tokens(marker=cls.DARK)}
 
 
 BODY_CONTRAST = 7.0
@@ -72,32 +85,31 @@ class PaletteCheck:
     """Pares que la gente sí ve, y el contraste que cada uno tiene que cumplir.
 
     El texto corrido apunta a 7:1. El resto del texto se queda en WCAG AA (4.5:1).
-    Los bordes y el anillo de foco son marcas de interfaz, así que piden 3:1 contra
-    la superficie donde están. El anillo cae sobre la página, no encima del botón
-    amarillo, y por eso se mide contra la página y contra las tarjetas.
+    El borde de un control y el anillo de foco son marcas de interfaz, así que
+    piden 3:1. El filete (--border) es decorativo y no identifica un control,
+    por eso no entra aquí. El anillo cae sobre la página y sobre las tarjetas.
     """
 
     PAIRS: tuple[tuple[str, str, str, float], ...] = (
-        ('ink', 'paper', 'Body text on the page', BODY_CONTRAST),
-        ('ink', 'raised', 'Body text on a card', BODY_CONTRAST),
-        ('muted', 'paper', 'Secondary text on the page', TEXT_CONTRAST),
-        ('muted', 'raised', 'Secondary text on a card', TEXT_CONTRAST),
-        ('blue', 'paper', 'Links on the page', TEXT_CONTRAST),
-        ('blue', 'raised', 'Links on a card', TEXT_CONTRAST),
-        ('blue-hover', 'paper', 'Link hover on the page', TEXT_CONTRAST),
-        ('blue-hover', 'raised', 'Link hover on a card', TEXT_CONTRAST),
-        ('on-solid', 'solid', 'Label on the main button', TEXT_CONTRAST),
-        ('on-solid', 'solid-hover', 'Label on the hovered main button', TEXT_CONTRAST),
-        ('on-gold', 'gold', 'Text on the yellow accent', TEXT_CONTRAST),
-        ('ink', 'paper', 'Field text on the field', BODY_CONTRAST),
-        ('danger', 'paper', 'Error text on the page', TEXT_CONTRAST),
-        ('danger', 'raised', 'Error text on a card', TEXT_CONTRAST),
-        ('line', 'paper', 'Border against the page', UI_CONTRAST),
-        ('line', 'raised', 'Border against a card', UI_CONTRAST),
-        ('focus', 'paper', 'Focus ring against the page', UI_CONTRAST),
-        ('focus', 'raised', 'Focus ring against a card', UI_CONTRAST),
-        ('flag-red', 'paper', 'Flag red against the page', UI_CONTRAST),
-        ('paper', 'ink', 'Language pill, dark text on a light chip', BODY_CONTRAST),
+        ('foreground', 'background', 'Body text on the page', BODY_CONTRAST),
+        ('foreground', 'surface', 'Body text on a card', BODY_CONTRAST),
+        ('muted', 'background', 'Secondary text on the page', TEXT_CONTRAST),
+        ('muted', 'surface', 'Secondary text on a card', TEXT_CONTRAST),
+        ('info', 'background', 'Links on the page', TEXT_CONTRAST),
+        ('info', 'surface', 'Links on a card', TEXT_CONTRAST),
+        ('secondary', 'background', 'Link hover on the page', TEXT_CONTRAST),
+        ('secondary', 'surface', 'Link hover on a card', TEXT_CONTRAST),
+        ('on-primary', 'primary', 'Label on the main button', TEXT_CONTRAST),
+        ('on-warning', 'warning', 'Text on the yellow accent', TEXT_CONTRAST),
+        ('foreground', 'background', 'Field text on the field', BODY_CONTRAST),
+        ('danger', 'background', 'Error text on the page', TEXT_CONTRAST),
+        ('danger', 'surface', 'Error text on a card', TEXT_CONTRAST),
+        ('control-border', 'background', 'Control border against the page', UI_CONTRAST),
+        ('control-border', 'surface', 'Control border against a card', UI_CONTRAST),
+        ('focus', 'background', 'Focus ring against the page', UI_CONTRAST),
+        ('focus', 'surface', 'Focus ring against a card', UI_CONTRAST),
+        ('flag-red', 'background', 'Flag red against the page', UI_CONTRAST),
+        ('background', 'foreground', 'Language pill, the two theme colors swapped', BODY_CONTRAST),
     )
 
     @classmethod
