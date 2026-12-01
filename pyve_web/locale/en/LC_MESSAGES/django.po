@@ -634,8 +634,8 @@ msgstr "Call"
 msgid "Estamos reconstruyendo Python Venezuela"
 msgstr "We are rebuilding Python Venezuela"
 
-msgid "El punto de encuentro ahora es el grupo de WhatsApp. Si prefieres avisos por correo, apúntate a la lista. Todavía no hay una estructura formal. Hay gente sumándose, y este es un buen momento para entrar."
-msgstr "The meeting point right now is the WhatsApp group. If you prefer updates by email, sign up for the list. There is no formal structure yet. People are joining, and this is a good moment to come in."
+msgid "Entra al grupo de WhatsApp y apúntate a la lista. En el grupo se conversa, y por correo te llegan los avisos. Hay gente sumándose, y este es un buen momento para construir Python Venezuela juntos."
+msgstr "Join the WhatsApp group and sign up for the list. The conversation is in the group, and the updates come by email. People are joining, and this is a good moment to build Python Venezuela together."
 
 msgid "Qué está pasando"
 msgstr "What's happening"

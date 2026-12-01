@@ -156,11 +156,10 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='class="hero-seal" data-aos="fade-up"')
         self.assertContains(
             response=response,
-            text=(
-                'El punto de encuentro ahora es el grupo de WhatsApp. Si prefieres avisos por correo, '
-                'apúntate a la lista.'
-            ),
+            text='Entra al grupo de WhatsApp y apúntate a la lista.',
         )
+        self.assertNotContains(response=response, text='estructura formal')
+        self.assertNotContains(response=response, text='Si prefieres avisos por correo')
         self.assertContains(response=response, text='Qué está pasando')
         self.assertContains(response=response, text='Cómo sumarte')
         self.assertContains(response=response, text='De dónde viene esto')
