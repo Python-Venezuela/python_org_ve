@@ -1,23 +1,20 @@
 {% load i18n navigation_tags %}
+{% if featured_posts %}
 <section class="band" id="blog" data-aos="fade-up">
     <div class="mx-auto w-full max-w-6xl px-5">
         <div class="flex flex-wrap items-end justify-between gap-4">
-            {% trans "Del blog" as posts_eyebrow %}
-            {% trans "Lo que la comunidad ha publicado" as posts_title %}
-            {% include "components/section_header.html" with eyebrow=posts_eyebrow title=posts_title %}
+            {% trans "Del blog" as posts_title %}
+            {% trans "Algunas notas recientes, para quien quiera leer con más calma." as posts_intro %}
+            {% include "components/section_header.html" with title=posts_title intro=posts_intro %}
             {% blog_href as blog_url %}
-            {% trans "Leer el blog" as blog_label %}
+            {% trans "Ir al blog" as blog_label %}
             {% include "components/button.html" with label=blog_label url=blog_url variant="secondary" %}
         </div>
         <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {% for post in featured_posts %}
                 {% include "pyve_site/includes/post_card.html" with post=post heading_level="h3" %}
-            {% empty %}
-                <div class="empty-state">
-                    {% include "components/snake.html" %}
-                    <p class="empty-note">{% trans "Todavía no hay artículos destacados. El blog está en pie: vuelve pronto." %}</p>
-                </div>
             {% endfor %}
         </div>
     </div>
 </section>
+{% endif %}

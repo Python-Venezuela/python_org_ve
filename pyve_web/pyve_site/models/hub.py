@@ -154,8 +154,8 @@ class ContributePageModel(ShownInMenusMixin, CommunityBodyPageModel):
         verbose_name_plural = _('Páginas Cómo participar')
 
 
-class GovernancePageModel(ShownInMenusMixin, DraftNoticePageMixin, CommunityBodyPageModel):
-    """Cómo se organiza la comunidad mientras se arma el primer comité."""
+class GovernancePageModel(DraftNoticePageMixin, CommunityBodyPageModel):
+    """Borrador de cómo se organiza la comunidad. Sigue en su URL y no entra al menú."""
 
     template = 'pyve_site/community_page.html'
     parent_page_types = ['pyve_site.PyVEHomePageModel']
@@ -360,8 +360,8 @@ class EventIndexPageModel(ShownInMenusMixin, PublicPageMixIn, Page):
         return self.child_events().filter(end_at__lt=timezone.now()).order_by('-start_at')
 
 
-class OrganizersPageModel(ShownInMenusMixin, PublicPageMixIn, Page):
-    """Directorio público de organizadores activos en este idioma."""
+class OrganizersPageModel(PublicPageMixIn, Page):
+    """Directorio de organizadores. Sigue en su URL y no entra al menú."""
 
     template = 'pyve_site/organizers_page.html'
     parent_page_types = ['pyve_site.PyVEHomePageModel']
@@ -485,14 +485,13 @@ class OrganizerModel(TranslatableMixin, models.Model):
         return self.name
 
 
-# La portada arma el menú con esta tupla, en este orden.
+# Páginas del hub en el orden en que el código las conoce.
+# Gobernanza y organizadores no están: siguen publicadas, fuera del menú.
 CommunityNavigation.PAGE_MODELS = (
     AboutPageModel,
     LegacyPageModel,
     CodeOfConductPageModel,
     ContributePageModel,
-    GovernancePageModel,
     EventIndexPageModel,
-    OrganizersPageModel,
     ResourcesPageModel,
 )

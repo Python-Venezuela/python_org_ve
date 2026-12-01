@@ -12,7 +12,7 @@ from django.utils.translation import get_language
 from wagtail.models import Page, Site
 
 from pyve_web.pyve_site.core.privacy import PrivacyLedger
-from pyve_web.pyve_site.models import PyVEBlogPageModel
+from pyve_web.pyve_site.models import LegacyPageModel, PyVEBlogPageModel
 
 
 class NavigationLink:
@@ -35,13 +35,15 @@ class SiteMenu:
         home_current: bool,
         blog_url: str,
         blog_current: bool,
+        legacy_url: str,
         community: list[NavigationLink],
     ) -> None:
-        """Guarda los tres bloques tal como los pintan el encabezado y el pie."""
+        """Guarda los enlaces tal como los pintan el encabezado, el pie y la portada."""
         self.home_url = home_url
         self.home_current = home_current
         self.blog_url = blog_url
         self.blog_current = blog_current
+        self.legacy_url = legacy_url
         self.community = community
 
     def community_current(self) -> bool:
@@ -69,11 +71,13 @@ class SiteNavigation:
         home_page = cls.home_page(request=request)
         children = cls.public_children(home_page=home_page)
         blog_page = cls.blog_among(children=children)
+        legacy_page = cls.page_of_type(children=children, model=LegacyPageModel)
         built = SiteMenu(
             home_url=cls.page_url(page=home_page, request=request, fallback=''),
             home_current=False,
             blog_url=cls.page_url(page=blog_page, request=request, fallback='blog/'),
             blog_current=False,
+            legacy_url=cls.page_url(page=legacy_page, request=request, fallback='legado/'),
             community=cls.community_links(children=children, blog_page=blog_page, request=request),
         )
         built.home_current = cls.is_current(request=request, url=built.home_url)
@@ -89,6 +93,7 @@ class SiteNavigation:
             home_current=False,
             blog_url=cls.conventional_path(path='blog/'),
             blog_current=False,
+            legacy_url=cls.conventional_path(path='legado/'),
             community=[],
         )
 
@@ -138,7 +143,12 @@ class SiteNavigation:
     @classmethod
     def blog_among(cls, *, children: list[Page]) -> Page | None:
         """Saca el blog de las hijas que ya venían cargadas con la portada."""
-        content_type_id = ContentType.objects.get_for_model(PyVEBlogPageModel).id
+        return cls.page_of_type(children=children, model=PyVEBlogPageModel)
+
+    @staticmethod
+    def page_of_type(*, children: list[Page], model: type[Page]) -> Page | None:
+        """Devuelve la hija de ese tipo, si ya venía en la lista de la portada."""
+        content_type_id = ContentType.objects.get_for_model(model).id
         for child in children:
             if child.content_type_id == content_type_id:
                 return child

@@ -375,6 +375,10 @@ class HubSetupCommandTests(HubSiteTestCase):
         self.assertContains(home, 'href="/acerca/"')
         self.assertContains(home, 'href="/codigo-de-conducta/"')
         self.assertContains(home, 'href="/eventos/"')
+        self.assertNotContains(home, 'href="/gobernanza/"')
+        self.assertNotContains(home, 'href="/organizadores/"')
+        self.assertEqual(self.client.get('/gobernanza/').status_code, 200)
+        self.assertEqual(self.client.get('/organizadores/').status_code, 200)
 
         english_about = self.client.get('/en/acerca/')
         self.assertContains(english_about, 'What PyVE is')

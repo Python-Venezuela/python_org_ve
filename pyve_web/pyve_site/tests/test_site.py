@@ -36,10 +36,14 @@ class SEOTests(TestCase):
         """La portada tiene título, descripción y etiquetas para redes."""
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
+        description = (
+            'Estamos reconstruyendo Python Venezuela. '
+            'Entra al grupo de WhatsApp o apúntate a la lista.'
+        )
         self.assertContains(response, '<title>Python Venezuela - Comunidad Venezolana de Pythonistas</title>', html=True)
-        self.assertContains(response, 'name="description"')
+        self.assertContains(response, f'<meta name="description" content="{description}">', html=True)
         self.assertContains(response, 'property="og:title"')
-        self.assertContains(response, 'property="og:description"')
+        self.assertContains(response, f'<meta property="og:description" content="{description}">', html=True)
         self.assertContains(response, 'property="og:image"')
         self.assertContains(response, 'type="application/ld+json"')
         self.assertContains(response, '"@type": "Organization"')
@@ -87,10 +91,16 @@ class PageSEOTests(TestCase):
         self.assertNotContains(response, 'name="keywords"')
 
     def test_home_editor_fields_are_not_overridden(self) -> None:
-        """La portada usa el título y la descripción escritos en el editor."""
+        """El título editorial se respeta. La descripción de la portada es la de la convocatoria."""
         response = self.client.get('/')
         self.assertContains(response, '<title>Custom home title</title>', html=True)
-        self.assertContains(response, '<meta name="description" content="Home description">', html=True)
+        self.assertContains(
+            response,
+            '<meta name="description" content="Estamos reconstruyendo Python Venezuela. '
+            'Entra al grupo de WhatsApp o apúntate a la lista.">',
+            html=True,
+        )
+        self.assertNotContains(response, 'content="Home description"')
 
     def test_shared_footer_shows_installed_version(self) -> None:
         """El pie muestra la versión instalada en la portada y en un artículo."""
@@ -187,11 +197,11 @@ class InternationalizationTests(TestCase):
         """El idioma lo decide la URL, no el Accept-Language del navegador."""
         spanish = self.client.get('/', HTTP_ACCEPT_LANGUAGE='en')
         self.assertContains(spanish, '<html lang="es">')
-        self.assertContains(spanish, 'La comunidad pythonista venezolana está viva')
+        self.assertContains(spanish, 'Estamos reconstruyendo Python Venezuela')
 
         english = self.client.get('/en/', HTTP_ACCEPT_LANGUAGE='es')
         self.assertContains(english, '<html lang="en">')
-        self.assertContains(english, 'The Venezuelan Python community is alive')
+        self.assertContains(english, 'We are rebuilding Python Venezuela')
         self.assertContains(english, 'action="/en/subscribers/new/?next=/en/"')
         self.assertContains(english, 'href="/en/"')
         self.assertContains(english, 'href="/en/blog/"')
