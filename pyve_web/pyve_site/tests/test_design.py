@@ -123,7 +123,7 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='bg-flag-yellow')
 
     def test_home_page_offers_the_whatsapp_group(self) -> None:
-        """WhatsApp es la acción principal. La lista es el botón secundario, en la misma página."""
+        """WhatsApp y la lista son los dos llamados, y WhatsApp va primero."""
         response = self.client.get(path='/')
         html = response.content.decode()
         escaped = WHATSAPP_GROUP_URL.replace('&', '&amp;')
@@ -134,7 +134,7 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='rel="noopener noreferrer"')
         self.assertContains(response=response, text='Únete al grupo de WhatsApp')
         self.assertContains(response=response, text='Apúntate a la lista')
-        self.assertContains(response=response, text='btn-secondary')
+        self.assertContains(response=response, text='class="btn btn-primary" href="#lista"')
         self.assertContains(response=response, text='bg-warning')
         self.assertContains(response=response, text='text-warning-foreground')
         self.assertContains(response=response, text='snake-mark')

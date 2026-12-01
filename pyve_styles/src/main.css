@@ -436,16 +436,17 @@ html.js .nav-panel.is-open {
   padding: 2.5rem 0 3rem;
 }
 
-/* The seal sits above the headline on a phone and beside it from a tablet up. */
-.hero-with-seal {
-  display: grid;
+/* The seal stays on the same line as the headline, on a phone and on a wide screen. */
+.hero-heading {
+  display: flex;
   align-items: center;
-  gap: 1.5rem 3rem;
+  gap: 1rem 1.35rem;
 }
 
 .hero-seal {
-  width: 7.5rem;
-  height: 7.5rem;
+  flex: none;
+  width: 5.5rem;
+  height: 5.5rem;
 }
 
 .hero-seal .brand-lockup-light {
@@ -457,22 +458,14 @@ html.js .nav-panel.is-open {
   height: auto;
 }
 
+.hero-heading .hero-title {
+  font-size: clamp(1.85rem, 1rem + 3.2vw, 4.15rem);
+}
+
 @media (min-width: 768px) {
-  .hero-with-seal {
-    grid-template-columns: minmax(0, 1fr) 15rem;
-  }
-
-  .hero-copy {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
   .hero-seal {
-    width: 15rem;
-    height: 15rem;
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
+    width: 8.5rem;
+    height: 8.5rem;
   }
 }
 

@@ -1,17 +1,21 @@
 {% load i18n static %}
 <section class="hero"{% if anchor %} id="{{ anchor|slugify }}"{% endif %}>
     <div class="mx-auto w-full max-w-6xl px-5{% if use_default_links == "yes" %} hero-with-seal{% else %} grid items-start gap-10 animate__animated animate__fadeIn animate__faster{% if show_signup == "yes" %} lg:grid-cols-12{% endif %}{% endif %}">
-        {% if use_default_links == "yes" %}
-            {% trans "Sello de Python Venezuela" as seal_alt %}
-            <div class="hero-seal" data-aos="fade-up">
-                <img class="brand-lockup-light" src="{% static 'pyve_web/brand/seal-navy.svg' %}" alt="{{ seal_alt }}" width="256" height="256">
-                <img class="brand-lockup-dark" src="{% static 'pyve_web/brand/seal-white.svg' %}" alt="{{ seal_alt }}" width="256" height="256">
-            </div>
-        {% endif %}
         <div class="{% if use_default_links == "yes" %}hero-copy animate__animated animate__fadeIn animate__faster{% elif show_signup == "yes" %}lg:col-span-7{% endif %}">
-            <span class="flag-rule" aria-hidden="true"></span>
-            {% if eyebrow %}<p class="eyebrow text-info">{{ eyebrow }}</p>{% endif %}
-            <h1 class="hero-title">{{ title }}</h1>
+            <div class="{% if use_default_links == "yes" %}hero-heading{% endif %}">
+                {% if use_default_links == "yes" %}
+                    {% trans "Sello de Python Venezuela" as seal_alt %}
+                    <div class="hero-seal" data-aos="fade-up">
+                        <img class="brand-lockup-light" src="{% static 'pyve_web/brand/seal-navy.svg' %}" alt="{{ seal_alt }}" width="256" height="256">
+                        <img class="brand-lockup-dark" src="{% static 'pyve_web/brand/seal-white.svg' %}" alt="{{ seal_alt }}" width="256" height="256">
+                    </div>
+                {% endif %}
+                <div>
+                    <span class="flag-rule" aria-hidden="true"></span>
+                    {% if eyebrow %}<p class="eyebrow text-info">{{ eyebrow }}</p>{% endif %}
+                    <h1 class="hero-title">{{ title }}</h1>
+                </div>
+            </div>
             {% if text %}<p class="hero-lead text-muted">{{ text }}</p>{% endif %}
             <div class="mt-6 flex flex-wrap items-center gap-3">
                 {% if use_default_links == "yes" %}
