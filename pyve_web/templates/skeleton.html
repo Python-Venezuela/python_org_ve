@@ -54,7 +54,10 @@
     {% endif %}
     {% endblock %}
 
-    <link rel="icon" type="image/png" href="{% static 'pyve_web/assets/pyve_logo_256.png' %}">
+    <link rel="icon" type="image/png" href="{% static 'pyve_web/brand/icon-navy.png' %}" media="(prefers-color-scheme: light)">
+    <link rel="icon" type="image/png" href="{% static 'pyve_web/brand/icon-white.png' %}" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/png" href="{% static 'pyve_web/brand/icon-navy.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'pyve_web/brand/apple-touch.png' %}">
     {% block fonts %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

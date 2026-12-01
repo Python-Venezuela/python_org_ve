@@ -12,7 +12,10 @@
             {% for post in page.get_posts %}
                 {% include "pyve_site/includes/post_card.html" with post=post heading_level="h2" %}
             {% empty %}
-                <p class="empty-note">{% trans "Todavía no hay artículos publicados. Vuelve pronto." %}</p>
+                <div class="empty-state">
+                    {% include "components/snake.html" %}
+                    <p class="empty-note">{% trans "Todavía no hay artículos publicados. Vuelve pronto." %}</p>
+                </div>
             {% endfor %}
         </div>
     </div>

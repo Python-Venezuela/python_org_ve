@@ -123,7 +123,7 @@ class PageSEOTests(TestCase):
     def test_featured_image_used_for_social_and_article_data(self) -> None:
         """La imagen destacada es la que se comparte con el artículo."""
         with TemporaryDirectory(dir=settings.BASE_DIR) as media_root, override_settings(MEDIA_ROOT=media_root):
-            image_data = (settings.PROJECT_DIR / 'static/pyve_web/assets/pyve_logo_256.png').read_bytes()
+            image_data = (settings.PROJECT_DIR / 'static/pyve_web/brand/icon-navy.png').read_bytes()
             image = get_image_model().objects.create(
                 title='Featured', file=SimpleUploadedFile(name='featured.png', content=image_data, content_type='image/png'),
                 width=256, height=256,

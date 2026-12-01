@@ -156,9 +156,56 @@ base template. fonts.bunny.net is a drop-in swap of that host.
   color: rgb(var(--foreground));
 }
 
-.brand img {
-  width: 2.5rem;
-  height: 2.5rem;
+.brand-lockup {
+  width: auto;
+  height: 2.25rem;
+}
+
+.brand-seal {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.brand-lockup-dark {
+  display: none;
+}
+
+:root.dark .brand-lockup-light {
+  display: none;
+}
+
+:root.dark .brand-lockup-dark {
+  display: block;
+}
+
+.snake-mark {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+}
+
+.missing-mark {
+  display: block;
+  margin-bottom: 0.85rem;
+  color: rgb(var(--info));
+}
+
+.missing-mark .snake-mark {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  color: rgb(var(--info));
+}
+
+.empty-state .snake-mark {
+  width: 2rem;
+  height: 2rem;
 }
 
 .brand-name {
@@ -513,6 +560,13 @@ html.js .nav-panel.is-open {
   border-radius: 1.15rem;
   box-shadow: var(--shadow);
   padding: 1.15rem 1.2rem 1.25rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover,
+.event-card:hover,
+.person-card:hover {
+  transform: translateY(-2px);
 }
 
 .feature-grid .card:nth-child(3n + 1) {
@@ -664,6 +718,7 @@ html.js .nav-panel.is-open {
   border: 1px solid rgb(var(--border));
   border-radius: 1.15rem;
   padding: 1.15rem 1.2rem 1.25rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .event-when {
@@ -798,8 +853,8 @@ html.js .nav-panel.is-open {
 }
 
 .signup-card .signup-logo {
-  width: 3rem;
-  height: 3rem;
+  width: 3.5rem;
+  height: 3.5rem;
 }
 
 .signup-intro {

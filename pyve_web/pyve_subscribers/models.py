@@ -9,6 +9,8 @@ from django.db.models import Model
 from django.db.models.signals import post_save
 from django.template.loader import render_to_string
 from django.urls import reverse
+
+from pyve_web.pyve_site.core.brand import email_wordmark_url
 from django.utils.translation import gettext_lazy as _
 from django_countries.fields import CountryField
 
@@ -60,6 +62,7 @@ class PyVESubscriberModel(Model):
         context = {
             'subscriber': self,
             'verify_url': verify_url,
+            'logo_url': email_wordmark_url(),
         }
 
         mail_subject = PREFIX + _('Verifica tu correo electrónico')
@@ -77,7 +80,7 @@ class PyVESubscriberModel(Model):
     def send_welcome_email(self):
         if self.verified:
             mail_subject = PREFIX + _('¡Bienvenido a Python Venezuela!')
-            context = {'subscriber': self}
+            context = {'subscriber': self, 'logo_url': email_wordmark_url()}
             html_message = render_to_string('pyve_subscribers/email/welcome_email.html', context)
             plain_message = render_to_string('pyve_subscribers/email/welcome_email.txt', context)
 

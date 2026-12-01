@@ -1,8 +1,9 @@
 {% load i18n static %}
 {% url 'wagtail_serve' '' as home_url %}
 <div>
-    <a class="brand" href="{{ home_url }}">
-        <img src="{% static 'pyve_web/assets/pyve_logo_256.png' %}" alt="" width="40" height="40">
+    <a class="brand brand-footer" href="{{ home_url }}">
+        <img class="brand-seal brand-lockup-light" src="{% static 'pyve_web/brand/seal-navy.svg' %}" alt="" width="52" height="52">
+        <img class="brand-seal brand-lockup-dark" src="{% static 'pyve_web/brand/seal-white.svg' %}" alt="" width="52" height="52">
         <span class="brand-name">Python Venezuela</span>
     </a>
     <p class="footer-blurb">{% trans "Código, comunidad y oficio. En Venezuela y en la diáspora." %}</p>
