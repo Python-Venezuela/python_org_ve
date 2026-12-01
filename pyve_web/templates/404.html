@@ -9,7 +9,7 @@
 <div class="mx-auto w-full max-w-3xl px-5 py-24">
     <span class="flag-rule" aria-hidden="true"></span>
     <h1 class="page-title animate__animated animate__fadeIn animate__faster">{% trans "No encontramos esta página" %}</h1>
-    <p class="hero-lead">{% trans "El enlace no llega a ninguna página publicada. Puedes volver al inicio." %}</p>
+    <p class="hero-lead text-muted">{% trans "El enlace no llega a ninguna página publicada. Puedes volver al inicio." %}</p>
     <p class="mt-6">
         {% url 'wagtail_serve' '' as home_url %}
         {% trans "Volver al inicio" as home_label %}

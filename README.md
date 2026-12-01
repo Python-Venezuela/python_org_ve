@@ -50,7 +50,7 @@ La imagen Docker inicia Granian en `0.0.0.0` y en el puerto de `CICD_PORT` (8000
 
 ### Estilos
 
-El CSS y el script del sitio se compilan a `pyve_web/static/pyve_web/bundle/assets/pyve.css` y `assets/pyve.js`. Django solo sirve esos archivos. `skeleton.html` los incluye.
+El CSS y el script del sitio se compilan a `pyve_web/static/pyve_web/bundle/assets/pyve.css` y `assets/pyve.js`. Django solo sirve esos archivos. `skeleton.html` los incluye. Los colores viven en `pyve_styles/tailwind.config.js` y `pyve_styles/src/tailwind.custom.css`. El modo oscuro es la clase `dark` en `<html>`: un script del encabezado la pone antes de pintar, según lo guardado o según el sistema.
 
 Para recompilar mientras trabajas:
 

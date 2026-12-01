@@ -5,11 +5,14 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f3efe4">
+    <meta name="theme-color" content="#F8FAFC">
     {% block theme_script %}
     <script>
         // Set the theme before the stylesheet paints. A saved choice wins; otherwise follow the system.
+        // These two colors are the light and dark --background tokens in tailwind.custom.css.
         (function () {
+            var THEME_COLOR_LIGHT = '#F8FAFC';
+            var THEME_COLOR_DARK = '#0B1726';
             var root = document.documentElement;
             var stored = null;
             try {
@@ -22,7 +25,7 @@
             root.classList.toggle('dark', useDark);
             var themeColor = document.querySelector('meta[name="theme-color"]');
             if (themeColor) {
-                themeColor.setAttribute('content', useDark ? '#141210' : '#f3efe4');
+                themeColor.setAttribute('content', useDark ? THEME_COLOR_DARK : THEME_COLOR_LIGHT);
             }
         })();
     </script>
@@ -73,15 +76,15 @@
         <base target="_blank">
     {% endif %}
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body class="bg-background text-foreground {% block body_class %}{% endblock %}">
 {% block skip_link %}
-<a class="skip-link" href="#contenido">{% trans "Saltar al contenido" %}</a>
+<a class="skip-link bg-primary text-primary-foreground" href="#contenido">{% trans "Saltar al contenido" %}</a>
 {% endblock %}
 {% wagtailuserbar %}
-<div class="flag-bar" aria-hidden="true"></div>
+{% include "components/flag_bar.html" %}
 
 {% block header %}
-<header class="site-header">
+<header class="site-header border-b border-divider bg-background">
     <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
         {% block brand %}
             {% include "components/brand.html" %}
@@ -117,7 +120,7 @@
 </main>
 
 {% block footer %}
-<footer class="site-footer">
+<footer class="site-footer border-t border-divider bg-background">
     <div class="mx-auto grid w-full max-w-6xl gap-8 px-5 sm:grid-cols-2 lg:grid-cols-4">
         {% block footer_content %}
             {% include "components/footer_brand.html" %}

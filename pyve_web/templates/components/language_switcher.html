@@ -2,10 +2,10 @@
 {% get_current_language as LANGUAGE_CODE %}
 {% get_available_languages as LANGUAGES %}
 
-<div class="language-switcher" role="group" aria-label="{% trans 'Idioma' %}">
+<div class="language-switcher border border-control" role="group" aria-label="{% trans 'Idioma' %}">
     {% for lang_code, lang_name in LANGUAGES %}
         {% if lang_code == LANGUAGE_CODE %}
-            <span class="language-option is-current" aria-current="true">
+            <span class="language-option is-current bg-foreground text-background" aria-current="true">
                 <span aria-hidden="true">{{ lang_code|upper }}</span>
                 <span class="sr-only">{{ lang_name }}</span>
             </span>

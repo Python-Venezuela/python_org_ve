@@ -11,12 +11,13 @@ class PaletteContrastTests(SimpleTestCase):
 
     def test_both_themes_clear_their_ratios(self) -> None:
         """El texto corrido se queda cerca de 7:1 y el resto en WCAG AA."""
-        light = PaletteSheet.tokens(marker=PaletteSheet.LIGHT)
-        dark = PaletteSheet.tokens(marker=PaletteSheet.DARK)
-        self.assertEqual(light['gold'], '#d9a441')
-        self.assertEqual(light['solid'], '#164e7a')
-        self.assertEqual(dark['gold'], '#fcd116')
-        self.assertEqual(dark['solid'], '#fcd116')
+        light = PaletteSheet.theme(dark=False)
+        dark = PaletteSheet.theme(dark=True)
+        self.assertEqual(light['primary'], '#142f4a')
+        self.assertEqual(light['warning'], '#f7d117')
+        self.assertEqual(dark['primary'], '#f7d117')
+        self.assertEqual(dark['background'], '#0b1726')
+        self.assertEqual(dark['flag-red'], light['flag-red'])
         self.assertEqual(PaletteCheck.failures(tokens=light), [])
         self.assertEqual(PaletteCheck.failures(tokens=dark), [])
 
@@ -24,8 +25,8 @@ class PaletteContrastTests(SimpleTestCase):
         """La hoja compilada trae la base clara y el override oscuro."""
         css_path = settings.BASE_DIR / 'pyve_web' / 'static' / 'pyve_web' / 'bundle' / 'assets' / 'pyve.css'
         css = css_path.read_text(encoding='utf-8')
-        self.assertIn('#f3efe4', css)
-        self.assertIn('#132338', css)
-        self.assertIn('#fcd116', css)
-        self.assertIn('#141210', css)
-        self.assertIn('.dark', css)
+        self.assertIn('--background', css)
+        self.assertIn('248 250 252', css)
+        self.assertIn('11 23 38', css)
+        self.assertIn('247 209 23', css)
+        self.assertIn(':root.dark', css)

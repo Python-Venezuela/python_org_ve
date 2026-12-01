@@ -1,8 +1,8 @@
-<article class="card">
+<article class="card bg-surface border border-divider">
     {% if kicker %}<p class="card-kicker">{{ kicker }}</p>{% endif %}
     <h3>{{ title }}</h3>
     {% if text %}<p>{{ text }}</p>{% endif %}
     {% if url and link_label %}
-        <p class="card-link"><a class="btn btn-quiet" href="{{ url }}">{{ link_label }}</a></p>
+        <p class="card-link"><a class="btn btn-quiet text-info" href="{{ url }}">{{ link_label }}</a></p>
     {% endif %}
 </article>
