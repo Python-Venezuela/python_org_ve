@@ -1,70 +1,104 @@
-{% load i18n %}
-{% trans "Comunidad en marcha" as hero_eyebrow %}
-{% trans "Python Venezuela sigue adelante" as hero_title %}
-{% trans "La comunidad pythonista venezolana está viva. Nos reunimos, compartimos lo que vamos aprendiendo y armamos proyectos juntos, aquí y en la diáspora." as hero_text %}
-{% include "pyve_site/includes/hero.html" with eyebrow=hero_eyebrow title=hero_title text=hero_text use_default_links="yes" show_signup="yes" %}
+{% load i18n navigation_tags %}
+{% trans "Convocatoria" as hero_eyebrow %}
+{% trans "Estamos reconstruyendo Python Venezuela" as hero_title %}
+{% trans "El punto de encuentro ahora es el grupo de WhatsApp. Si prefieres avisos por correo, apúntate a la lista. Todavía no hay una estructura formal. Hay gente sumándose, y este es un buen momento para entrar." as hero_text %}
+{% include "pyve_site/includes/hero.html" with eyebrow=hero_eyebrow title=hero_title text=hero_text use_default_links="yes" %}
 
-<section class="band" id="comunidad" data-aos="fade-up">
-    <div class="mx-auto w-full max-w-6xl px-5">
-        {% trans "Lo que sigue" as features_eyebrow %}
-        {% trans "Lo que estamos moviendo" as features_title %}
-        {% trans "Esto no es una página de espera. Es el sitio de una comunidad que sigue trabajando." as features_intro %}
-        {% include "components/section_header.html" with eyebrow=features_eyebrow title=features_title intro=features_intro %}
-        <div class="feature-grid mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {% trans "Encuentros" as feature_meet_title %}
-            {% trans "Charlas, talleres y espacios para vernos, aunque estemos en ciudades distintas." as feature_meet_text %}
-            {% include "components/card.html" with kicker="01" title=feature_meet_title text=feature_meet_text %}
-            {% trans "Aprendizaje en público" as feature_learn_title %}
-            {% trans "Artículos y notas para que lo que una persona aprende le sirva a las demás." as feature_learn_text %}
-            {% include "components/card.html" with kicker="02" title=feature_learn_title text=feature_learn_text %}
-            {% trans "Proyectos con sentido" as feature_build_title %}
-            {% trans "Ideas que atienden problemas reales, con Python como herramienta." as feature_build_text %}
-            {% include "components/card.html" with kicker="03" title=feature_build_title text=feature_build_text %}
-            {% trans "Una casa cuidada" as feature_home_title %}
-            {% trans "Acuerdos claros para participar y puertas abiertas para quien quiera sumar." as feature_home_text %}
-            {% include "components/card.html" with kicker="04" title=feature_home_title text=feature_home_text %}
+<section class="band" id="que-esta-pasando" data-aos="fade-up">
+    <div class="mx-auto w-full max-w-3xl px-5">
+        {% trans "Qué está pasando" as happening_title %}
+        {% include "components/section_header.html" with title=happening_title %}
+        <div class="home-copy">
+            <p>{% trans "Python Venezuela existió durante años. Hubo encuentros, PyDays, un PyCon en 2012 y una fundación creada en 2015. Después vino un tiempo más quieto. En 2026 retomamos el dominio python.org.ve y empezamos a juntar otra vez a la gente que escribe Python en el país, y a la que lo hace desde afuera." %}</p>
+            <p>{% trans "Esto no es el anuncio de una organización ya armada. Es una convocatoria. Estamos reconstruyendo la comunidad, con calma y en público." %}</p>
+            <p>{% trans "El lugar para conversar hoy es el grupo de WhatsApp. La lista es para enterarte por correo, si lo prefieres. Cuando haya novedades de verdad, las vamos a decir por esos dos caminos. No vamos a adelantar una junta, un calendario ni un congreso que todavía no existen." %}</p>
         </div>
     </div>
 </section>
 
-<section class="band band-follow" data-aos="fade-up">
-    <div class="mx-auto w-full max-w-6xl px-5">
-        {% trans "Sin fronteras" as callout_title %}
-        {% trans "Python Venezuela es de quien participa: de quien vive en el país y de quien se fue, de quien está empezando y de quien lleva años en el oficio." as callout_text %}
-        {% include "components/callout.html" with title=callout_title text=callout_text %}
-        <dl class="stat-grid">
-            <div>
-                <dt>ES / EN</dt>
-                <dd>{% trans "Hablamos en español y en inglés" %}</dd>
+<section class="band band-follow" id="como-sumarte" data-aos="fade-up">
+    <div class="mx-auto w-full max-w-3xl px-5">
+        {% trans "Cómo sumarte" as join_title %}
+        {% include "components/section_header.html" with title=join_title %}
+        <div class="join-paths">
+            <div class="join-path">
+                <h3>{% trans "Entra al grupo de WhatsApp" %}</h3>
+                <p>{% trans "Ahí está la conversación de estos días: presentarse, preguntar, proponer y escuchar. Es el camino más directo." %}</p>
+                <div class="home-actions">
+                    {% include "pyve_site/includes/whatsapp_join.html" %}
+                </div>
             </div>
-            <div>
-                <dt>{% trans "Abierta" %}</dt>
-                <dd>{% trans "La lista sigue recibiendo gente" %}</dd>
+            <div class="join-path" id="lista">
+                <h3>{% trans "Apúntate a la lista" %}</h3>
+                <p>{% trans "Si quieres que te escribamos cuando haya un aviso, deja tu nombre y tu correo. La lista no sustituye al grupo. Es para quien prefiere enterarse por mail." %}</p>
+                <div class="mt-4">
+                    {% include "pyve_site/includes/signup_form.html" with embedded="yes" %}
+                </div>
             </div>
-            <div>
-                <dt>{% trans "En marcha" %}</dt>
-                <dd>{% trans "Blog, encuentros y convocatorias" %}</dd>
-            </div>
-            <div>
-                <dt>{% trans "Diáspora" %}</dt>
-                <dd>{% trans "También la hacemos desde fuera" %}</dd>
-            </div>
-        </dl>
+        </div>
     </div>
 </section>
 
-<section class="band band-follow" id="encuentros" data-aos="fade-up">
-    <div class="mx-auto grid w-full max-w-6xl items-start gap-8 px-5 lg:grid-cols-2">
-        <div>
-            {% trans "Calendario" as events_eyebrow %}
-            {% trans "Encuentros" as events_title %}
-            {% trans "El calendario va a tener su página. Mientras tanto, avisamos la próxima fecha por la lista y por el blog." as events_intro %}
-            {% include "components/section_header.html" with eyebrow=events_eyebrow title=events_title intro=events_intro %}
+<section class="band band-follow" id="de-donde-viene" data-aos="fade-up">
+    <div class="mx-auto w-full max-w-3xl px-5">
+        {% trans "De dónde viene esto" as origin_title %}
+        {% include "components/section_header.html" with title=origin_title %}
+        <div class="home-copy">
+            <p>{% trans "PyVE no empieza de cero. En 2008 hubo un Encuentro Python. En 2012, PyConVE. Después vinieron PyTatuy en Mérida y un PyDay en Caracas. Esa historia está reunida, con sus fuentes, en la página de Legado." %}</p>
+            <p>{% trans "Lo que sigue lo vamos a construir entre quienes se sumen ahora." %}</p>
         </div>
-        {% trans "Próxima fecha por anunciar" as event_when %}
-        {% trans "Calendario en preparación" as event_title %}
-        {% trans "En línea, y presenciales cuando se pueda" as event_where %}
-        {% trans "Te avisamos por la lista y por el blog." as event_summary %}
-        {% include "components/event_card.html" with when=event_when title=event_title where=event_where summary=event_summary %}
+        <p class="home-actions">
+            {% legacy_href as legacy_url %}
+            {% trans "Ver el legado de PyVE" as legacy_label %}
+            <a class="text-link" href="{{ legacy_url }}">{{ legacy_label }}</a>
+        </p>
+    </div>
+</section>
+
+{% include "pyve_site/includes/featured_posts.html" %}
+
+<section class="band" id="preguntas" data-aos="fade-up">
+    <div class="mx-auto w-full max-w-3xl px-5">
+        {% trans "Preguntas frecuentes" as faq_title %}
+        {% include "components/section_header.html" with title=faq_title %}
+        <div class="faq">
+            <details>
+                <summary>{% trans "¿Ya hay una fundación o un comité?" %}</summary>
+                <p>{% trans "La Fundación Python de Venezuela se creó el 2 de febrero de 2015. Eso forma parte de la historia de PyVE, y está documentado en Legado. No es una estructura que esté operando hoy. Hay conversaciones para armar un grupo que ayude a organizar, pero todavía no está formalizado. Por eso no lo presentamos aquí como un hecho." %}</p>
+            </details>
+            <details>
+                <summary>{% trans "¿Tengo que pagar o hacerme miembro?" %}</summary>
+                <p>{% trans "No. Entras al grupo de WhatsApp o te apuntas a la lista. Con eso basta." %}</p>
+            </details>
+            <details>
+                <summary>{% trans "¿Puedo participar si no vivo en Venezuela?" %}</summary>
+                <p>{% trans "Sí. Esta comunidad siempre ha tenido gente dentro y fuera del país. Si escribes Python y te interesa Venezuela, hay un lugar para ti." %}</p>
+            </details>
+            <details>
+                <summary>{% trans "¿Qué hay en el grupo de WhatsApp?" %}</summary>
+                <p>{% trans "La conversación del día a día. Es el punto de encuentro que estamos usando ahora. Entras cuando quieras." %}</p>
+            </details>
+            <details>
+                <summary>{% trans "¿Van a haber eventos o un PyCon?" %}</summary>
+                <p>{% trans "Cuando haya gente y se pueda organizar algo, se avisa por el grupo y por la lista. Hoy no hay fechas anunciadas, y no vamos a inventarlas." %}</p>
+            </details>
+        </div>
+    </div>
+</section>
+
+<section class="band band-follow" id="sumate" data-aos="fade-up">
+    <div class="mx-auto w-full max-w-3xl px-5">
+        {% trans "Súmate" as close_title %}
+        {% include "components/section_header.html" with title=close_title %}
+        <div class="home-copy">
+            <p>{% trans "Si te late la idea de reconstruir Python Venezuela, el primer paso es entrar al grupo. Si además quieres avisos por correo, apúntate a la lista." %}</p>
+        </div>
+        <div class="home-actions">
+            {% include "pyve_site/includes/join_actions.html" %}
+        </div>
+        <p class="home-copy">
+            {% trans "Contacto para quien no use ni WhatsApp ni la lista:" %}
+            <a class="text-link" href="mailto:admin@python.org.ve">admin@python.org.ve</a>
+        </p>
     </div>
 </section>

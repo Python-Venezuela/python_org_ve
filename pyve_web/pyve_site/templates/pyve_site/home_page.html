@@ -1,19 +1,6 @@
 {% extends "skeleton.html" %}
-{% load wagtailcore_tags %}
 
 {% block content %}
-    {% if page.body %}
-        <div class="mx-auto w-full max-w-6xl px-5 pt-8">
-            {% include "pyve_site/includes/whatsapp_join.html" %}
-        </div>
-        {% for block in page.body %}
-            {% include_block block %}
-        {% endfor %}
-    {% else %}
-        {% include "pyve_site/includes/home_fallback.html" %}
-    {% endif %}
-    {% include "pyve_site/includes/featured_posts.html" %}
-    {% if page.body %}
-        {% include "pyve_site/includes/signup_band.html" %}
-    {% endif %}
+    {# The public home is the convocatoria in home_fallback.html. A stream saved in Wagtail must not replace it. #}
+    {% include "pyve_site/includes/home_fallback.html" %}
 {% endblock %}

@@ -1,8 +1,7 @@
-"""Bloques de StreamField que un editor puede apilar en la portada de Python Venezuela.
+"""Bloques de StreamField que quedaron en el modelo de la portada.
 
-Cada bloque es una sección: un hero, una fila de ideas, un llamado, prosa
-o una hilera corta de cifras. Si el stream queda vacío, la portada usa el
-diseño que ya viene armado.
+La portada pública no los pinta. El texto vive en la plantilla de la
+convocatoria, para que un cuerpo guardado en Wagtail no lo reemplace.
 """
 
 from django.utils.translation import gettext_lazy as _

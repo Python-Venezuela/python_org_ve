@@ -1115,10 +1115,83 @@ html.js .nav-panel.is-open {
   font-size: 1.1rem;
 }
 
+.home-copy {
+  max-width: 42rem;
+  margin-top: 1.25rem;
+  color: rgb(var(--muted));
+  font-size: 1.12rem;
+  line-height: 1.7;
+}
+
+.home-copy p + p {
+  margin-top: 1rem;
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.join-paths {
+  display: grid;
+  gap: 2.25rem;
+  margin-top: 1.75rem;
+}
+
+.join-path h3 {
+  margin: 0;
+  font-size: 1.45rem;
+}
+
+.join-path > p {
+  margin-top: 0.6rem;
+  max-width: 40rem;
+  color: rgb(var(--muted));
+  font-size: 1.08rem;
+  line-height: 1.65;
+}
+
+.fine-print {
+  margin-top: 0.85rem;
+  color: rgb(var(--muted));
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.faq {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.faq details {
+  background: rgb(var(--surface));
+  border: 1px solid rgb(var(--border));
+  border-radius: 1.15rem;
+  padding: 0.95rem 1.15rem 1.05rem;
+}
+
+.faq summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.faq details p {
+  margin-top: 0.7rem;
+  color: rgb(var(--muted));
+  line-height: 1.65;
+}
+
 #contenido,
 #comunidad,
 #encuentros,
 #participar,
-#blog {
+#lista,
+#blog,
+#preguntas,
+#sumate {
   scroll-margin-top: 5.5rem;
 }

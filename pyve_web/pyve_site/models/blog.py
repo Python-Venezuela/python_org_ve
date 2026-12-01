@@ -110,7 +110,12 @@ class CommunitySignupMixIn:
 
 
 class PyVEHomePageModel(PublicPageMixIn, CommunitySignupMixIn, Page):
-    """La portada pública, con secciones opcionales y un tope de posts destacados."""
+    """La portada pública. El texto es la convocatoria y vive en la plantilla.
+
+    El campo body se queda porque las migraciones ya lo crearon. La plantilla
+    no lo pinta, y tampoco está en el editor: un cuerpo viejo no puede
+    volver a publicar el texto anterior.
+    """
 
     template = 'pyve_site/home_page.html'
     signup_source = 'home-page'
@@ -119,14 +124,11 @@ class PyVEHomePageModel(PublicPageMixIn, CommunitySignupMixIn, Page):
     body = StreamField(
         HomePageStreamBlock(),
         blank=True,
-        help_text=gettext_lazy(
-            'Secciones de la portada. Si queda vacío, se muestra la portada predeterminada.'
-        ),
+        help_text=gettext_lazy('No se muestra. La portada pública es la convocatoria de la plantilla.'),
     )
 
     content_panels = Page.content_panels + [
         FieldPanel('featured_posts'),
-        FieldPanel('body'),
     ]
 
     def get_blog_page(self) -> 'PyVEBlogPageModel | None':
@@ -138,12 +140,17 @@ class PyVEHomePageModel(PublicPageMixIn, CommunitySignupMixIn, Page):
         return CommunityNavigation.pages_under(home=self)
 
     def get_featured_posts(self) -> list:
-        """Devuelve los posts destacados en el idioma de esta página, del más nuevo al más viejo."""
+        """Devuelve los posts destacados publicados en el idioma de esta página.
+
+        La franja del blog se omite cuando esta lista llega vacía.
+        """
         posts = list(
-            PyVEBlogPostPageModel.objects.live()
-            .filter(featured=True, locale_id=self.locale_id)
-            .select_related('owner', 'owner__wagtail_userprofile')
-            .order_by('-publish_date')[: self.featured_posts]
+            PrivacyLedger.only_public(
+                PyVEBlogPostPageModel.objects.live()
+                .filter(featured=True, locale_id=self.locale_id)
+                .select_related('owner', 'owner__wagtail_userprofile')
+                .order_by('-publish_date')
+            )[: self.featured_posts]
         )
         attach_image_renditions(posts=posts, spec='fill-800x450')
         return posts
