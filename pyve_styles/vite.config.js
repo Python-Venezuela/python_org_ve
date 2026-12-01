@@ -1,11 +1,10 @@
 // Builds the public stylesheet and the small site script.
 // Files land in the Django static tree and are served under /static/pyve_web/bundle/.
-// The dev server uses that same prefix so django-vite can point at it.
+// PostCSS (tailwind.config.js plus the token file) produces the CSS. There is no
+// Tailwind plugin here: Vite picks up postcss.config.js on its own.
 import { defineConfig } from 'vite'
-import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
-  plugins: [tailwindcss()],
   base: '/static/pyve_web/bundle/',
   server: {
     host: 'localhost',

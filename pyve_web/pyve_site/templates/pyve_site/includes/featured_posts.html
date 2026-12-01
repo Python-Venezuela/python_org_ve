@@ -13,7 +13,10 @@
             {% for post in featured_posts %}
                 {% include "pyve_site/includes/post_card.html" with post=post heading_level="h3" %}
             {% empty %}
-                <p class="empty-note">{% trans "Todavía no hay artículos destacados. El blog está en pie: vuelve pronto." %}</p>
+                <div class="empty-state">
+                    {% include "components/snake.html" %}
+                    <p class="empty-note">{% trans "Todavía no hay artículos destacados. El blog está en pie: vuelve pronto." %}</p>
+                </div>
             {% endfor %}
         </div>
     </div>

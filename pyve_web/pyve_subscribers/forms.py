@@ -12,7 +12,8 @@ from pyve_web.pyve_subscribers.models import PyVESubscriberModel
 class PyVESubscriberModelForm(ModelForm):
     """Junta nombre, correo y país para la lista de la comunidad."""
 
-    CONTROL_CLASS = 'field-control'
+    # field-control carries the layout. The token classes paint the input.
+    CONTROL_CLASS = 'field-control bg-background text-foreground border-control'
 
     class Meta:
         """Campos del modelo que se ven en el formulario público."""

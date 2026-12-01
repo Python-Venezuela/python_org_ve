@@ -1,0 +1,65 @@
+:root {
+  color-scheme: light;
+
+  /* Fixed brand and flag-inspired colors */
+  --brand-navy: 20 47 74;       /* #142F4A */
+  --flag-yellow: 247 209 23;    /* #F7D117 */
+  --flag-blue: 0 51 160;        /* #0033A0 */
+  --flag-red: 207 20 43;        /* #CF142B */
+
+  /* Light theme */
+  --background: 248 250 252;   /* #F8FAFC */
+  --surface: 255 255 255;      /* #FFFFFF */
+  --foreground: 20 47 74;      /* #142F4A */
+  --muted: 71 85 105;          /* #475569 */
+  --border: 203 213 225;       /* #CBD5E1 */
+  --control-border: 71 85 105; /* #475569 */
+
+  --primary: 20 47 74;         /* #142F4A */
+  --on-primary: 255 255 255;   /* #FFFFFF */
+  --secondary: 15 118 110;     /* #0F766E */
+  --info: 29 78 216;           /* #1D4ED8 */
+  --success: 21 128 61;        /* #15803D */
+  --warning: 247 209 23;       /* #F7D117 */
+  --danger: 185 28 28;         /* #B91C1C */
+
+  /* Foregrounds for filled semantic treatments */
+  --on-color: 255 255 255;     /* #FFFFFF */
+  --on-warning: 20 47 74;      /* #142F4A */
+  --focus: 29 78 216;          /* #1D4ED8 */
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  /* Dark-theme extensions */
+  --background: 11 23 38;      /* #0B1726 */
+  --surface: 20 47 74;         /* #142F4A */
+  --foreground: 248 250 252;   /* #F8FAFC */
+  --muted: 203 213 225;        /* #CBD5E1 */
+  --border: 71 85 105;         /* #475569 */
+  --control-border: 148 163 184; /* #94A3B8 */
+
+  --primary: 247 209 23;       /* #F7D117 */
+  --on-primary: 20 47 74;      /* #142F4A */
+  --secondary: 45 212 191;     /* #2DD4BF */
+  --info: 147 197 253;         /* #93C5FD */
+  --success: 74 222 128;       /* #4ADE80 */
+  --warning: 247 209 23;       /* #F7D117 */
+  --danger: 252 165 165;       /* #FCA5A5 */
+
+  --on-color: 20 47 74;        /* #142F4A */
+  --on-warning: 20 47 74;      /* #142F4A */
+  --focus: 147 197 253;        /* #93C5FD */
+}
+
+body {
+  margin: 0;
+  background: rgb(var(--background));
+  color: rgb(var(--foreground));
+}
+
+:focus-visible {
+  outline: 3px solid rgb(var(--focus));
+  outline-offset: 3px;
+}

@@ -21,6 +21,7 @@
     </style>
 </head>
 <body>
+<p><img src="{{ logo_url }}" alt="Python Venezuela" width="220" height="50"></p>
 <p>{% blocktrans with name=subscriber.first_name %}Hola {{ name }},{% endblocktrans %}</p>
 <p>{% trans "Gracias por registrarte en Python Venezuela. Por favor, haz clic en el botón de abajo para verificar tu correo electrónico:" %}</p>
 <a href="{{ verify_url }}" class="button">{% trans "Verificar Correo" %}</a>

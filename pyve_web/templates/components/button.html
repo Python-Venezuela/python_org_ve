@@ -1,5 +1,7 @@
+{% with chosen=variant|default:"primary" %}
 {% if url %}
-<a class="btn btn-{{ variant|default:'primary' }}{% if block == 'yes' %} btn-block{% endif %}" href="{{ url }}"{% if new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ label }}</a>
+<a class="btn btn-{{ chosen }}{% if block == 'yes' %} btn-block{% endif %}{% if chosen == 'warning' %} bg-warning text-warning-foreground{% endif %}" href="{{ url }}"{% if new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{% if mark == "snake" %}{% include "components/snake.html" %}{% endif %}{{ label }}</a>
 {% else %}
-<button class="btn btn-{{ variant|default:'primary' }}{% if block == 'yes' %} btn-block{% endif %}" type="{{ button_type|default:'submit' }}">{{ label }}</button>
+<button class="btn btn-{{ chosen }}{% if block == 'yes' %} btn-block{% endif %}{% if chosen == 'warning' %} bg-warning text-warning-foreground{% endif %}" type="{{ button_type|default:'submit' }}">{% if mark == "snake" %}{% include "components/snake.html" %}{% endif %}{{ label }}</button>
 {% endif %}
+{% endwith %}

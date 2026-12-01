@@ -11,6 +11,7 @@ from django.utils.html import strip_tags
 from django.utils.safestring import SafeString, mark_safe
 from django.utils.translation import gettext as _
 
+from pyve_web.pyve_site.core.brand import BRAND_OG_IMAGE
 from pyve_web.pyve_site.core.locales import LocaleShelf
 from pyve_web.pyve_site.core.translations import PageTranslations
 from pyve_web.pyve_site.models import PyVEBlogPageModel, PyVEBlogPostPageModel, PyVEHomePageModel
@@ -87,7 +88,7 @@ class PageSEO:
 
     def image_url(self, *, canonical: str) -> str:
         """Usa la imagen del artículo o, si no hay, el logo de la comunidad."""
-        image_path = static('pyve_web/assets/pyve_logo_256.png')
+        image_path = static(BRAND_OG_IMAGE)
         if isinstance(self.page, PyVEBlogPostPageModel) and self.page.featured_image:
             image_path = self.page.featured_image.get_rendition('fill-1200x630').url
         return urljoin(canonical, image_path)

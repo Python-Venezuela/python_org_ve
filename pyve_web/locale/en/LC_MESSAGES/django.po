@@ -542,6 +542,9 @@ msgstr "Turn on dark theme"
 msgid "Activar tema claro"
 msgstr "Turn on light theme"
 
+msgid "Únete al grupo de WhatsApp"
+msgstr "Join the WhatsApp group"
+
 #: pyve_web/pyve_site/templates/pyve_site/community_page.html
 msgid "BORRADOR. Este texto todavía lo está conversando la comunidad y puede cambiar."
 msgstr "DRAFT. The community is still talking through this text, and it may change."

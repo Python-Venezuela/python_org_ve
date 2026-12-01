@@ -1,7 +1,7 @@
 <section class="band"{% if value.anchor %} id="{{ value.anchor|slugify }}"{% endif %} data-aos="fade-up">
     <div class="mx-auto w-full max-w-6xl px-5">
         <div class="callout">
-            {% if value.eyebrow %}<p class="eyebrow">{{ value.eyebrow }}</p>{% endif %}
+            {% if value.eyebrow %}<p class="eyebrow text-info">{{ value.eyebrow }}</p>{% endif %}
             <h2>{{ value.title }}</h2>
             {% if value.text %}<p class="callout-text">{{ value.text }}</p>{% endif %}
             <p class="mt-6">

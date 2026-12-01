@@ -1,79 +1,29 @@
 /*
 Public stylesheet for python.org.ve.
 
-Light tokens live on :root. The same names are overridden under .dark, which
-the theme toggle puts on the html element. Tailwind utilities such as bg-paper
-read those variables, so a template never carries a raw hex value.
+Color tokens live in tailwind.custom.css. Light values sit on :root, and the
+dark values sit on :root.dark. The theme script puts that class on <html>
+before the first paint. Utilities such as bg-background read the same channels.
 
-Newsreader, Source Sans 3, and JetBrains Mono are loaded from Google Fonts
-in the base template. fonts.bunny.net is a drop-in swap of that host.
+Newsreader, Source Sans 3, and JetBrains Mono load from Google Fonts in the
+base template. fonts.bunny.net is a drop-in swap of that host.
 */
 
-@import "tailwindcss" source(none);
-@custom-variant dark (&:where(.dark, .dark *));
+@import "./tailwind.custom.css";
 
-@source "../../pyve_web/templates";
-@source "../../pyve_web/pyve_site";
-@source "../../pyve_web/pyve_subscribers";
-@source "../../pyve_web/pyve_users";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-@theme inline {
+:root {
   --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Newsreader", "Iowan Old Style", Palatino, "Palatino Linotype", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --color-paper: var(--paper);
-  --color-raised: var(--raised);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-line: var(--line);
-  --color-blue: var(--blue);
-  --color-solid: var(--solid);
-  --color-gold: var(--gold);
-  --color-flag: var(--flag-red);
-  --color-on-gold: var(--on-gold);
-  --spacing-section: 4.5rem;
+  --shadow: 0 16px 40px rgb(20 47 74 / 0.07);
 }
 
-:root {
-  color-scheme: light;
-  --paper: #f3efe4;
-  --raised: #fffdf8;
-  --ink: #132338;
-  --muted: #3e5166;
-  --line: #8d7d68;
-  --blue: #1a5f92;
-  --blue-hover: #123f63;
-  --solid: #164e7a;
-  --solid-hover: #123f63;
-  --on-solid: #f7f4ee;
-  --on-gold: #1c1608;
-  --gold: #d9a441;
-  --flag-blue: #164e7a;
-  --flag-red: #a33b3b;
-  --danger: #8e2d2d;
-  --focus: #164e7a;
-  --shadow: 0 16px 40px rgba(19, 35, 56, 0.06);
-}
-
-.dark {
-  color-scheme: dark;
-  --paper: #141210;
-  --raised: #221f1a;
-  --ink: #f4f0e6;
-  --muted: #b7afa0;
-  --line: #7a7264;
-  --blue: #5dcfc2;
-  --blue-hover: #8ee8db;
-  --solid: #fcd116;
-  --solid-hover: #e3b400;
-  --on-solid: #1c1608;
-  --on-gold: #1c1608;
-  --gold: #fcd116;
-  --flag-blue: #3e8ca8;
-  --flag-red: #e25b4a;
-  --danger: #ffb4a2;
-  --focus: #8ee8db;
-  --shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+:root.dark {
+  --shadow: 0 16px 40px rgb(0 0 0 / 0.35);
 }
 
 @layer base {
@@ -82,11 +32,7 @@ in the base template. fonts.bunny.net is a drop-in swap of that host.
   }
 
   body {
-    margin: 0;
     min-height: 100vh;
-    background-color: var(--paper);
-    background-image: linear-gradient(180deg, color-mix(in srgb, var(--gold) 12%, transparent), transparent 18rem);
-    color: var(--ink);
     font-family: var(--font-sans);
     font-size: 1.05rem;
     line-height: 1.6;
@@ -121,11 +67,6 @@ in the base template. fonts.bunny.net is a drop-in swap of that host.
     max-width: 100%;
     height: auto;
   }
-
-  :focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 3px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -155,8 +96,8 @@ in the base template. fonts.bunny.net is a drop-in swap of that host.
   top: 0.5rem;
   z-index: 50;
   transform: translateY(-150%);
-  background: var(--solid);
-  color: var(--on-solid);
+  background: rgb(var(--primary));
+  color: rgb(var(--on-primary));
   padding: 0.55rem 0.9rem;
   border-radius: 999px;
   font-weight: 600;
@@ -168,13 +109,21 @@ in the base template. fonts.bunny.net is a drop-in swap of that host.
 }
 
 .flag-bar {
+  display: flex;
   height: 4px;
-  background: linear-gradient(
-    90deg,
-    var(--gold) 0 33.33%,
-    var(--flag-blue) 33.33% 66.66%,
-    var(--flag-red) 66.66%
-  );
+}
+
+.flag-bar > span {
+  flex: 1 1 0;
+  background: rgb(var(--flag-yellow));
+}
+
+.flag-bar > span:nth-child(2) {
+  background: rgb(var(--flag-blue));
+}
+
+.flag-bar > span:nth-child(3) {
+  background: rgb(var(--flag-red));
 }
 
 .flag-rule {
@@ -185,9 +134,9 @@ in the base template. fonts.bunny.net is a drop-in swap of that host.
   border-radius: 999px;
   background: linear-gradient(
     90deg,
-    var(--gold) 0 33.33%,
-    var(--flag-blue) 33.33% 66.66%,
-    var(--flag-red) 66.66%
+    rgb(var(--flag-yellow)) 0 33.33%,
+    rgb(var(--flag-blue)) 33.33% 66.66%,
+    rgb(var(--flag-red)) 66.66%
   );
 }
 
@@ -195,8 +144,8 @@ in the base template. fonts.bunny.net is a drop-in swap of that host.
   position: sticky;
   top: 0;
   z-index: 30;
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
+  background: rgb(var(--background));
+  border-bottom: 1px solid rgb(var(--border));
 }
 
 .brand {
@@ -204,12 +153,59 @@ in the base template. fonts.bunny.net is a drop-in swap of that host.
   align-items: center;
   gap: 0.7rem;
   text-decoration: none;
-  color: var(--ink);
+  color: rgb(var(--foreground));
 }
 
-.brand img {
-  width: 2.5rem;
-  height: 2.5rem;
+.brand-lockup {
+  width: auto;
+  height: 2.25rem;
+}
+
+.brand-seal {
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.brand-lockup-dark {
+  display: none;
+}
+
+:root.dark .brand-lockup-light {
+  display: none;
+}
+
+:root.dark .brand-lockup-dark {
+  display: block;
+}
+
+.snake-mark {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+}
+
+.missing-mark {
+  display: block;
+  margin-bottom: 0.85rem;
+  color: rgb(var(--info));
+}
+
+.missing-mark .snake-mark {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  color: rgb(var(--info));
+}
+
+.empty-state .snake-mark {
+  width: 2rem;
+  height: 2rem;
 }
 
 .brand-name {
@@ -227,9 +223,9 @@ in the base template. fonts.bunny.net is a drop-in swap of that host.
 
 .nav-toggle {
   display: none;
-  border: 1px solid var(--line);
-  background: var(--raised);
-  color: var(--ink);
+  border: 1px solid rgb(var(--control-border));
+  background: rgb(var(--surface));
+  color: rgb(var(--foreground));
   border-radius: 999px;
   padding: 0.4rem 0.85rem;
   font: inherit;
@@ -275,7 +271,7 @@ html.js .nav-panel.is-open {
   gap: 0.25rem;
   padding: 0.4rem 0.7rem;
   border-radius: 999px;
-  color: var(--ink);
+  color: rgb(var(--foreground));
   font-weight: 600;
   font-size: 0.95rem;
   text-decoration: none;
@@ -286,8 +282,8 @@ html.js .nav-panel.is-open {
 .hub-menu > summary:hover,
 .nav-link[aria-current="page"],
 .hub-menu > summary[aria-current="page"] {
-  background: color-mix(in srgb, var(--solid) 8%, transparent);
-  color: var(--blue);
+  background: color-mix(in srgb, rgb(var(--primary)) 8%, transparent);
+  color: rgb(var(--info));
 }
 
 .hub-menu {
@@ -325,8 +321,8 @@ html.js .nav-panel.is-open {
     left: 0;
     z-index: 20;
     min-width: 16rem;
-    background: var(--raised);
-    border: 1px solid var(--line);
+    background: rgb(var(--surface));
+    border: 1px solid rgb(var(--control-border));
     border-radius: 1rem;
     box-shadow: var(--shadow);
   }
@@ -342,8 +338,8 @@ html.js .nav-panel.is-open {
 
 .hub-menu a:hover,
 .hub-menu a[aria-current="page"] {
-  background: color-mix(in srgb, var(--solid) 8%, transparent);
-  color: var(--blue);
+  background: color-mix(in srgb, rgb(var(--primary)) 8%, transparent);
+  color: rgb(var(--info));
 }
 
 .theme-toggle {
@@ -353,10 +349,10 @@ html.js .nav-panel.is-open {
   width: 2.75rem;
   height: 2.75rem;
   padding: 0;
-  border: 1px solid var(--line);
+  border: 1px solid rgb(var(--control-border));
   border-radius: 999px;
-  background: var(--raised);
-  color: var(--ink);
+  background: rgb(var(--surface));
+  color: rgb(var(--foreground));
   cursor: pointer;
 }
 
@@ -387,7 +383,7 @@ html.js .nav-panel.is-open {
 .language-switcher {
   display: inline-flex;
   align-items: center;
-  border: 1px solid var(--line);
+  border: 1px solid rgb(var(--control-border));
   border-radius: 999px;
   overflow: hidden;
   margin-left: 0.35rem;
@@ -402,7 +398,7 @@ html.js .nav-panel.is-open {
   appearance: none;
   background: transparent;
   border: 0;
-  color: var(--ink);
+  color: rgb(var(--foreground));
   font: inherit;
   font-size: 0.78rem;
   font-weight: 700;
@@ -412,8 +408,8 @@ html.js .nav-panel.is-open {
 }
 
 .language-option.is-current {
-  background: var(--ink);
-  color: var(--paper);
+  background: rgb(var(--foreground));
+  color: rgb(var(--background));
   cursor: default;
 }
 
@@ -450,13 +446,13 @@ html.js .nav-panel.is-open {
 .hero-lead {
   margin-top: 1.05rem;
   max-width: 38rem;
-  color: var(--muted);
+  color: rgb(var(--muted));
   font-size: 1.2rem;
 }
 
 .eyebrow {
   margin: 0 0 0.7rem;
-  color: var(--blue);
+  color: rgb(var(--info));
   font-family: var(--font-sans);
   font-size: 0.78rem;
   font-weight: 700;
@@ -475,7 +471,7 @@ html.js .nav-panel.is-open {
 
 .section-header .section-intro {
   margin-top: 0.75rem;
-  color: var(--muted);
+  color: rgb(var(--muted));
   font-size: 1.08rem;
 }
 
@@ -495,45 +491,50 @@ html.js .nav-panel.is-open {
 }
 
 .btn-primary {
-  background: var(--solid);
-  color: var(--on-solid);
+  background: rgb(var(--primary));
+  color: rgb(var(--on-primary));
 }
 
-.btn-primary:hover {
-  background: var(--solid-hover);
-  color: var(--on-solid);
+.btn-warning {
+  background: rgb(var(--warning));
+  color: rgb(var(--on-warning));
+}
+
+.btn-primary:hover,
+.btn-warning:hover {
+  box-shadow: inset 0 0 0 999px rgb(0 0 0 / 0.08);
 }
 
 .btn-secondary {
   background: transparent;
-  border-color: var(--line);
-  color: var(--ink);
+  border-color: rgb(var(--control-border));
+  color: rgb(var(--foreground));
 }
 
 .btn-secondary:hover {
-  border-color: var(--solid);
-  color: var(--blue-hover);
+  border-color: rgb(var(--primary));
+  color: rgb(var(--secondary));
 }
 
 .btn-quiet {
   min-height: 0;
   padding: 0.2rem 0;
   background: transparent;
-  color: var(--blue);
+  color: rgb(var(--info));
   border-radius: 0;
   text-decoration: underline;
   text-underline-offset: 0.2rem;
 }
 
 .text-link {
-  color: var(--blue);
+  color: rgb(var(--info));
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.18rem;
 }
 
 .text-link:hover {
-  color: var(--blue-hover);
+  color: rgb(var(--secondary));
 }
 
 .btn-quiet:hover,
@@ -546,7 +547,7 @@ html.js .nav-panel.is-open {
 .site-footer a:hover,
 .post-card h2 a:hover,
 .post-card h3 a:hover {
-  color: var(--blue-hover);
+  color: rgb(var(--secondary));
 }
 
 .btn-block {
@@ -554,28 +555,35 @@ html.js .nav-panel.is-open {
 }
 
 .card {
-  background: var(--raised);
-  border: 1px solid var(--line);
+  background: rgb(var(--surface));
+  border: 1px solid rgb(var(--border));
   border-radius: 1.15rem;
   box-shadow: var(--shadow);
   padding: 1.15rem 1.2rem 1.25rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover,
+.event-card:hover,
+.person-card:hover {
+  transform: translateY(-2px);
 }
 
 .feature-grid .card:nth-child(3n + 1) {
-  border-top: 3px solid var(--gold);
+  border-top: 3px solid rgb(var(--flag-yellow));
 }
 
 .feature-grid .card:nth-child(3n + 2) {
-  border-top: 3px solid var(--solid);
+  border-top: 3px solid rgb(var(--flag-blue));
 }
 
 .feature-grid .card:nth-child(3n) {
-  border-top: 3px solid var(--flag-red);
+  border-top: 3px solid rgb(var(--flag-red));
 }
 
 .card-kicker {
   margin: 0 0 0.55rem;
-  color: var(--blue);
+  color: rgb(var(--info));
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -592,7 +600,7 @@ html.js .nav-panel.is-open {
 .event-card p,
 .person-card p {
   margin-top: 0.55rem;
-  color: var(--muted);
+  color: rgb(var(--muted));
 }
 
 .card .card-link {
@@ -630,7 +638,7 @@ html.js .nav-panel.is-open {
 
 .post-card h2 a:hover,
 .post-card h3 a:hover {
-  color: var(--blue-hover);
+  color: rgb(var(--secondary));
 }
 
 .post-meta {
@@ -639,7 +647,7 @@ html.js .nav-panel.is-open {
   align-items: center;
   gap: 0.55rem;
   margin: 0;
-  color: var(--muted);
+  color: rgb(var(--muted));
   font-size: 0.92rem;
 }
 
@@ -652,7 +660,7 @@ html.js .nav-panel.is-open {
 
 .post-excerpt {
   margin-top: 0.7rem;
-  color: var(--muted);
+  color: rgb(var(--muted));
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -660,9 +668,9 @@ html.js .nav-panel.is-open {
 }
 
 .callout {
-  background: var(--raised);
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--gold);
+  background: rgb(var(--surface));
+  border: 1px solid rgb(var(--border));
+  border-left: 4px solid rgb(var(--flag-yellow));
   border-radius: 1.15rem;
   padding: 1.3rem 1.3rem 1.4rem;
 }
@@ -675,7 +683,7 @@ html.js .nav-panel.is-open {
 .callout-text {
   margin-top: 0.7rem;
   max-width: 42rem;
-  color: var(--muted);
+  color: rgb(var(--muted));
 }
 
 .stat-grid {
@@ -701,20 +709,21 @@ html.js .nav-panel.is-open {
 
 .stat-grid dd {
   margin: 0.3rem 0 0;
-  color: var(--muted);
+  color: rgb(var(--muted));
 }
 
 .event-card,
 .person-card {
-  background: var(--raised);
-  border: 1px solid var(--line);
+  background: rgb(var(--surface));
+  border: 1px solid rgb(var(--border));
   border-radius: 1.15rem;
   padding: 1.15rem 1.2rem 1.25rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .event-when {
   margin: 0 0 0.35rem;
-  color: var(--blue);
+  color: rgb(var(--info));
   font-size: 0.85rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -736,7 +745,7 @@ html.js .nav-panel.is-open {
 }
 
 .person-role {
-  color: var(--blue);
+  color: rgb(var(--info));
   font-weight: 600;
 }
 
@@ -746,9 +755,9 @@ html.js .nav-panel.is-open {
   margin-top: 0.9rem;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1px solid rgb(var(--control-border));
   border-radius: 1rem;
-  background: #141210;
+  background: rgb(var(--brand-navy));
 }
 
 .legacy-frame iframe {
@@ -764,12 +773,12 @@ html.js .nav-panel.is-open {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.16rem;
-  text-decoration-color: color-mix(in srgb, var(--blue) 55%, var(--line));
+  text-decoration-color: color-mix(in srgb, rgb(var(--info)) 55%, rgb(var(--border)));
 }
 
 .legacy-title-link:hover {
-  color: var(--blue);
-  text-decoration-color: var(--blue);
+  color: rgb(var(--info));
+  text-decoration-color: rgb(var(--info));
 }
 
 .legacy-jump {
@@ -807,7 +816,7 @@ html.js .nav-panel.is-open {
   margin-top: 1.5rem;
   margin-left: 0.3rem;
   padding-left: 1.2rem;
-  border-left: 2px solid color-mix(in srgb, var(--gold) 70%, var(--line));
+  border-left: 2px solid color-mix(in srgb, rgb(var(--flag-yellow)) 70%, rgb(var(--border)));
 }
 
 .legacy-timeline .card {
@@ -821,18 +830,18 @@ html.js .nav-panel.is-open {
   left: calc(-1.2rem - 0.42rem);
   width: 0.7rem;
   height: 0.7rem;
-  border: 2px solid var(--paper);
+  border: 2px solid rgb(var(--background));
   border-radius: 999px;
-  background: var(--gold);
+  background: rgb(var(--flag-yellow));
 }
 
 .signup-band {
-  background: color-mix(in srgb, var(--solid) 6%, var(--paper));
+  background: color-mix(in srgb, rgb(var(--primary)) 6%, rgb(var(--background)));
 }
 
 .signup-card {
-  background: var(--raised);
-  border: 1px solid var(--line);
+  background: rgb(var(--surface));
+  border: 1px solid rgb(var(--border));
   border-radius: 1.25rem;
   box-shadow: var(--shadow);
   padding: 1.35rem 1.3rem 1.45rem;
@@ -844,13 +853,13 @@ html.js .nav-panel.is-open {
 }
 
 .signup-card .signup-logo {
-  width: 3rem;
-  height: 3rem;
+  width: 3.5rem;
+  height: 3.5rem;
 }
 
 .signup-intro {
   margin-top: 0.55rem;
-  color: var(--muted);
+  color: rgb(var(--muted));
 }
 
 .field {
@@ -868,26 +877,26 @@ html.js .nav-panel.is-open {
   width: 100%;
   min-height: 2.75rem;
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--line);
+  border: 1px solid rgb(var(--control-border));
   border-radius: 0.8rem;
-  background: var(--paper);
-  color: var(--ink);
+  background: rgb(var(--background));
+  color: rgb(var(--foreground));
   font: inherit;
 }
 
 .field-control::placeholder {
-  color: var(--muted);
+  color: rgb(var(--muted));
   opacity: 1;
 }
 
 ::selection {
-  background: var(--gold);
-  color: var(--on-gold);
+  background: rgb(var(--warning));
+  color: rgb(var(--on-warning));
 }
 
 .field-error {
   margin: 0.35rem 0 0;
-  color: var(--danger);
+  color: rgb(var(--danger));
   font-size: 0.92rem;
 }
 
@@ -900,12 +909,12 @@ html.js .nav-panel.is-open {
 .message {
   padding: 0.7rem 0.8rem;
   border-radius: 0.8rem;
-  background: color-mix(in srgb, var(--solid) 10%, var(--raised));
+  background: color-mix(in srgb, rgb(var(--primary)) 10%, rgb(var(--surface)));
 }
 
 .message-error {
-  background: color-mix(in srgb, var(--danger) 14%, var(--raised));
-  color: var(--danger);
+  background: color-mix(in srgb, rgb(var(--danger)) 14%, rgb(var(--surface)));
+  color: rgb(var(--danger));
 }
 
 .signup-actions {
@@ -926,14 +935,14 @@ html.js .nav-panel.is-open {
   justify-content: center;
   width: 2.5rem;
   height: 2.5rem;
-  border: 1px solid var(--line);
+  border: 1px solid rgb(var(--control-border));
   border-radius: 999px;
-  color: var(--ink);
+  color: rgb(var(--foreground));
 }
 
 .social-links a:hover {
-  color: var(--blue-hover);
-  border-color: var(--solid);
+  color: rgb(var(--secondary));
+  border-color: rgb(var(--primary));
 }
 
 .icon {
@@ -964,7 +973,7 @@ html.js .nav-panel.is-open {
 }
 
 .rich-text a {
-  color: var(--blue);
+  color: rgb(var(--info));
   text-decoration: underline;
   text-underline-offset: 0.15rem;
 }
@@ -983,7 +992,7 @@ html.js .nav-panel.is-open {
 .pullquote {
   margin: 1.2rem 0;
   padding-left: 1rem;
-  border-left: 3px solid var(--gold);
+  border-left: 3px solid rgb(var(--flag-yellow));
 }
 
 .pullquote {
@@ -1000,13 +1009,13 @@ html.js .nav-panel.is-open {
   font-style: normal;
   font-size: 0.95rem;
   font-weight: 600;
-  color: var(--muted);
+  color: rgb(var(--muted));
 }
 
 .rich-text code {
   font-family: var(--font-mono);
   font-size: 0.92em;
-  background: color-mix(in srgb, var(--blue) 16%, var(--raised));
+  background: color-mix(in srgb, rgb(var(--info)) 16%, rgb(var(--surface)));
   padding: 0.1em 0.35em;
   border-radius: 0.35rem;
 }
@@ -1028,7 +1037,7 @@ html.js .nav-panel.is-open {
 
 .stream-figure figcaption {
   margin-top: 0.45rem;
-  color: var(--muted);
+  color: rgb(var(--muted));
   font-size: 0.95rem;
 }
 
@@ -1058,7 +1067,7 @@ html.js .nav-panel.is-open {
 }
 
 .site-footer {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid rgb(var(--border));
   padding: 2.6rem 0 0;
 }
 
@@ -1077,7 +1086,7 @@ html.js .nav-panel.is-open {
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--blue);
+  color: rgb(var(--info));
 }
 
 .site-footer ul {
@@ -1092,17 +1101,17 @@ html.js .nav-panel.is-open {
 .footer-blurb {
   margin-top: 0.7rem;
   max-width: 22rem;
-  color: var(--muted);
+  color: rgb(var(--muted));
 }
 
 .site-version {
   margin: 0;
-  color: var(--muted);
+  color: rgb(var(--muted));
   font-size: 0.85rem;
 }
 
 .empty-note {
-  color: var(--muted);
+  color: rgb(var(--muted));
   font-size: 1.1rem;
 }
 

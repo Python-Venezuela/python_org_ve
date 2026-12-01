@@ -1,4 +1,4 @@
-<article class="person-card">
+<article class="person-card bg-surface border border-divider">
     {% if photo_url %}
         <img src="{{ photo_url }}" alt="" width="72" height="72" loading="lazy" decoding="async">
     {% endif %}
@@ -7,7 +7,7 @@
         {% if role %}<p class="person-role">{{ role }}</p>{% endif %}
         {% if bio %}<p>{{ bio }}</p>{% endif %}
         {% if url %}
-            <p><a class="btn btn-quiet" href="{{ url }}"{% if new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ link_label|default:name }}</a></p>
+            <p><a class="btn btn-quiet text-info" href="{{ url }}"{% if new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ link_label|default:name }}</a></p>
         {% endif %}
     </div>
 </article>

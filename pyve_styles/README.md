@@ -1,6 +1,8 @@
 # pyve-styles
 
-Public CSS and the small site script for python.org.ve. Tailwind 4 runs through Vite, and the packages are installed with Yarn 4. Django serves the compiled `assets/pyve.css` and `assets/pyve.js`. `skeleton.html` includes them with the `static` template tag.
+Public CSS and the small site script for python.org.ve. Tailwind 3 runs through PostCSS and Vite, and the packages are installed with Yarn 4. Colors come from `tailwind.config.js` and `src/tailwind.custom.css`. Django serves the compiled `assets/pyve.css` and `assets/pyve.js`. `skeleton.html` includes them with the `static` template tag.
+
+Dark mode is the `dark` class on `<html>`. The token file overrides the channels on `:root.dark`. A short script in `skeleton.html` sets that class before paint, using the saved choice or the operating system setting. The header button writes the choice to `localStorage` under `pyve-theme`.
 
 ## Watch while developing
 
