@@ -44,7 +44,6 @@ def apply(apps, schema_editor) -> None:
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
         ('pyve_site', '0008_hub_pages_in_menus'),
     ]
