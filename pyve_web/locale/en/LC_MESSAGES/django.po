@@ -625,6 +625,9 @@ msgstr "Resources and repositories"
 msgid "Personas"
 msgstr "People"
 
+msgid "Sello de Python Venezuela"
+msgstr "Python Venezuela seal"
+
 msgid "Convocatoria"
 msgstr "Call"
 

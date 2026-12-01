@@ -148,6 +148,12 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         response = self.client.get(path='/')
         self.assertContains(response=response, text='Estamos reconstruyendo Python Venezuela')
         self.assertContains(response=response, text='Convocatoria')
+        self.assertContains(response=response, text='pyve_web/brand/seal-navy.svg')
+        self.assertContains(response=response, text='pyve_web/brand/seal-white.svg')
+        self.assertContains(response=response, text='alt="Sello de Python Venezuela"')
+        self.assertContains(response=response, text='width="256"')
+        self.assertContains(response=response, text='height="256"')
+        self.assertContains(response=response, text='class="hero-seal" data-aos="fade-up"')
         self.assertContains(
             response=response,
             text=(
