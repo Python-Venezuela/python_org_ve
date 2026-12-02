@@ -7,69 +7,74 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#F8FAFC">
     {% block theme_script %}
-    <script>
-        // Set the theme before the stylesheet paints. A saved choice wins; otherwise follow the system.
-        // These two colors are the light and dark --background tokens in tailwind.custom.css.
-        (function () {
-            var THEME_COLOR_LIGHT = '#F8FAFC';
-            var THEME_COLOR_DARK = '#0B1726';
-            var root = document.documentElement;
-            var stored = null;
-            try {
-                stored = localStorage.getItem('pyve-theme');
-            } catch (error) {
-                stored = null;
-            }
-            var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            var useDark = stored === 'dark' || (stored !== 'light' && prefersDark);
-            root.classList.toggle('dark', useDark);
-            var themeColor = document.querySelector('meta[name="theme-color"]');
-            if (themeColor) {
-                themeColor.setAttribute('content', useDark ? THEME_COLOR_DARK : THEME_COLOR_LIGHT);
-            }
-        })();
-    </script>
+        <script>
+            // Set the theme before the stylesheet paints. A saved choice wins; otherwise follow the system.
+            // These two colors are the light and dark --background tokens in tailwind.custom.css.
+            (function () {
+                var THEME_COLOR_LIGHT = '#F8FAFC';
+                var THEME_COLOR_DARK = '#0B1726';
+                var root = document.documentElement;
+                var stored = null;
+                try {
+                    stored = localStorage.getItem('pyve-theme');
+                } catch (error) {
+                    stored = null;
+                }
+                var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var useDark = stored === 'dark' || (stored !== 'light' && prefersDark);
+                root.classList.toggle('dark', useDark);
+                var themeColor = document.querySelector('meta[name="theme-color"]');
+                if (themeColor) {
+                    themeColor.setAttribute('content', useDark ? THEME_COLOR_DARK : THEME_COLOR_LIGHT);
+                }
+            })();
+        </script>
     {% endblock %}
     <script>document.documentElement.classList.add('js')</script>
 
     {% block seo %}
-    {% page_seo page as seo %}
-    <title>{% block title %}{{ seo.title }}{% endblock %}{% block title_suffix %}{% endblock %}</title>
-    {% if seo.canonical %}
-    <meta name="description" content="{{ seo.description }}">
-    <link rel="canonical" href="{{ seo.canonical }}">
-    {% for language_code, url in seo.alternates %}
-    <link rel="alternate" hreflang="{{ language_code }}" href="{{ url }}">
-    {% endfor %}
-    <meta property="og:type" content="{% if seo.is_article %}article{% else %}website{% endif %}">
-    <meta property="og:url" content="{{ seo.canonical }}">
-    <meta property="og:title" content="{{ seo.title }}">
-    <meta property="og:description" content="{{ seo.description }}">
-    <meta property="og:image" content="{{ seo.image }}">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ seo.title }}">
-    <meta name="twitter:description" content="{{ seo.description }}">
-    <meta name="twitter:image" content="{{ seo.image }}">
-    {% if seo.structured_data %}<script type="application/ld+json">{{ seo.structured_data }}</script>{% endif %}
-    {% endif %}
+        {% page_seo page as seo %}
+        <title>{% block title %}{{ seo.title }}{% endblock %}{% block title_suffix %}{% endblock %}</title>
+        <meta name="author" content="Miguel Sanda">
+        {% if seo.canonical %}
+            <meta name="description" content="{{ seo.description }}">
+            <link rel="canonical" href="{{ seo.canonical }}">
+            {% for language_code, url in seo.alternates %}
+                <link rel="alternate" hreflang="{{ language_code }}" href="{{ url }}">
+            {% endfor %}
+            <meta property="og:type" content="{% if seo.is_article %}article{% else %}website{% endif %}">
+            <meta property="og:url" content="{{ seo.canonical }}">
+            <meta property="og:title" content="{{ seo.title }}">
+            <meta property="og:description" content="{{ seo.description }}">
+            <meta property="og:image" content="{{ seo.image }}">
+            <meta name="twitter:card" content="summary_large_image">
+            <meta name="twitter:title" content="{{ seo.title }}">
+            <meta name="twitter:description" content="{{ seo.description }}">
+            <meta name="twitter:image" content="{{ seo.image }}">
+            {% if seo.structured_data %}
+                <script type="application/ld+json">{{ seo.structured_data }}</script>{% endif %}
+        {% endif %}
     {% endblock %}
 
-    <link rel="icon" type="image/png" href="{% static 'pyve_web/brand/icon-navy.png' %}" media="(prefers-color-scheme: light)">
-    <link rel="icon" type="image/png" href="{% static 'pyve_web/brand/icon-white.png' %}" media="(prefers-color-scheme: dark)">
+    <link rel="icon" type="image/png" href="{% static 'pyve_web/brand/icon-navy.png' %}"
+          media="(prefers-color-scheme: light)">
+    <link rel="icon" type="image/png" href="{% static 'pyve_web/brand/icon-white.png' %}"
+          media="(prefers-color-scheme: dark)">
     <link rel="icon" type="image/png" href="{% static 'pyve_web/brand/icon-navy.png' %}">
     <link rel="apple-touch-icon" href="{% static 'pyve_web/brand/apple-touch.png' %}">
     {% block fonts %}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    {# fonts.bunny.net is a drop-in swap of fonts.googleapis.com and fonts.gstatic.com. #}
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,600;1,6..72,500&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        {# fonts.bunny.net is a drop-in swap of fonts.googleapis.com and fonts.gstatic.com. #}
+        <link rel="stylesheet"
+              href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,600;1,6..72,500&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap">
     {% endblock %}
 
     {% block extra_head %}{% endblock %}
 
     {% block styles %}
-    <link rel="stylesheet" href="{% static 'pyve_web/bundle/assets/pyve.css' %}">
-    <script type="module" src="{% static 'pyve_web/bundle/assets/pyve.js' %}"></script>
+        <link rel="stylesheet" href="{% static 'pyve_web/bundle/assets/pyve.css' %}">
+        <script defer src="{% static 'pyve_web/bundle/assets/pyve.js' %}"></script>
     {% endblock %}
 
     {% block extra_css %}{% endblock %}
@@ -81,31 +86,31 @@
 </head>
 <body class="bg-background text-foreground {% block body_class %}{% endblock %}">
 {% block skip_link %}
-<a class="skip-link bg-primary text-primary-foreground" href="#contenido">{% trans "Saltar al contenido" %}</a>
+    <a class="skip-link bg-primary text-primary-foreground" href="#contenido">{% trans "Saltar al contenido" %}</a>
 {% endblock %}
 {% wagtailuserbar %}
 {% include "components/flag_bar.html" %}
 
 {% block header %}
-<header class="site-header border-b border-divider bg-background">
-    <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
-        {% block brand %}
-            {% include "components/brand.html" %}
-        {% endblock %}
-        {% block header_actions %}
-            {% include "components/header_actions.html" %}
-        {% endblock %}
-        {% block mobile_nav %}
-        <nav id="site-nav-panel" class="nav-panel" aria-label="{% trans 'Secciones' %}">
-            {% block nav %}
-                {% include "components/nav_links.html" %}
+    <header class="site-header border-b border-divider bg-background">
+        <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
+            {% block brand %}
+                {% include "components/brand.html" %}
             {% endblock %}
-            {% include "components/language_switcher.html" %}
-            {% include "components/theme_toggle.html" %}
-        </nav>
-        {% endblock %}
-    </div>
-</header>
+            {% block header_actions %}
+                {% include "components/header_actions.html" %}
+            {% endblock %}
+            {% block mobile_nav %}
+                <nav id="site-nav-panel" class="nav-panel" aria-label="{% trans 'Secciones' %}">
+                    {% block nav %}
+                        {% include "components/nav_links.html" %}
+                    {% endblock %}
+                    {% include "components/language_switcher.html" %}
+                    {% include "components/theme_toggle.html" %}
+                </nav>
+            {% endblock %}
+        </div>
+    </header>
 {% endblock %}
 
 {% block page_header %}{% endblock %}
@@ -119,41 +124,41 @@
 {% endblock %}
 
 <main id="contenido">
-{% block content %}{% endblock %}
+    {% block content %}{% endblock %}
 </main>
 
 {% block footer %}
-<footer class="site-footer border-t border-divider bg-background">
-    <div class="mx-auto grid w-full max-w-6xl gap-8 px-5 sm:grid-cols-2 lg:grid-cols-4">
-        {% block footer_content %}
-            {% include "components/footer_brand.html" %}
+    <footer class="site-footer border-t border-divider bg-background">
+        <div class="mx-auto grid w-full max-w-6xl gap-8 px-5 sm:grid-cols-2 lg:grid-cols-4">
+            {% block footer_content %}
+                {% include "components/footer_brand.html" %}
+            {% endblock %}
+            {% block footer_links %}
+                {% include "components/footer_links.html" %}
+            {% endblock %}
+        </div>
+        {% block footer_meta %}
+            {% include "components/footer_meta.html" %}
         {% endblock %}
-        {% block footer_links %}
-            {% include "components/footer_links.html" %}
-        {% endblock %}
-    </div>
-    {% block footer_meta %}
-        {% include "components/footer_meta.html" %}
-    {% endblock %}
-</footer>
+    </footer>
 {% endblock %}
 
 {% block analytics %}
-{% if not user.is_staff %}
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2MTCPLY4PG"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
+    {% if not user.is_staff %}
+        <!-- Google tag (gtag.js) -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-2MTCPLY4PG"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
 
-        function gtag() {
-            dataLayer.push(arguments);
-        }
+            function gtag() {
+                dataLayer.push(arguments);
+            }
 
-        gtag('js', new Date());
+            gtag('js', new Date());
 
-        gtag('config', 'G-2MTCPLY4PG');
-    </script>
-{% endif %}
+            gtag('config', 'G-2MTCPLY4PG');
+        </script>
+    {% endif %}
 {% endblock %}
 
 {% block extra_js %}{% endblock %}

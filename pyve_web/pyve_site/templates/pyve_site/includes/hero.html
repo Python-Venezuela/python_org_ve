@@ -19,7 +19,8 @@
             {% if text %}<p class="hero-lead text-muted">{{ text }}</p>{% endif %}
             <div class="mt-6 flex flex-wrap items-center gap-3">
                 {% if use_default_links == "yes" %}
-                    {% include "pyve_site/includes/join_actions.html" %}
+                    {# One pulse after the fade. It does not loop. #}
+                    {% include "pyve_site/includes/join_actions.html" with attention="yes" %}
                 {% else %}
                     {% for link in links %}
                         {% if forloop.first %}

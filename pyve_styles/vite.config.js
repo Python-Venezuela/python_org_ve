@@ -21,6 +21,9 @@ export default defineConfig({
       input: 'src/main.js',
       output: {
         // Compiled script and stylesheet keep these names on every build.
+        // Leave the CSS as its own file, and do not emit import or export.
+        // skeleton.html loads the script with defer. On the deployed site that
+        // file comes from another host with no CORS header, so a module would not run.
         entryFileNames: 'assets/pyve.js',
         chunkFileNames: 'assets/pyve.js',
         assetFileNames: 'assets/pyve[extname]',

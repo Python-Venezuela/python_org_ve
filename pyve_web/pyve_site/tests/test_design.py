@@ -114,6 +114,11 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         response = self.client.get(path='/')
         self.assertContains(response=response, text='data-theme-toggle')
         self.assertContains(response=response, text="localStorage.getItem('pyve-theme')")
+        self.assertContains(
+            response=response,
+            text='<script defer src="/static/pyve_web/bundle/assets/pyve.js"></script>',
+        )
+        self.assertNotContains(response=response, text='type="module"')
         self.assertContains(response=response, text='aria-pressed="false"')
         self.assertContains(response=response, text='Activar tema oscuro')
         english = self.client.get(path='/en/')
@@ -134,6 +139,15 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='Únete al grupo de WhatsApp')
         self.assertContains(response=response, text='Apúntate a la lista')
         self.assertContains(response=response, text='class="btn btn-primary" href="#lista"')
+        self.assertContains(
+            response=response,
+            text='class="btn btn-primary animate__animated animate__pulse animate__delay-1s" href="#lista"',
+        )
+        self.assertContains(
+            response=response,
+            text='class="btn btn-warning bg-warning text-warning-foreground animate__animated animate__pulse animate__delay-1s"',
+        )
+        self.assertNotContains(response=response, text='animate__infinite')
         self.assertContains(response=response, text='bg-warning')
         self.assertContains(response=response, text='text-warning-foreground')
         self.assertContains(response=response, text='snake-mark')
@@ -158,9 +172,17 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertNotContains(response=response, text='Únete al grupo de WhatsApp')
 
     def test_home_is_a_call_to_join(self) -> None:
-        """La portada dice la convocatoria y no el texto de una comunidad ya en marcha."""
+        """La portada nombra a Python Venezuela y no el texto de una comunidad ya en marcha."""
         response = self.client.get(path='/')
-        self.assertContains(response=response, text='Estamos reconstruyendo Python Venezuela')
+        self.assertContains(response=response, text='<h1 class="hero-title">Python Venezuela</h1>')
+        self.assertContains(
+            response=response,
+            text=(
+                'En 2026 estamos uniendo esfuerzos para reunir a quienes programan en Python '
+                'en Venezuela y en cualquier parte del mundo. La idea es compartir lo que aprendemos, '
+                'ayudarnos y mantenernos en contacto. Si quieres ser parte, únete al grupo y a la lista.'
+            ),
+        )
         self.assertContains(response=response, text='Convocatoria')
         self.assertContains(response=response, text='pyve_web/brand/seal-navy.svg')
         self.assertContains(response=response, text='pyve_web/brand/seal-white.svg')
@@ -168,20 +190,19 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='width="256"')
         self.assertContains(response=response, text='height="256"')
         self.assertContains(response=response, text='class="hero-seal" data-aos="fade-up"')
-        self.assertContains(
-            response=response,
-            text='Entra al grupo de WhatsApp y apúntate a la lista.',
-        )
+        self.assertContains(response=response, text='Únete al grupo de WhatsApp')
         self.assertNotContains(response=response, text='estructura formal')
         self.assertNotContains(response=response, text='Si prefieres avisos por correo')
         self.assertContains(response=response, text='Qué está pasando')
         self.assertContains(response=response, text='Cómo sumarte')
         self.assertContains(response=response, text='De dónde viene esto')
-        self.assertContains(response=response, text='href="/legado/"')
+        self.assertContains(response=response, text='class="btn btn-secondary" href="/legado/"')
         self.assertContains(response=response, text='Ver el legado de PyVE')
         self.assertContains(response=response, text='Preguntas frecuentes')
         self.assertContains(response=response, text='¿Ya hay una fundación o un comité?')
         self.assertContains(response=response, text='Súmate')
+        self.assertContains(response=response, text='Si quieres ser parte de reconstruir Python Venezuela')
+        self.assertNotContains(response=response, text='te late')
         self.assertContains(response=response, text='admin@python.org.ve')
         self.assertContains(response=response, text='id="lista"')
         self.assertContains(response=response, text='name="email"')
@@ -265,10 +286,13 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.home.save()
 
         response = self.client.get(path='/')
-        self.assertContains(response=response, text='Estamos reconstruyendo Python Venezuela')
+        self.assertContains(response=response, text='<h1 class="hero-title">Python Venezuela</h1>')
         self.assertContains(
             response=response,
-            text='Estamos reconstruyendo Python Venezuela. Entra al grupo de WhatsApp o apúntate a la lista.',
+            text=(
+                'En 2026 estamos uniendo esfuerzos para reunir a quienes programan en Python '
+                'en Venezuela y en el exterior. Únete al grupo y a la lista.'
+            ),
         )
         self.assertNotContains(response=response, text='Python Venezuela sigue adelante')
         self.assertNotContains(response=response, text='Cifras del bloque')
@@ -303,9 +327,12 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertIn('prefers-reduced-motion', css)
         self.assertIn('[data-aos]', css)
         self.assertIn('animate__fadeIn', css)
+        self.assertIn('.btn.animate__pulse{--animate-duration:1.15s}', css)
         self.assertNotIn('cdn.jsdelivr.net', css)
         self.assertNotIn('unpkg.com', css)
         self.assertIn('prefers-reduced-motion', script)
+        self.assertNotIn('import ', script)
+        self.assertNotIn('export ', script)
         self.assertNotIn('cdn.jsdelivr.net', script)
         self.assertNotIn('unpkg.com', script)
 

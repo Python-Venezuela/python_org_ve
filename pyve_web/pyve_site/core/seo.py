@@ -56,17 +56,20 @@ class PageSEO:
         if self.page.seo_title:
             return self.page.seo_title
         if isinstance(self.page, PyVEHomePageModel):
-            return _('Python Venezuela - Comunidad Venezolana de Pythonistas')
+            return _('Python Venezuela | Uniendo esfuerzos en 2026')
         return self.page.title
 
     def description(self) -> str:
         """Elige la descripción editorial o, si no hay, una según el tipo de página.
 
-        La portada usa la frase de la convocatoria. Una descripción vieja
-        guardada en Wagtail no puede volver a salir en buscadores.
+        La portada usa una frase fija. Una descripción vieja guardada en
+        Wagtail no puede volver a salir en buscadores.
         """
         if isinstance(self.page, PyVEHomePageModel):
-            return _('Estamos reconstruyendo Python Venezuela. Entra al grupo de WhatsApp o apúntate a la lista.')
+            return _(
+                'En 2026 estamos uniendo esfuerzos para reunir a quienes programan en Python '
+                'en Venezuela y en el exterior. Únete al grupo y a la lista.'
+            )
         if self.page.search_description:
             return self.page.search_description
         if isinstance(self.page, PyVEBlogPostPageModel) and self.page.excerpt:
@@ -126,18 +129,39 @@ class PageSEO:
             }
         return data
 
+    def website_data(self, *, canonical: str, image: str, description: str) -> dict:
+        """Describe el sitio, quien lo mantiene y la organización, con el año 2026.
+
+        La URL es la canónica de la página. En producción Wagtail la arma con
+        el sitio www.python.org.ve.
+        """
+        organization = {
+            '@type': 'Organization',
+            'name': 'Python Venezuela',
+            'url': canonical,
+            'logo': image,
+            'sameAs': ['https://x.com/PyVEOficial', 'https://github.com/Python-Venezuela'],
+            'description': description,
+            'foundingDate': '2026',
+        }
+        return {
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            'url': canonical,
+            'name': 'Python Venezuela',
+            'description': description,
+            'author': {
+                '@type': 'Person',
+                'name': 'Miguel Sanda',
+                'email': 'mailto:miguel@python.org.ve',
+            },
+            'publisher': organization,
+        }
+
     def structured_data(self, *, canonical: str, image: str, description: str) -> SafeString | None:
         """Arma el JSON-LD de la portada o de un artículo, listo para meterlo en el HTML."""
         if isinstance(self.page, PyVEHomePageModel):
-            data = {
-                '@context': 'https://schema.org',
-                '@type': 'Organization',
-                'name': 'Python Venezuela',
-                'url': canonical,
-                'logo': image,
-                'sameAs': ['https://x.com/PyVEOficial', 'https://github.com/Python-Venezuela'],
-                'description': description,
-            }
+            data = self.website_data(canonical=canonical, image=image, description=description)
         elif isinstance(self.page, PyVEBlogPostPageModel):
             data = self.article_data(canonical=canonical, image=image)
         else:
