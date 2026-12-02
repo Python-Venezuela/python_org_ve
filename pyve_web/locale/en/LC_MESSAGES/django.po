@@ -736,6 +736,30 @@ msgstr "We are rebuilding Python Venezuela. Join the WhatsApp group or sign up f
 msgid "No se muestra. La portada pública es la convocatoria de la plantilla."
 msgstr "Not shown. The public home is the call to join in the template."
 
+msgid "Únete a la comunidad de Python Venezuela en WhatsApp"
+msgstr "Join the Python Venezuela community on WhatsApp"
+
+msgid ""
+"Queremos invitarte al grupo de WhatsApp de Python Venezuela. Ahí se "
+"conversa, se comparten los avisos y se conoce la gente."
+msgstr ""
+"We want to invite you to the Python Venezuela WhatsApp group. That is where "
+"people talk, share the news, and get to know each other."
+
+msgid ""
+"Si conoces a alguien a quien le interese Python, reenvía este correo a tus "
+"amigos, colegas y contactos para que también se sumen a la comunidad."
+msgstr ""
+"If you know someone who is interested in Python, forward this email to your "
+"friends, colleagues, and contacts so they join the community too."
+
+msgid "Enviar invitación a WhatsApp"
+msgstr "Send WhatsApp invitation"
+
+#, python-format
+msgid "Invitaciones a WhatsApp enviadas: %(sent)s. Omitidas: %(skipped)s."
+msgstr "WhatsApp invitations sent: %(sent)s. Skipped: %(skipped)s."
+
 #~ msgid "¡Mantente Informado!"
 #~ msgstr "Stay Informed!"
 

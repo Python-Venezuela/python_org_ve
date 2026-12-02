@@ -1,0 +1,13 @@
+{% extends "pyve_subscribers/email/base_email.txt" %}
+{% load i18n %}
+{% block content %}{% blocktrans with name=subscriber.first_name %}Hola {{ name }},{% endblocktrans %}
+{% if whatsapp_url %}
+
+{% trans "Queremos invitarte al grupo de WhatsApp de Python Venezuela. Ahí se conversa, se comparten los avisos y se conoce la gente." %}
+
+{% trans "Únete al grupo de WhatsApp" %}
+{{ whatsapp_url }}
+
+{% trans "Si conoces a alguien a quien le interese Python, reenvía este correo a tus amigos, colegas y contactos para que también se sumen a la comunidad." %}
+{% endif %}
+{% endblock %}
