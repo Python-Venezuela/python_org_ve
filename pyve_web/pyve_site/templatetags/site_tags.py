@@ -3,14 +3,13 @@
 from importlib.metadata import PackageNotFoundError, version
 
 from django import template
-
-from pyve_web.pyve_site.core.links import WHATSAPP_GROUP_URL
+from django.conf import settings
 
 register = template.Library()
 
 
 @register.simple_tag
-def app_version():
+def app_version() -> str:
     """Obtiene la versión instalada de la aplicación, si está disponible."""
     try:
         return version('python-venezuela')
@@ -19,6 +18,6 @@ def app_version():
 
 
 @register.simple_tag
-def whatsapp_group_url():
-    """Return the community WhatsApp group link."""
-    return WHATSAPP_GROUP_URL
+def whatsapp_group_url() -> str:
+    """Devuelve la invitación al grupo de WhatsApp, o vacío si no hay."""
+    return str(settings.WHATSAPP_GROUP_URL or '').strip()

@@ -52,12 +52,15 @@ DATABASES = {
 }
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-EMAIL_SUBJECT_PREFIX = '[PyVE DEV ADMIN] '
+EMAIL_SUBJECT_PREFIX = '[DEV PyVE ADMIN] '
 
 # URL base del admin de Wagtail cuando hay que armar un enlace completo,
 # por ejemplo en un correo. Sin /admin y sin barra al final.
 WAGTAILADMIN_BASE_URL = development_http.admin_base_url()
 WAGTAIL_SITE_NAME = '[PyVE DEV] Python Venezuela'
+
+# Copia pública de pyve_branding. No es un secreto.
+BRAND_PUBLIC_BASE_URL = 'https://pyve-dev.atl1.cdn.digitaloceanspaces.com/public/pyve_branding'
 
 CSRF_TRUSTED_ORIGINS = development_http.csrf_trusted_origins()
 proxy_ssl_header = development_http.proxy_ssl_header()

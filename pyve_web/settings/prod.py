@@ -43,6 +43,9 @@ EMAIL_SUBJECT_PREFIX = '[PyVE ADMIN] '
 WAGTAILADMIN_BASE_URL = production_http.admin_base_url()
 WAGTAIL_SITE_NAME = '[PyVE] Python Venezuela'
 
+# Copia pública de pyve_branding. No es un secreto.
+BRAND_PUBLIC_BASE_URL = 'https://pyve-prod.atl1.cdn.digitaloceanspaces.com/public/pyve_branding'
+
 CACHES = {
     'default': {'BACKEND': 'django.core.cache.backends.locmem.LocMemCache', 'LOCATION': 'pyve-prod', 'TIMEOUT': 60 * 5}
 }

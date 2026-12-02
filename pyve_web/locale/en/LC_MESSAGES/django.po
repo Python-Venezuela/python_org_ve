@@ -470,6 +470,9 @@ msgid ""
 "informado sobre nuestras próximas actividades y lanzamientos."
 msgstr ""
 
+msgid "Cuando quieras conversar con la comunidad, entra al grupo de WhatsApp. Ahí es donde se habla."
+msgstr "When you want to talk with the community, join the WhatsApp group. That is where people talk."
+
 msgid ""
 "¡Gracias por registrarte! Por favor, revisa tu correo para verificar tu "
 "cuenta."
