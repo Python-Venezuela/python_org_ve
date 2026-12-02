@@ -2,5 +2,5 @@
 {% whatsapp_group_url as whatsapp_url %}
 {% if whatsapp_url %}
 {% trans "Únete al grupo de WhatsApp" as whatsapp_label %}
-{% include "components/button.html" with label=whatsapp_label url=whatsapp_url variant="warning" new_tab="yes" mark="snake" %}
+{% include "components/button.html" with label=whatsapp_label url=whatsapp_url variant="warning" new_tab="yes" mark="snake" attention=attention %}
 {% endif %}

@@ -139,6 +139,15 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='Únete al grupo de WhatsApp')
         self.assertContains(response=response, text='Apúntate a la lista')
         self.assertContains(response=response, text='class="btn btn-primary" href="#lista"')
+        self.assertContains(
+            response=response,
+            text='class="btn btn-primary animate__animated animate__pulse animate__delay-1s" href="#lista"',
+        )
+        self.assertContains(
+            response=response,
+            text='class="btn btn-warning bg-warning text-warning-foreground animate__animated animate__pulse animate__delay-1s"',
+        )
+        self.assertNotContains(response=response, text='animate__infinite')
         self.assertContains(response=response, text='bg-warning')
         self.assertContains(response=response, text='text-warning-foreground')
         self.assertContains(response=response, text='snake-mark')
@@ -318,6 +327,7 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertIn('prefers-reduced-motion', css)
         self.assertIn('[data-aos]', css)
         self.assertIn('animate__fadeIn', css)
+        self.assertIn('.btn.animate__pulse{--animate-duration:1.15s}', css)
         self.assertNotIn('cdn.jsdelivr.net', css)
         self.assertNotIn('unpkg.com', css)
         self.assertIn('prefers-reduced-motion', script)
