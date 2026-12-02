@@ -6,6 +6,13 @@ Somos PyVE: una comunidad abierta e inclusiva de personas apasionadas por Python
 
 🌐 [Visita python.org.ve](https://www.python.org.ve/) · 📰 [Lee el blog](https://www.python.org.ve/blog/) · 𝕏 [Síguenos en @PyVEOficial](https://x.com/PyVEOficial)
 
+## Únete a la comunidad
+
+En el grupo se conversa. Por la lista te llegan los avisos.
+
+1. **Entra al grupo de WhatsApp** de Python Venezuela: [únete aquí](https://chat.whatsapp.com/CI73RpI4SOO0NoPU5jjXZN).
+2. **Apúntate a la lista de correo** en [python.org.ve](https://www.python.org.ve/#lista).
+
 ## ¿Qué nos mueve? 💡
 
 - **Conectar a la comunidad:** crear una red de colaboración y apoyo mutuo entre Pythonistas venezolanos en todo el mundo.
@@ -17,11 +24,9 @@ Conoce más en [Bienvenidos a Python Venezuela](https://www.python.org.ve/blog/b
 
 ## ¡Súmate! 🤝
 
-¿Usas Python en tu trabajo o en tus proyectos? Comparte tu experiencia. ¿Tienes una idea para resolver un problema o fortalecer la comunidad? ¡Queremos conocerla!
+¿Usas Python en tu trabajo o en tus proyectos? Comparte tu experiencia. ¿Tienes una idea para resolver un problema o fortalecer la comunidad? ¡Queremos conocerla! Cuéntala en el grupo.
 
-1. **¡Agrégate a nuestra lista de contactos!** Suscríbete en [python.org.ve](https://www.python.org.ve/) para recibir anuncios, noticias y oportunidades de participación.
-2. **Síguenos en X:** [@PyVEOficial](https://x.com/PyVEOficial).
-3. **Conoce la convocatoria para el primer Comité Organizador** en [esta publicación](https://www.python.org.ve/blog/convocatoria-abierta-comit%C3%A9-organizador-de-pyve/). Está dirigida a venezolanos, dondequiera que vivan, con más de cinco años de experiencia en Python o experiencia liderando proyectos donde Python sea la herramienta principal. Consulta allí los detalles para postularte por correo a [admin@python.org.ve](mailto:admin@python.org.ve).
+**Convocatoria para el primer Comité Organizador.** Los detalles están en [esta publicación](https://www.python.org.ve/blog/convocatoria-abierta-comit%C3%A9-organizador-de-pyve/). Va dirigida a venezolanos, dondequiera que vivan, con más de cinco años de experiencia en Python o experiencia liderando proyectos donde Python sea la herramienta principal. Para postularte, escribe a [admin@python.org.ve](mailto:admin@python.org.ve).
 
 **Contacto principal:** Miguel Sanda · [miguel@python.org.ve](mailto:miguel@python.org.ve)
 
