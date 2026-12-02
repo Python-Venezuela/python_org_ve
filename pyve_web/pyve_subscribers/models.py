@@ -128,6 +128,40 @@ class PyVESubscriberModel(Model):
                 html_message=html_message,
             )
 
+    def send_whatsapp_invite_email(self) -> bool:
+        """Invita a entrar al grupo de WhatsApp y nada más.
+
+        No sale si el enlace está vacío, si el correo no está verificado
+        o si la persona ya no está activa en la lista. Devuelve True cuando
+        el correo sí se mandó.
+        """
+        group_url = str(settings.WHATSAPP_GROUP_URL or '').strip()
+        if not group_url or not self.verified or not self.active:
+            return False
+
+        mail_subject = subscriber_subject_prefix() + gettext('Únete a la comunidad de Python Venezuela en WhatsApp')
+        context = {
+            'subscriber': self,
+            'logo_url': email_wordmark_url(),
+            'whatsapp_url': group_url,
+        }
+        html_message = render_to_string(
+            template_name='pyve_subscribers/email/whatsapp_invite_email.html',
+            context=context,
+        )
+        plain_message = render_to_string(
+            template_name='pyve_subscribers/email/whatsapp_invite_email.txt',
+            context=context,
+        )
+        send_mail(
+            subject=mail_subject,
+            message=plain_message,
+            from_email=settings.CICD_PYVE_FROM_EMAIL,
+            recipient_list=[self.email],
+            html_message=html_message,
+        )
+        return True
+
     def send_new_subscriber_admin_notification(self) -> None:
         """Avisa a los administradores. El prefijo lo pone EMAIL_SUBJECT_PREFIX."""
         mail_subject = gettext('Nuevo Suscriptor')

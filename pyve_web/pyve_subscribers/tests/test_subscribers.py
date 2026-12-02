@@ -1,13 +1,19 @@
 """Altas de la lista, verificación del correo y los asuntos que salen."""
 
 from django.conf import settings
+from django.contrib.admin.sites import AdminSite
+from django.contrib.messages import get_messages
+from django.contrib.messages.middleware import MessageMiddleware
+from django.contrib.sessions.middleware import SessionMiddleware
 from django.core import mail
 from django.core.signing import TimestampSigner
-from django.test import TestCase, override_settings
+from django.http import HttpRequest, HttpResponse
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
 
 from pyve_web.pyve_site.core.brand import EMAIL_WORDMARK_RELATIVE, email_wordmark_url
+from pyve_web.pyve_subscribers.admin import PyVESubscriberModelAdmin
 from pyve_web.pyve_subscribers.models import PyVESubscriberModel, subscriber_subject_prefix
 
 
@@ -174,6 +180,14 @@ class SubscriberTests(TestCase):
         """Saca el HTML del correo, que viaja como alternativa."""
         return message.alternatives[0][0]
 
+    def admin_request(self) -> HttpRequest:
+        """Arma una petición con sesión y mensajes, para correr una acción del admin."""
+        request = RequestFactory().post(path='/admin/suscriptores/')
+        SessionMiddleware(get_response=lambda request: HttpResponse()).process_request(request=request)
+        request.session.save()
+        MessageMiddleware(get_response=lambda request: HttpResponse()).process_request(request=request)
+        return request
+
     def test_unverified_signup_does_not_send_welcome(self) -> None:
         """Apuntarse sin verificar manda la confirmación y el aviso, no la bienvenida."""
         PyVESubscriberModel.objects.create(
@@ -312,3 +326,136 @@ class SubscriberTests(TestCase):
         self.assertIn(f'src="{email_wordmark_url()}"', html)
         self.assertIn('width="600"', html)
         self.assertNotIn('<style', html.lower())
+
+    def test_whatsapp_invite_renders_the_link_and_the_forward_note(self) -> None:
+        """La invitación muestra el enlace del grupo, pide reenviar el correo y no menciona Telegram."""
+        invite = (
+            'Queremos invitarte al grupo de WhatsApp de Python Venezuela. '
+            'Ahí se conversa, se comparten los avisos y se conoce la gente.'
+        )
+        forward = (
+            'Si conoces a alguien a quien le interese Python, reenvía este correo '
+            'a tus amigos, colegas y contactos para que también se sumen a la comunidad.'
+        )
+        group_url = 'https://chat.whatsapp.com/invitacion-de-prueba'
+        subscriber = PyVESubscriberModel.objects.create(
+            first_name='Ana',
+            last_name='Rivas',
+            email='ana-invitacion@example.com',
+            verified=True,
+        )
+        mail.outbox = []
+        with override_settings(WHATSAPP_GROUP_URL=group_url):
+            sent = subscriber.send_whatsapp_invite_email()
+
+        self.assertTrue(sent)
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        html = self.html_body(message=message)
+        self.assertEqual(message.to, ['ana-invitacion@example.com'])
+        self.assertIn(invite, message.body)
+        self.assertIn(forward, message.body)
+        self.assertIn(group_url, message.body)
+        self.assertIn(invite, html)
+        self.assertIn(forward, html)
+        self.assertIn(group_url, html)
+        self.assertIn(f'href="{group_url}"', html)
+        self.assertIn('Únete al grupo de WhatsApp', html)
+        self.assertIn('El equipo de Python Venezuela', message.body)
+        self.assertIn('El equipo de Python Venezuela', html)
+        self.assertIn(f'src="{email_wordmark_url()}"', html)
+        self.assertIn('width="600"', html)
+        self.assertNotIn('<style', html.lower())
+        self.assertNotIn('CI73RpI4SOO0NoPU5jjXZN', message.body)
+        self.assertNotIn('CI73RpI4SOO0NoPU5jjXZN', html)
+        for forbidden in ('telegram', 't.me', 'fundador', 'founder', 'miguel sanda'):
+            self.assertNotIn(forbidden, message.body.lower())
+            self.assertNotIn(forbidden, html.lower())
+
+    def test_whatsapp_invite_subject_follows_the_environment(self) -> None:
+        """El asunto usa [DEV PyVE] fuera de producción y [PyVE] cuando IS_PROD está activo."""
+        subject = 'Únete a la comunidad de Python Venezuela en WhatsApp'
+        subscriber = PyVESubscriberModel.objects.create(
+            first_name='Ana',
+            last_name='Rivas',
+            email='ana-asunto-whatsapp@example.com',
+            verified=True,
+        )
+        mail.outbox = []
+        group_url = 'https://chat.whatsapp.com/invitacion-de-prueba'
+        with override_settings(WHATSAPP_GROUP_URL=group_url):
+            subscriber.send_whatsapp_invite_email()
+        dev_subject = mail.outbox[0].subject
+        self.assertTrue(dev_subject.startswith('[DEV PyVE] '))
+        self.assertIn(subject, dev_subject)
+
+        mail.outbox = []
+        with override_settings(IS_PROD=True, WHATSAPP_GROUP_URL=group_url):
+            subscriber.send_whatsapp_invite_email()
+        prod_subject = mail.outbox[0].subject
+        self.assertTrue(prod_subject.startswith('[PyVE] '))
+        self.assertNotIn('[DEV PyVE]', prod_subject)
+        self.assertIn(subject, prod_subject)
+
+    def test_empty_whatsapp_url_skips_the_invite(self) -> None:
+        """Sin enlace del grupo, la invitación no se manda."""
+        subscriber = PyVESubscriberModel.objects.create(
+            first_name='Ana',
+            last_name='Rivas',
+            email='ana-sin-enlace@example.com',
+            verified=True,
+        )
+        mail.outbox = []
+        with override_settings(WHATSAPP_GROUP_URL=''):
+            sent = subscriber.send_whatsapp_invite_email()
+        self.assertFalse(sent)
+        self.assertEqual(len(mail.outbox), 0)
+
+        with override_settings(WHATSAPP_GROUP_URL='   '):
+            sent_blank = subscriber.send_whatsapp_invite_email()
+        self.assertFalse(sent_blank)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_whatsapp_invite_admin_action_counts_sent_and_skipped(self) -> None:
+        """La acción manda solo a quien tiene el correo verificado y sigue activo, y reporta las cifras."""
+        verified = PyVESubscriberModel.objects.create(
+            first_name='Ana',
+            last_name='Rivas',
+            email='ana-activa@example.com',
+            verified=True,
+            active=True,
+        )
+        PyVESubscriberModel.objects.create(
+            first_name='Luis',
+            last_name='Perez',
+            email='luis-sin-verificar@example.com',
+            verified=False,
+            active=True,
+        )
+        PyVESubscriberModel.objects.create(
+            first_name='Carmen',
+            last_name='Diaz',
+            email='carmen-inactiva@example.com',
+            verified=True,
+            active=False,
+        )
+        mail.outbox = []
+
+        self.assertIn('send_whatsapp_invite_email', PyVESubscriberModelAdmin.actions)
+        self.assertEqual(
+            PyVESubscriberModelAdmin.send_whatsapp_invite_email.short_description,
+            'Enviar invitación a WhatsApp',
+        )
+
+        request = self.admin_request()
+        model_admin = PyVESubscriberModelAdmin(model=PyVESubscriberModel, admin_site=AdminSite())
+        with override_settings(WHATSAPP_GROUP_URL='https://chat.whatsapp.com/invitacion-de-prueba'):
+            model_admin.send_whatsapp_invite_email(
+                request=request,
+                queryset=PyVESubscriberModel.objects.all(),
+            )
+
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(mail.outbox[0].to, [verified.email])
+        stored = [item.message for item in get_messages(request=request)]
+        self.assertEqual(stored, ['Invitaciones a WhatsApp enviadas: 1. Omitidas: 2.'])
