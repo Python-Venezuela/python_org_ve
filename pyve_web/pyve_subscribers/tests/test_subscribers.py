@@ -7,7 +7,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
 
-from pyve_web.pyve_site.core.brand import email_wordmark_file, email_wordmark_url
+from pyve_web.pyve_site.core.brand import EMAIL_WORDMARK_RELATIVE, email_wordmark_url
 from pyve_web.pyve_subscribers.models import PyVESubscriberModel, subscriber_subject_prefix
 
 
@@ -257,21 +257,17 @@ class SubscriberTests(TestCase):
         self.assertNotIn('WhatsApp', message.body)
         self.assertNotIn('WhatsApp', html)
 
-    def test_mail_logo_is_an_absolute_https_png(self) -> None:
-        """El logo del correo es un PNG https, servido por el sitio y no por una URL firmada."""
+    def test_mail_logo_uses_the_public_brand_bucket(self) -> None:
+        """El logo es un PNG https del bucket de desarrollo, y del de producción si se cambia el ajuste."""
+        dev_base = 'https://pyve-dev.atl1.cdn.digitaloceanspaces.com/public/pyve_branding'
+        prod_base = 'https://pyve-prod.atl1.cdn.digitaloceanspaces.com/public/pyve_branding'
+        self.assertEqual(settings.BRAND_PUBLIC_BASE_URL, dev_base)
         url = email_wordmark_url()
+        self.assertEqual(url, f'{dev_base}/{EMAIL_WORDMARK_RELATIVE}')
         self.assertTrue(url.startswith('https://'))
-        self.assertTrue(url.endswith('/brand/wordmark-navy.png'))
+        self.assertTrue(url.endswith('.png'))
+        self.assertNotIn('.svg', url)
         self.assertNotIn('?', url)
-        self.assertNotIn('X-Amz-', url)
-
-        response = self.client.get(path='/brand/wordmark-navy.png')
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(response['Content-Type'].startswith('image/png'))
-        payload = email_wordmark_file().read_bytes()
-        served = b''.join(response.streaming_content)
-        self.assertEqual(served, payload)
-        self.assertTrue(payload.startswith(b'\x89PNG'))
 
         subscriber = PyVESubscriberModel.objects.create(
             first_name='Ana',
@@ -286,6 +282,18 @@ class SubscriberTests(TestCase):
         self.assertIn('alt="Python Venezuela"', html)
         self.assertIn('width="600"', html)
         self.assertNotIn('<style', html.lower())
+        self.assertNotIn('/brand/wordmark-navy.png', html)
+
+        mail.outbox = []
+        with override_settings(BRAND_PUBLIC_BASE_URL=prod_base):
+            prod_url = email_wordmark_url()
+            subscriber.send_welcome_email()
+        self.assertEqual(prod_url, f'{prod_base}/{EMAIL_WORDMARK_RELATIVE}')
+        self.assertIn(f'src="{prod_url}"', self.html_body(message=mail.outbox[0]))
+        self.assertNotIn('pyve-dev.atl1.cdn.digitaloceanspaces.com', self.html_body(message=mail.outbox[0]))
+
+        prod_settings = (settings.BASE_DIR / 'pyve_web' / 'settings' / 'prod.py').read_text(encoding='utf-8')
+        self.assertIn(f"BRAND_PUBLIC_BASE_URL = '{prod_base}'", prod_settings)
 
     def test_verification_uses_the_layout_without_whatsapp(self) -> None:
         """La verificación comparte el diseño, y no invita al grupo."""

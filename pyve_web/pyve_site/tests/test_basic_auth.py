@@ -64,14 +64,6 @@ class DevelopmentPasswordTests(SimpleTestCase):
                 response = self.client.get('/health/')
         self.assertEqual(response.status_code, 200)
 
-    def test_wordmark_stays_open(self) -> None:
-        """El logo del correo se abre sin la contraseña del sitio de desarrollo."""
-        with override_settings(MIDDLEWARE=self.stack()):
-            with self.settings_env(env=self.closed()):
-                response = self.client.get('/brand/wordmark-navy.png')
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(response['Content-Type'].startswith('image/png'))
-
     def closed(self) -> dict[str, str]:
         """Usuario y contraseña con los que el sitio queda cerrado."""
         return {'DEV_BASIC_AUTH_USER': 'pyve', 'DEV_BASIC_AUTH_PASSWORD': 'secret'}

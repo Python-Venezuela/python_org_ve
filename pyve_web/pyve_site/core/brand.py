@@ -2,11 +2,9 @@
 
 La hoja completa de opciones se queda en pyve_branding. Estos nombres
 son los que usan las plantillas, el favicon y la imagen para compartir.
-El wordmark del correo no pasa por el storage: una vista pública lo
-entrega desde el PNG que está en el repositorio.
+El wordmark del correo no sale del sitio: se carga de la copia pública
+de esa carpeta, en el bucket del entorno.
 """
-
-from pathlib import Path
 
 from django.conf import settings
 
@@ -21,20 +19,11 @@ BRAND_ICON_WHITE = 'pyve_web/brand/icon-white.png'
 BRAND_APPLE_TOUCH = 'pyve_web/brand/apple-touch.png'
 BRAND_OG_IMAGE = 'pyve_web/brand/og.png'
 
-WORDMARK_EMAIL_FILENAME = 'wordmark-navy.png'
-WORDMARK_EMAIL_PATH = f'/brand/{WORDMARK_EMAIL_FILENAME}'
-
-
-def email_wordmark_file() -> Path:
-    """PNG del wordmark en el repositorio, no en el storage de estáticos."""
-    return Path(__file__).resolve().parents[2] / 'static' / 'pyve_web' / 'brand' / WORDMARK_EMAIL_FILENAME
+# Wordmark horizontal azul marino, relativo a pyve_branding/.
+EMAIL_WORDMARK_RELATIVE = 'horizontal/pyve-stacked-right-navy-80.png'
 
 
 def email_wordmark_url() -> str:
-    """URL https absoluta del wordmark, sin firma y sin collectstatic.
-
-    Sale de la base del sitio más /brand/wordmark-navy.png. Esa ruta
-    lee el archivo comprometido, así que no caduca como una URL de Spaces.
-    """
-    base = settings.WAGTAILADMIN_BASE_URL.strip().rstrip('/')
-    return f'{base}{WORDMARK_EMAIL_PATH}'
+    """URL https del wordmark del correo, en el bucket público de este entorno."""
+    base = settings.BRAND_PUBLIC_BASE_URL.strip().rstrip('/')
+    return f'{base}/{EMAIL_WORDMARK_RELATIVE}'
