@@ -329,7 +329,7 @@ msgstr "Síguenos y Contáctanos:"
 msgid "Correo"
 msgstr ""
 
-msgid "Python Venezuela - Comunidad Venezolana de Pythonistas"
+msgid "Python Venezuela | Uniendo esfuerzos en 2026"
 msgstr ""
 
 msgid ""

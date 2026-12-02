@@ -37,16 +37,37 @@ class SEOTests(TestCase):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
         description = (
-            'Estamos reconstruyendo Python Venezuela. '
-            'Entra al grupo de WhatsApp o apúntate a la lista.'
+            'En 2026 estamos uniendo esfuerzos para reunir a quienes programan en Python '
+            'en Venezuela y en el exterior. Únete al grupo y a la lista.'
         )
-        self.assertContains(response, '<title>Python Venezuela - Comunidad Venezolana de Pythonistas</title>', html=True)
+        self.assertContains(response, '<title>Python Venezuela | Uniendo esfuerzos en 2026</title>', html=True)
+        self.assertContains(response, '<meta name="author" content="Miguel Sanda">', html=True)
         self.assertContains(response, f'<meta name="description" content="{description}">', html=True)
         self.assertContains(response, 'property="og:title"')
         self.assertContains(response, f'<meta property="og:description" content="{description}">', html=True)
+        self.assertContains(response, f'<meta name="twitter:description" content="{description}">', html=True)
         self.assertContains(response, 'property="og:image"')
-        self.assertContains(response, 'type="application/ld+json"')
-        self.assertContains(response, '"@type": "Organization"')
+        self.assertContains(response, '© 2026 Python Venezuela')
+        self.assertContains(response, 'Mantenido por')
+        self.assertContains(response, '<a href="mailto:miguel@python.org.ve">Miguel Sanda</a>', html=True)
+        scripts = re.findall(r'<script type="application/ld\+json">(.*?)</script>', response.content.decode(), re.S)
+        website = json.loads(scripts[0])
+        publisher = website['publisher']
+        self.assertEqual(website['@type'], 'WebSite')
+        self.assertEqual(website['description'], description)
+        self.assertEqual(website['author']['@type'], 'Person')
+        self.assertEqual(website['author']['name'], 'Miguel Sanda')
+        self.assertEqual(website['author']['email'], 'mailto:miguel@python.org.ve')
+        self.assertEqual(publisher['@type'], 'Organization')
+        self.assertEqual(publisher['name'], 'Python Venezuela')
+        self.assertEqual(publisher['foundingDate'], '2026')
+        self.assertEqual(publisher['description'], description)
+        self.assertEqual(publisher['url'], website['url'])
+        self.assertIn('pyve_web/brand/og.png', publisher['logo'])
+        self.assertEqual(
+            publisher['sameAs'],
+            ['https://x.com/PyVEOficial', 'https://github.com/Python-Venezuela'],
+        )
 
     def test_robots_txt(self) -> None:
         """robots.txt nombra un user agent y apunta al sitemap."""
@@ -91,24 +112,26 @@ class PageSEOTests(TestCase):
         self.assertNotContains(response, 'name="keywords"')
 
     def test_home_editor_fields_are_not_overridden(self) -> None:
-        """El título editorial se respeta. La descripción de la portada es la de la convocatoria."""
+        """El título editorial se respeta. La descripción de la portada es la frase fija."""
         response = self.client.get('/')
         self.assertContains(response, '<title>Custom home title</title>', html=True)
         self.assertContains(
             response,
-            '<meta name="description" content="Estamos reconstruyendo Python Venezuela. '
-            'Entra al grupo de WhatsApp o apúntate a la lista.">',
+            '<meta name="description" content="En 2026 estamos uniendo esfuerzos para reunir a quienes programan '
+            'en Python en Venezuela y en el exterior. Únete al grupo y a la lista.">',
             html=True,
         )
         self.assertNotContains(response, 'content="Home description"')
 
     def test_shared_footer_shows_installed_version(self) -> None:
-        """El pie muestra la versión instalada en la portada y en un artículo."""
+        """El pie muestra la versión instalada y quien mantiene el sitio."""
         installed_version = version('python-venezuela')
         for path in ('/', '/blog/article/'):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertContains(response, f'Python Venezuela · v{installed_version}')
+                self.assertContains(response, '© 2026 Python Venezuela')
+                self.assertContains(response, '<a href="mailto:miguel@python.org.ve">Miguel Sanda</a>', html=True)
 
     def test_footer_is_hidden_when_package_metadata_is_unavailable(self) -> None:
         """El pie se queda callado si no se puede leer la metadata del paquete."""
@@ -197,11 +220,15 @@ class InternationalizationTests(TestCase):
         """El idioma lo decide la URL, no el Accept-Language del navegador."""
         spanish = self.client.get('/', HTTP_ACCEPT_LANGUAGE='en')
         self.assertContains(spanish, '<html lang="es">')
-        self.assertContains(spanish, 'Estamos reconstruyendo Python Venezuela')
+        self.assertContains(spanish, '<title>Python Venezuela | Uniendo esfuerzos en 2026</title>', html=True)
+        self.assertContains(spanish, 'en cualquier parte del mundo')
+        self.assertContains(spanish, 'Mantenido por')
 
         english = self.client.get('/en/', HTTP_ACCEPT_LANGUAGE='es')
         self.assertContains(english, '<html lang="en">')
-        self.assertContains(english, 'We are rebuilding Python Venezuela')
+        self.assertContains(english, '<title>Python Venezuela | Joining efforts in 2026</title>', html=True)
+        self.assertContains(english, 'anywhere in the world')
+        self.assertContains(english, 'Maintained by')
         self.assertContains(english, 'action="/en/subscribers/new/?next=/en/"')
         self.assertContains(english, 'href="/en/"')
         self.assertContains(english, 'href="/en/blog/"')

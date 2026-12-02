@@ -1,5 +1,6 @@
-{% load site_tags %}
-<div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-6">
+{% load i18n site_tags %}
+<div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-6">
+    <p class="site-version">© 2026 Python Venezuela · {% trans "Mantenido por" %} <a href="mailto:miguel@python.org.ve">Miguel Sanda</a></p>
     {% app_version as version %}
     {% if version %}
         <p class="site-version">Python Venezuela · v{{ version }}</p>

@@ -329,8 +329,8 @@ msgstr "Follow and Contact Us:"
 msgid "Correo"
 msgstr "Email"
 
-msgid "Python Venezuela - Comunidad Venezolana de Pythonistas"
-msgstr "Python Venezuela - Venezuelan Community of Pythonistas"
+msgid "Python Venezuela | Uniendo esfuerzos en 2026"
+msgstr "Python Venezuela | Joining efforts in 2026"
 
 msgid ""
 "Comunidad de Python en Venezuela. Únete para aprender, compartir y crecer "
@@ -634,11 +634,11 @@ msgstr "Python Venezuela seal"
 msgid "Convocatoria"
 msgstr "Call"
 
-msgid "Estamos reconstruyendo Python Venezuela"
-msgstr "We are rebuilding Python Venezuela"
+msgid "Python Venezuela"
+msgstr "Python Venezuela"
 
-msgid "Entra al grupo de WhatsApp y apúntate a la lista. En el grupo se conversa, y por correo te llegan los avisos. Hay gente sumándose, y este es un buen momento para construir Python Venezuela juntos."
-msgstr "Join the WhatsApp group and sign up for the list. The conversation is in the group, and the updates come by email. People are joining, and this is a good moment to build Python Venezuela together."
+msgid "En 2026 estamos uniendo esfuerzos para reunir a quienes programan en Python en Venezuela y en cualquier parte del mundo. La idea es compartir lo que aprendemos, ayudarnos y mantenernos en contacto. Si quieres ser parte, únete al grupo y a la lista."
+msgstr "In 2026 we are joining efforts to bring together people who program in Python in Venezuela and anywhere in the world. The idea is to share what we learn, help each other, and stay in touch. If you want to be part of it, join the group and the list."
 
 msgid "Qué está pasando"
 msgstr "What's happening"
@@ -730,8 +730,11 @@ msgstr "If rebuilding Python Venezuela sounds right to you, the first step is to
 msgid "Contacto para quien no use ni WhatsApp ni la lista:"
 msgstr "For anyone who uses neither WhatsApp nor the list:"
 
-msgid "Estamos reconstruyendo Python Venezuela. Entra al grupo de WhatsApp o apúntate a la lista."
-msgstr "We are rebuilding Python Venezuela. Join the WhatsApp group or sign up for the list."
+msgid "En 2026 estamos uniendo esfuerzos para reunir a quienes programan en Python en Venezuela y en el exterior. Únete al grupo y a la lista."
+msgstr "In 2026 we are joining efforts to bring together people who program in Python in Venezuela and abroad. Join the group and the list."
+
+msgid "Mantenido por"
+msgstr "Maintained by"
 
 msgid "No se muestra. La portada pública es la convocatoria de la plantilla."
 msgstr "Not shown. The public home is the call to join in the template."

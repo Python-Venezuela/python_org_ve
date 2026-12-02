@@ -158,9 +158,17 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertNotContains(response=response, text='Únete al grupo de WhatsApp')
 
     def test_home_is_a_call_to_join(self) -> None:
-        """La portada dice la convocatoria y no el texto de una comunidad ya en marcha."""
+        """La portada nombra a Python Venezuela y no el texto de una comunidad ya en marcha."""
         response = self.client.get(path='/')
-        self.assertContains(response=response, text='Estamos reconstruyendo Python Venezuela')
+        self.assertContains(response=response, text='<h1 class="hero-title">Python Venezuela</h1>')
+        self.assertContains(
+            response=response,
+            text=(
+                'En 2026 estamos uniendo esfuerzos para reunir a quienes programan en Python '
+                'en Venezuela y en cualquier parte del mundo. La idea es compartir lo que aprendemos, '
+                'ayudarnos y mantenernos en contacto. Si quieres ser parte, únete al grupo y a la lista.'
+            ),
+        )
         self.assertContains(response=response, text='Convocatoria')
         self.assertContains(response=response, text='pyve_web/brand/seal-navy.svg')
         self.assertContains(response=response, text='pyve_web/brand/seal-white.svg')
@@ -168,10 +176,7 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='width="256"')
         self.assertContains(response=response, text='height="256"')
         self.assertContains(response=response, text='class="hero-seal" data-aos="fade-up"')
-        self.assertContains(
-            response=response,
-            text='Entra al grupo de WhatsApp y apúntate a la lista.',
-        )
+        self.assertContains(response=response, text='Únete al grupo de WhatsApp')
         self.assertNotContains(response=response, text='estructura formal')
         self.assertNotContains(response=response, text='Si prefieres avisos por correo')
         self.assertContains(response=response, text='Qué está pasando')
@@ -265,10 +270,13 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.home.save()
 
         response = self.client.get(path='/')
-        self.assertContains(response=response, text='Estamos reconstruyendo Python Venezuela')
+        self.assertContains(response=response, text='<h1 class="hero-title">Python Venezuela</h1>')
         self.assertContains(
             response=response,
-            text='Estamos reconstruyendo Python Venezuela. Entra al grupo de WhatsApp o apúntate a la lista.',
+            text=(
+                'En 2026 estamos uniendo esfuerzos para reunir a quienes programan en Python '
+                'en Venezuela y en el exterior. Únete al grupo y a la lista.'
+            ),
         )
         self.assertNotContains(response=response, text='Python Venezuela sigue adelante')
         self.assertNotContains(response=response, text='Cifras del bloque')

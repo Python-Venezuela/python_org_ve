@@ -35,6 +35,7 @@
     {% block seo %}
     {% page_seo page as seo %}
     <title>{% block title %}{{ seo.title }}{% endblock %}{% block title_suffix %}{% endblock %}</title>
+    <meta name="author" content="Miguel Sanda">
     {% if seo.canonical %}
     <meta name="description" content="{{ seo.description }}">
     <link rel="canonical" href="{{ seo.canonical }}">
