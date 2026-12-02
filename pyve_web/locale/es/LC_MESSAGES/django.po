@@ -391,10 +391,8 @@ msgstr ""
 msgid "Suscriptores PyVE"
 msgstr ""
 
-#, fuzzy
-#| msgid "[PyVE] Verifica tu correo electrónico"
 msgid "Verifica tu correo electrónico"
-msgstr "[PyVE] Verifica tu correo electrónico"
+msgstr "Verifica tu correo electrónico"
 
 msgid "¡Bienvenido a Python Venezuela!"
 msgstr "¡Bienvenido a Python Venezuela!"
@@ -559,9 +557,6 @@ msgstr ""
 #~ msgstr ""
 #~ "Únete a nuestra lista de espera y sé el primero en enterarte de nuestras "
 #~ "novedades y eventos."
-
-#~ msgid "[PyVE] ¡Bienvenido a Python Venezuela!"
-#~ msgstr "[PyVE] ¡Bienvenido a Python Venezuela!"
 
 #~ msgid "Python Venezuela Logo"
 #~ msgstr "Logo de Python Venezuela"
