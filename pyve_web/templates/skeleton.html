@@ -69,8 +69,13 @@
     {% block extra_head %}{% endblock %}
 
     {% block styles %}
+    {# defer, not type=module. Production serves this file from Spaces, another host,
+       and that host does not send Access-Control-Allow-Origin. A module script is
+       blocked there, so the theme button and the menu never get their clicks.
+       The bundle has no import or export, so a deferred classic script can run it.
+       defer waits until the header buttons exist. #}
     <link rel="stylesheet" href="{% static 'pyve_web/bundle/assets/pyve.css' %}">
-    <script type="module" src="{% static 'pyve_web/bundle/assets/pyve.js' %}"></script>
+    <script defer src="{% static 'pyve_web/bundle/assets/pyve.js' %}"></script>
     {% endblock %}
 
     {% block extra_css %}{% endblock %}

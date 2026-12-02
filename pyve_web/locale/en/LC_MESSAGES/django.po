@@ -724,8 +724,8 @@ msgstr "When there are people and something can be organized, we will say so in 
 msgid "Súmate"
 msgstr "Join in"
 
-msgid "Si te late la idea de reconstruir Python Venezuela, el primer paso es entrar al grupo. Si además quieres avisos por correo, apúntate a la lista."
-msgstr "If rebuilding Python Venezuela sounds right to you, the first step is to join the group. If you also want updates by email, sign up for the list."
+msgid "Si quieres ser parte de reconstruir Python Venezuela, el primer paso es entrar al grupo. Si además quieres avisos por correo, apúntate a la lista."
+msgstr "If you want to be part of rebuilding Python Venezuela, the first step is to join the group. If you also want updates by email, sign up for the list."
 
 msgid "Contacto para quien no use ni WhatsApp ni la lista:"
 msgstr "For anyone who uses neither WhatsApp nor the list:"

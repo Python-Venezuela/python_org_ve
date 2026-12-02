@@ -114,6 +114,11 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         response = self.client.get(path='/')
         self.assertContains(response=response, text='data-theme-toggle')
         self.assertContains(response=response, text="localStorage.getItem('pyve-theme')")
+        self.assertContains(
+            response=response,
+            text='<script defer src="/static/pyve_web/bundle/assets/pyve.js"></script>',
+        )
+        self.assertNotContains(response=response, text='type="module"')
         self.assertContains(response=response, text='aria-pressed="false"')
         self.assertContains(response=response, text='Activar tema oscuro')
         english = self.client.get(path='/en/')
@@ -182,11 +187,13 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='Qué está pasando')
         self.assertContains(response=response, text='Cómo sumarte')
         self.assertContains(response=response, text='De dónde viene esto')
-        self.assertContains(response=response, text='href="/legado/"')
+        self.assertContains(response=response, text='class="btn btn-secondary" href="/legado/"')
         self.assertContains(response=response, text='Ver el legado de PyVE')
         self.assertContains(response=response, text='Preguntas frecuentes')
         self.assertContains(response=response, text='¿Ya hay una fundación o un comité?')
         self.assertContains(response=response, text='Súmate')
+        self.assertContains(response=response, text='Si quieres ser parte de reconstruir Python Venezuela')
+        self.assertNotContains(response=response, text='te late')
         self.assertContains(response=response, text='admin@python.org.ve')
         self.assertContains(response=response, text='id="lista"')
         self.assertContains(response=response, text='name="email"')
@@ -314,6 +321,8 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertNotIn('cdn.jsdelivr.net', css)
         self.assertNotIn('unpkg.com', css)
         self.assertIn('prefers-reduced-motion', script)
+        self.assertNotIn('import ', script)
+        self.assertNotIn('export ', script)
         self.assertNotIn('cdn.jsdelivr.net', script)
         self.assertNotIn('unpkg.com', script)
 
