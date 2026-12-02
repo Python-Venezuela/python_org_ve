@@ -14,6 +14,11 @@ browser with JavaScript off, keep the text where it is.
   --animate-duration: 0.5s;
 }
 
+/* The join buttons scale once, a little slower than the fade, so the pulse reads. */
+.btn.animate__pulse {
+  --animate-duration: 1.15s;
+}
+
 html.js:not(.aos-ready) [data-aos],
 html:not(.js) [data-aos] {
   opacity: 1 !important;
