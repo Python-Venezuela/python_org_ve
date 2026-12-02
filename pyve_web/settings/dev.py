@@ -52,7 +52,7 @@ DATABASES = {
 }
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-EMAIL_SUBJECT_PREFIX = '[PyVE DEV ADMIN] '
+EMAIL_SUBJECT_PREFIX = '[DEV PyVE ADMIN] '
 
 # URL base del admin de Wagtail cuando hay que armar un enlace completo,
 # por ejemplo en un correo. Sin /admin y sin barra al final.
