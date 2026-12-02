@@ -14,7 +14,9 @@
         <li><a href="{{ menu.home_url }}" {% if menu.home_current %}aria-current="page"{% endif %}>{% trans "Inicio" %}</a></li>
         <li><a href="{{ menu.blog_url }}" {% if menu.blog_current %}aria-current="page"{% endif %}>{% trans "Blog" %}</a></li>
         {% whatsapp_group_url as whatsapp_url %}
-        <li><a href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer">{% trans "Únete al grupo de WhatsApp" %}</a></li>
+        {% if whatsapp_url %}
+            <li><a href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer">{% trans "Únete al grupo de WhatsApp" %}</a></li>
+        {% endif %}
         <li><a href="{{ menu.home_url }}#lista">{% trans "Apúntate a la lista" %}</a></li>
     </ul>
 </div>

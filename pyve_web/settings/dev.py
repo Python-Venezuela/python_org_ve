@@ -59,6 +59,9 @@ EMAIL_SUBJECT_PREFIX = '[DEV PyVE ADMIN] '
 WAGTAILADMIN_BASE_URL = development_http.admin_base_url()
 WAGTAIL_SITE_NAME = '[PyVE DEV] Python Venezuela'
 
+# Copia pública de pyve_branding. No es un secreto.
+BRAND_PUBLIC_BASE_URL = 'https://pyve-dev.atl1.cdn.digitaloceanspaces.com/public/pyve_branding'
+
 CSRF_TRUSTED_ORIGINS = development_http.csrf_trusted_origins()
 proxy_ssl_header = development_http.proxy_ssl_header()
 if proxy_ssl_header is not None:

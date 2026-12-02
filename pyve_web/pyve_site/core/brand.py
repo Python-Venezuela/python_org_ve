@@ -1,11 +1,12 @@
-"""Files from the brand set that the public site actually serves.
+"""Archivos de la marca que el sitio público sirve de verdad.
 
-The full option sheet stays in pyve_branding. These names are the ones
-the templates, the favicon, and the share image point at.
+La hoja completa de opciones se queda en pyve_branding. Estos nombres
+son los que usan las plantillas, el favicon y la imagen para compartir.
+El wordmark del correo no sale del sitio: se carga de la copia pública
+de esa carpeta, en el bucket del entorno.
 """
 
 from django.conf import settings
-from django.templatetags.static import static
 
 BRAND_WORDMARK_NAVY = 'pyve_web/brand/wordmark-navy.svg'
 BRAND_WORDMARK_WHITE = 'pyve_web/brand/wordmark-white.svg'
@@ -18,8 +19,11 @@ BRAND_ICON_WHITE = 'pyve_web/brand/icon-white.png'
 BRAND_APPLE_TOUCH = 'pyve_web/brand/apple-touch.png'
 BRAND_OG_IMAGE = 'pyve_web/brand/og.png'
 
+# Wordmark horizontal azul marino, relativo a pyve_branding/.
+EMAIL_WORDMARK_RELATIVE = 'horizontal/pyve-stacked-right-navy-80.png'
+
 
 def email_wordmark_url() -> str:
-    """Absolute URL of the navy wordmark, for mail clients that cannot see the site CSS."""
-    base = settings.WAGTAILADMIN_BASE_URL.rstrip('/')
-    return f'{base}{static(BRAND_WORDMARK_EMAIL)}'
+    """URL https del wordmark del correo, en el bucket público de este entorno."""
+    base = settings.BRAND_PUBLIC_BASE_URL.strip().rstrip('/')
+    return f'{base}/{EMAIL_WORDMARK_RELATIVE}'
