@@ -13,6 +13,7 @@ from collections.abc import Callable
 from django.http import HttpRequest, HttpResponse
 
 from pyve_web.health import HEALTHCHECK_PATHS, HealthcheckView
+from pyve_web.pyve_site.core.brand import WORDMARK_EMAIL_PATH
 
 REALM = 'PyVE dev'
 USER_ENV = 'DEV_BASIC_AUTH_USER'
@@ -54,7 +55,9 @@ class DevelopmentBasicAuthMiddleware:
         self.get_response = get_response
 
     def __call__(self, request: HttpRequest) -> HttpResponse:
-        """Deja pasar si no hay contraseña configurada o si las credenciales coinciden."""
+        """Deja pasar el wordmark del correo, o si no hay contraseña, o si las credenciales coinciden."""
+        if is_public_wordmark(path=request.path):
+            return self.get_response(request)
         expected = configured_credentials()
         if expected is None or credentials_match(header=request.META.get('HTTP_AUTHORIZATION', ''), expected=expected):
             return self.get_response(request)
@@ -79,6 +82,11 @@ class LocaleShelfMiddleware:
             return self.get_response(request)
         finally:
             LocaleShelf.unbind(token=token)
+
+
+def is_public_wordmark(path: str) -> bool:
+    """El PNG del correo no pide la contraseña del sitio de desarrollo."""
+    return path.rstrip('/') == WORDMARK_EMAIL_PATH.rstrip('/')
 
 
 def configured_credentials() -> tuple[str, str] | None:

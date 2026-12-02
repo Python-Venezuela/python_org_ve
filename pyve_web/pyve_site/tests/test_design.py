@@ -6,11 +6,10 @@ from datetime import date
 from django.conf import settings
 from django.db import connection
 from django.template.loader import render_to_string
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from wagtail.models import Page, Site
 
-from pyve_web.pyve_site.core.links import WHATSAPP_GROUP_URL
 from pyve_web.pyve_site.core.privacy import PrivacyLedger
 from pyve_web.pyve_site.models import AboutPageModel, PyVEBlogPageModel, PyVEBlogPostPageModel, PyVEHomePageModel
 
@@ -126,7 +125,7 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         """WhatsApp y la lista son los dos llamados, y WhatsApp va primero."""
         response = self.client.get(path='/')
         html = response.content.decode()
-        escaped = WHATSAPP_GROUP_URL.replace('&', '&amp;')
+        escaped = settings.WHATSAPP_GROUP_URL.replace('&', '&amp;')
         whatsapp = f'href="{escaped}"'
         self.assertIn(whatsapp, html)
         self.assertLess(html.index(whatsapp), html.index('href="#lista"'))
@@ -142,6 +141,21 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=english, text='Join the WhatsApp group')
         self.assertContains(response=english, text='Sign up for the list')
         self.assertContains(response=english, text=f'href="{escaped}"')
+
+    def test_whatsapp_link_follows_the_setting(self) -> None:
+        """El enlace de la portada es el de WHATSAPP_GROUP_URL, no uno pegado en la plantilla."""
+        custom = 'https://chat.whatsapp.com/enlace-de-prueba'
+        with override_settings(WHATSAPP_GROUP_URL=custom):
+            response = self.client.get(path='/')
+        self.assertContains(response=response, text=f'href="{custom}"')
+        self.assertNotContains(response=response, text='CI73RpI4SOO0NoPU5jjXZN')
+
+    def test_empty_whatsapp_setting_hides_the_home_link(self) -> None:
+        """Sin invitación, la portada no deja un enlace vacío al grupo."""
+        with override_settings(WHATSAPP_GROUP_URL=''):
+            response = self.client.get(path='/')
+        self.assertNotContains(response=response, text='chat.whatsapp.com')
+        self.assertNotContains(response=response, text='Únete al grupo de WhatsApp')
 
     def test_home_is_a_call_to_join(self) -> None:
         """La portada dice la convocatoria y no el texto de una comunidad ya en marcha."""

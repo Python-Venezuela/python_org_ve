@@ -1,9 +1,16 @@
-{% load i18n %}
-{% blocktrans with name=subscriber.first_name %}Hola {{ name }},{% endblocktrans %}
+{% extends "pyve_subscribers/email/base_email.txt" %}
+{% load i18n site_tags %}
+{% block content %}{% blocktrans with name=subscriber.first_name %}Hola {{ name }},{% endblocktrans %}
 
 {% trans "¡Tu correo electrónico ha sido verificado con éxito!" %}
 
 {% trans "Bienvenido oficialmente a la comunidad de Python Venezuela. Te mantendremos informado sobre nuestras próximas actividades y lanzamientos." %}
+{% whatsapp_group_url as whatsapp_url %}
+{% if whatsapp_url %}
 
-{% trans "¡Saludos!" %}
-{% trans "El equipo de Python Venezuela" %}
+{% trans "Cuando quieras conversar con la comunidad, entra al grupo de WhatsApp. Ahí es donde se habla." %}
+
+{% trans "Únete al grupo de WhatsApp" %}
+{{ whatsapp_url }}
+{% endif %}
+{% endblock %}

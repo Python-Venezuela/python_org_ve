@@ -1,0 +1,4 @@
+{% load i18n %}{% block content %}{% endblock %}
+
+{% trans "¡Saludos!" %}
+{% trans "El equipo de Python Venezuela" %}

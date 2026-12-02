@@ -1,6 +1,7 @@
 """Rutas públicas del sitio de Python Venezuela.
 
 /health/ también lo responde el middleware de pyve_web.middleware, antes de revisar el host.
+/brand/wordmark-navy.png entrega el PNG del correo desde el repositorio.
 La ruta queda aquí para que el camino forme parte del URLconf.
 """
 
@@ -19,7 +20,8 @@ from wagtail.documents import urls as wagtaildocs_urls
 from wagtail.models import Site
 
 from pyve_web.health import HealthcheckView
-from pyve_web.pyve_site.views import EventsICalFeedView
+from pyve_web.pyve_site.core.brand import WORDMARK_EMAIL_PATH
+from pyve_web.pyve_site.views import EmailWordmarkView, EventsICalFeedView
 
 
 def robots_txt(request):
@@ -48,6 +50,7 @@ def set_language(request):
 
 urlpatterns = [
     path('health/', HealthcheckView.as_view(), name='healthcheck'),
+    path(WORDMARK_EMAIL_PATH.lstrip('/'), EmailWordmarkView.as_view(), name='email-wordmark'),
     path(f'{settings.CICD_DJANGO_ADMIN_URL_PATH}/', admin.site.urls),
     path(f'{settings.CICD_WAGTAIL_ADMIN_URL_PATH}/', include(wagtailadmin_urls)),
     path('documents/', include(wagtaildocs_urls)),

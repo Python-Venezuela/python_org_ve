@@ -7,6 +7,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
 
+from pyve_web.pyve_site.core.brand import email_wordmark_file, email_wordmark_url
 from pyve_web.pyve_subscribers.models import PyVESubscriberModel, subscriber_subject_prefix
 
 
@@ -168,3 +169,138 @@ class SubscriberTests(TestCase):
         """Producción sigue anunciando los avisos con [PyVE ADMIN]."""
         source = (settings.BASE_DIR / 'pyve_web' / 'settings' / 'prod.py').read_text(encoding='utf-8')
         self.assertIn("EMAIL_SUBJECT_PREFIX = '[PyVE ADMIN] '", source)
+
+    def html_body(self, message) -> str:
+        """Saca el HTML del correo, que viaja como alternativa."""
+        return message.alternatives[0][0]
+
+    def test_unverified_signup_does_not_send_welcome(self) -> None:
+        """Apuntarse sin verificar manda la confirmación y el aviso, no la bienvenida."""
+        PyVESubscriberModel.objects.create(
+            first_name='Ana',
+            last_name='Rivas',
+            email='ana-nueva@example.com',
+            verified=False,
+        )
+        self.assertEqual(len(mail.outbox), 2)
+        subjects = [item.subject for item in mail.outbox]
+        self.assertFalse(any('Bienvenido a Python Venezuela' in subject for subject in subjects))
+        self.assertFalse(PyVESubscriberModel.objects.get(email='ana-nueva@example.com').verified)
+
+    def test_welcome_invites_to_whatsapp_in_spanish_and_english(self) -> None:
+        """La bienvenida, en los dos idiomas, invita al grupo y muestra la URL del ajuste."""
+        invite_es = 'Cuando quieras conversar con la comunidad, entra al grupo de WhatsApp. Ahí es donde se habla.'
+        invite_en = 'When you want to talk with the community, join the WhatsApp group. That is where people talk.'
+        url = settings.WHATSAPP_GROUP_URL
+
+        subscriber = PyVESubscriberModel.objects.create(
+            first_name='Ana',
+            last_name='Rivas',
+            email='ana-bienvenida@example.com',
+            verified=True,
+        )
+        mail.outbox = []
+        with translation.override('es'):
+            subscriber.send_welcome_email()
+        spanish = mail.outbox[0]
+        spanish_html = self.html_body(message=spanish)
+        self.assertIn(invite_es, spanish.body)
+        self.assertIn(url, spanish.body)
+        self.assertIn(invite_es, spanish_html)
+        self.assertIn(url, spanish_html)
+        self.assertIn(f'href="{url}"', spanish_html)
+
+        mail.outbox = []
+        with translation.override('en'):
+            subscriber.send_welcome_email()
+        english = mail.outbox[0]
+        english_html = self.html_body(message=english)
+        self.assertIn(invite_en, english.body)
+        self.assertIn(url, english.body)
+        self.assertIn(invite_en, english_html)
+        self.assertIn(url, english_html)
+        self.assertNotIn(invite_es, english.body)
+
+    def test_welcome_follows_a_custom_whatsapp_url(self) -> None:
+        """Cambiar WHATSAPP_GROUP_URL cambia el enlace del correo de bienvenida."""
+        custom = 'https://chat.whatsapp.com/enlace-de-prueba'
+        subscriber = PyVESubscriberModel.objects.create(
+            first_name='Ana',
+            last_name='Rivas',
+            email='ana-enlace@example.com',
+            verified=True,
+        )
+        mail.outbox = []
+        with override_settings(WHATSAPP_GROUP_URL=custom):
+            subscriber.send_welcome_email()
+        message = mail.outbox[0]
+        self.assertIn(custom, message.body)
+        self.assertIn(custom, self.html_body(message=message))
+        self.assertNotIn('CI73RpI4SOO0NoPU5jjXZN', message.body)
+        self.assertNotIn('CI73RpI4SOO0NoPU5jjXZN', self.html_body(message=message))
+
+    def test_empty_whatsapp_setting_omits_the_welcome_block(self) -> None:
+        """Sin invitación, la bienvenida no menciona el grupo ni deja un enlace vacío."""
+        subscriber = PyVESubscriberModel.objects.create(
+            first_name='Ana',
+            last_name='Rivas',
+            email='ana-sin-grupo@example.com',
+            verified=True,
+        )
+        mail.outbox = []
+        with override_settings(WHATSAPP_GROUP_URL=''):
+            subscriber.send_welcome_email()
+        message = mail.outbox[0]
+        html = self.html_body(message=message)
+        self.assertNotIn('chat.whatsapp.com', message.body)
+        self.assertNotIn('chat.whatsapp.com', html)
+        self.assertNotIn('WhatsApp', message.body)
+        self.assertNotIn('WhatsApp', html)
+
+    def test_mail_logo_is_an_absolute_https_png(self) -> None:
+        """El logo del correo es un PNG https, servido por el sitio y no por una URL firmada."""
+        url = email_wordmark_url()
+        self.assertTrue(url.startswith('https://'))
+        self.assertTrue(url.endswith('/brand/wordmark-navy.png'))
+        self.assertNotIn('?', url)
+        self.assertNotIn('X-Amz-', url)
+
+        response = self.client.get(path='/brand/wordmark-navy.png')
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response['Content-Type'].startswith('image/png'))
+        payload = email_wordmark_file().read_bytes()
+        served = b''.join(response.streaming_content)
+        self.assertEqual(served, payload)
+        self.assertTrue(payload.startswith(b'\x89PNG'))
+
+        subscriber = PyVESubscriberModel.objects.create(
+            first_name='Ana',
+            last_name='Rivas',
+            email='ana-logo@example.com',
+            verified=True,
+        )
+        mail.outbox = []
+        subscriber.send_welcome_email()
+        html = self.html_body(message=mail.outbox[0])
+        self.assertIn(f'src="{url}"', html)
+        self.assertIn('alt="Python Venezuela"', html)
+        self.assertIn('width="600"', html)
+        self.assertNotIn('<style', html.lower())
+
+    def test_verification_uses_the_layout_without_whatsapp(self) -> None:
+        """La verificación comparte el diseño, y no invita al grupo."""
+        PyVESubscriberModel.objects.create(
+            first_name='Ana',
+            last_name='Rivas',
+            email='ana-verifica@example.com',
+            verified=False,
+        )
+        message = mail.outbox[0]
+        html = self.html_body(message=message)
+        self.assertIn('Verifica tu correo electrónico', message.subject)
+        self.assertNotIn('chat.whatsapp.com', message.body)
+        self.assertNotIn('chat.whatsapp.com', html)
+        self.assertNotIn('WhatsApp', html)
+        self.assertIn(f'src="{email_wordmark_url()}"', html)
+        self.assertIn('width="600"', html)
+        self.assertNotIn('<style', html.lower())
