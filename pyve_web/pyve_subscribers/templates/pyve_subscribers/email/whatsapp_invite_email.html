@@ -1,0 +1,16 @@
+{% extends "pyve_subscribers/email/base_email.html" %}
+{% load i18n %}
+
+{% block content %}
+<p style="margin:0 0 16px 0;">{% blocktrans with name=subscriber.first_name %}Hola {{ name }},{% endblocktrans %}</p>
+{% if whatsapp_url %}
+<p style="margin:0 0 16px 0;">{% trans "Queremos invitarte al grupo de WhatsApp de Python Venezuela. Ahí se conversa, se comparten los avisos y se conoce la gente." %}</p>
+<p style="margin:0 0 16px 0;">
+    <a href="{{ whatsapp_url }}" style="display:inline-block;background-color:#142F4A;color:#ffffff !important;font-family:Georgia,'Times New Roman',serif;font-size:16px;font-weight:bold;line-height:1.2;text-decoration:none;padding:12px 20px;">{% trans "Únete al grupo de WhatsApp" %}</a>
+</p>
+<p style="margin:0 0 16px 0;font-size:14px;line-height:1.5;">
+    <a href="{{ whatsapp_url }}" style="color:#142F4A;word-break:break-all;">{{ whatsapp_url }}</a>
+</p>
+<p style="margin:24px 0 0 0;">{% trans "Si conoces a alguien a quien le interese Python, reenvía este correo a tus amigos, colegas y contactos para que también se sumen a la comunidad." %}</p>
+{% endif %}
+{% endblock %}
