@@ -1,5 +1,5 @@
 {% load i18n %}
-<div class="channel-actions">
+<div class="channel-actions flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center [&>.btn]:w-full sm:[&>.btn]:w-auto">
     {% include "pyve_site/includes/whatsapp_join.html" with attention=attention %}
     {% include "pyve_site/includes/telegram_join.html" with attention=attention %}
     {% trans "Apúntate a la lista" as list_label %}
