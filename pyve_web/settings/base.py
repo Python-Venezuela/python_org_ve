@@ -201,3 +201,8 @@ SERVER_EMAIL = 'no-reply@python.org.ve'
 # Si la variable viene vacía, el sitio y el correo de bienvenida omiten el bloque.
 WHATSAPP_GROUP_DEFAULT = 'https://chat.whatsapp.com/CI73RpI4SOO0NoPU5jjXZN'
 WHATSAPP_GROUP_URL = os.environ.get('WHATSAPP_GROUP_URL', WHATSAPP_GROUP_DEFAULT).strip()
+
+# Invitación pública al grupo de Telegram. No es un secreto.
+# Si la variable viene vacía, la portada omite el enlace.
+TELEGRAM_GROUP_DEFAULT = 'https://t.me/python_venezuela'
+TELEGRAM_GROUP_URL = os.environ.get('TELEGRAM_GROUP_URL', TELEGRAM_GROUP_DEFAULT).strip()

@@ -1,10 +1,10 @@
 {% load static i18n %}
 
+{% if embedded != "yes" %}
 <div class="signup-card bg-surface border border-divider">
-    {% if embedded != "yes" %}
-        <h2>{% trans "Súmate a la lista" %}</h2>
-        <p class="signup-intro">{% trans "Si quieres que te escribamos cuando haya un aviso, deja tu nombre y tu correo. La lista no sustituye al grupo. Es para quien prefiere enterarse por mail." %}</p>
-    {% endif %}
+    <h2>{% trans "Súmate a la lista" %}</h2>
+    <p class="signup-intro">{% trans "Si quieres que te escribamos cuando haya un aviso, deja tu nombre y tu correo. Confirmamos la dirección antes de sumarte." %}</p>
+{% endif %}
 
     <form action="{% url 'pyve_subscribers:subscribe-new' %}?next={{ request.path }}" method="post">
         {% csrf_token %}
@@ -23,12 +23,13 @@
         {% endfor %}
         <div class="signup-actions">
             {% trans "Apúntate a la lista" as submit_label %}
-            {% include "components/button.html" with label=submit_label variant="primary" button_type="submit" block="yes" %}
+            {% include "components/button.html" with label=submit_label variant="primary" button_type="submit" block="yes" icon="mail" %}
         </div>
     </form>
 
     <p class="fine-print">{% trans "Usamos tu correo solo para avisos de la comunidad. Puedes salir de la lista cuando quieras." %}</p>
 
+{% if embedded != "yes" %}
     <p class="eyebrow signup-kicker">{% trans "Síguenos y Contáctanos" %}</p>
     <ul class="social-links">
         <li>
@@ -51,3 +52,4 @@
         </li>
     </ul>
 </div>
+{% endif %}
