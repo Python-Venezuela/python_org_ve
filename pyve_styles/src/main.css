@@ -1224,20 +1224,9 @@ html.js .nav-panel.is-open {
   line-height: 1.65;
 }
 
+/* The stack and the row are utilities on the partial. This only names the group. */
 .channel-actions {
-  display: grid;
   gap: 0.75rem;
-  width: 100%;
-}
-
-@media (min-width: 720px) {
-  .channel-actions {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.channel-actions .btn {
-  width: 100%;
 }
 
 .fine-print {
