@@ -126,35 +126,42 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='bg-background')
         self.assertContains(response=response, text='bg-flag-yellow')
 
-    def test_home_page_offers_the_whatsapp_group(self) -> None:
-        """WhatsApp y la lista son los dos llamados, y WhatsApp va primero."""
+    def test_home_page_offers_the_three_community_channels(self) -> None:
+        """WhatsApp, Telegram y la lista salen en la portada, en ese orden y con el mismo botón."""
         response = self.client.get(path='/')
         html = response.content.decode()
-        escaped = settings.WHATSAPP_GROUP_URL.replace('&', '&amp;')
-        whatsapp = f'href="{escaped}"'
+        escaped_whatsapp = settings.WHATSAPP_GROUP_URL.replace('&', '&amp;')
+        escaped_telegram = settings.TELEGRAM_GROUP_URL.replace('&', '&amp;')
+        whatsapp = f'href="{escaped_whatsapp}"'
+        telegram = f'href="{escaped_telegram}"'
+        lista = 'href="#lista"'
         self.assertIn(whatsapp, html)
-        self.assertLess(html.index(whatsapp), html.index('href="#lista"'))
+        self.assertIn(telegram, html)
+        self.assertLess(html.index(whatsapp), html.index(telegram))
+        self.assertLess(html.index(telegram), html.index(lista))
+        section = html.split('id="como-sumarte"', maxsplit=1)[1].split('<section', maxsplit=1)[0]
+        self.assertLess(section.index(whatsapp), section.index(telegram))
+        self.assertLess(section.index(telegram), section.index('id="lista"'))
+        self.assertIn('icon-whatsapp', section)
+        self.assertIn('icon-telegram', section)
+        self.assertIn('icon-mail', section)
         self.assertContains(response=response, text='target="_blank"')
         self.assertContains(response=response, text='rel="noopener noreferrer"')
-        self.assertContains(response=response, text='Únete al grupo de WhatsApp')
+        self.assertContains(response=response, text='Únete en WhatsApp')
+        self.assertContains(response=response, text='Únete en Telegram')
         self.assertContains(response=response, text='Apúntate a la lista')
-        self.assertContains(response=response, text='class="btn btn-primary" href="#lista"')
-        self.assertContains(
-            response=response,
-            text='class="btn btn-primary animate__animated animate__pulse animate__delay-1s" href="#lista"',
-        )
-        self.assertContains(
-            response=response,
-            text='class="btn btn-warning bg-warning text-warning-foreground animate__animated animate__pulse animate__delay-1s"',
-        )
+        self.assertContains(response=response, text='id="lista"')
+        self.assertContains(response=response, text='name="email"')
+        animated = 'class="btn btn-primary animate__animated animate__pulse animate__delay-1s"'
+        self.assertEqual(html.count(animated), 3)
+        self.assertContains(response=response, text=f'{animated} href="#lista"')
         self.assertNotContains(response=response, text='animate__infinite')
-        self.assertContains(response=response, text='bg-warning')
-        self.assertContains(response=response, text='text-warning-foreground')
-        self.assertContains(response=response, text='snake-mark')
         english = self.client.get(path='/en/')
-        self.assertContains(response=english, text='Join the WhatsApp group')
+        self.assertContains(response=english, text='Join on WhatsApp')
+        self.assertContains(response=english, text='Join on Telegram')
         self.assertContains(response=english, text='Sign up for the list')
-        self.assertContains(response=english, text=f'href="{escaped}"')
+        self.assertContains(response=english, text=f'href="{escaped_whatsapp}"')
+        self.assertContains(response=english, text=f'href="{escaped_telegram}"')
 
     def test_whatsapp_link_follows_the_setting(self) -> None:
         """El enlace de la portada es el de WHATSAPP_GROUP_URL, no uno pegado en la plantilla."""
@@ -169,7 +176,26 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         with override_settings(WHATSAPP_GROUP_URL=''):
             response = self.client.get(path='/')
         self.assertNotContains(response=response, text='chat.whatsapp.com')
-        self.assertNotContains(response=response, text='Únete al grupo de WhatsApp')
+        self.assertNotContains(response=response, text='icon-whatsapp')
+        self.assertContains(response=response, text='Únete en Telegram')
+        self.assertContains(response=response, text='Apúntate a la lista')
+
+    def test_telegram_link_follows_the_setting(self) -> None:
+        """El enlace de Telegram es el de TELEGRAM_GROUP_URL, no uno pegado en la plantilla."""
+        custom = 'https://t.me/enlace-de-prueba'
+        with override_settings(TELEGRAM_GROUP_URL=custom):
+            response = self.client.get(path='/')
+        self.assertContains(response=response, text=f'href="{custom}"')
+        self.assertNotContains(response=response, text='https://t.me/python_venezuela')
+
+    def test_empty_telegram_setting_hides_the_home_link(self) -> None:
+        """Sin invitación, la portada no deja un enlace vacío a Telegram."""
+        with override_settings(TELEGRAM_GROUP_URL=''):
+            response = self.client.get(path='/')
+        self.assertNotContains(response=response, text='t.me/')
+        self.assertNotContains(response=response, text='Únete en Telegram')
+        self.assertContains(response=response, text='Únete en WhatsApp')
+        self.assertContains(response=response, text='Apúntate a la lista')
 
     def test_home_is_a_call_to_join(self) -> None:
         """La portada nombra a Python Venezuela y no el texto de una comunidad ya en marcha."""
@@ -180,7 +206,8 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
             text=(
                 'En 2026 estamos uniendo esfuerzos para reunir a quienes programan en Python '
                 'en Venezuela y en cualquier parte del mundo. La idea es compartir lo que aprendemos, '
-                'ayudarnos y mantenernos en contacto. Si quieres ser parte, únete al grupo y a la lista.'
+                'ayudarnos y mantenernos en contacto. Si quieres ser parte, únete en WhatsApp, '
+                'en Telegram o apúntate a la lista.'
             ),
         )
         self.assertContains(response=response, text='Convocatoria')
@@ -190,7 +217,8 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='width="256"')
         self.assertContains(response=response, text='height="256"')
         self.assertContains(response=response, text='class="hero-seal" data-aos="fade-up"')
-        self.assertContains(response=response, text='Únete al grupo de WhatsApp')
+        self.assertContains(response=response, text='Únete en WhatsApp')
+        self.assertContains(response=response, text='Únete en Telegram')
         self.assertNotContains(response=response, text='estructura formal')
         self.assertNotContains(response=response, text='Si prefieres avisos por correo')
         self.assertContains(response=response, text='Qué está pasando')
@@ -291,7 +319,7 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
             response=response,
             text=(
                 'En 2026 estamos uniendo esfuerzos para reunir a quienes programan en Python '
-                'en Venezuela y en el exterior. Únete al grupo y a la lista.'
+                'en Venezuela y en el exterior. Únete en WhatsApp, en Telegram o en la lista.'
             ),
         )
         self.assertNotContains(response=response, text='Python Venezuela sigue adelante')
@@ -322,6 +350,8 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertEqual(package['dependencies']['animate.css'], '4.1.1')
         self.assertEqual(package['dependencies']['aos'], '2.3.4')
         self.assertIn('.btn-primary', css)
+        self.assertIn('.channel-actions', css)
+        self.assertIn('.join-mark', css)
         self.assertIn('--background', css)
         self.assertIn('bg-background', css)
         self.assertIn('prefers-reduced-motion', css)

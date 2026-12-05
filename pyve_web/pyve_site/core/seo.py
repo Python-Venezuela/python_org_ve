@@ -68,7 +68,7 @@ class PageSEO:
         if isinstance(self.page, PyVEHomePageModel):
             return _(
                 'En 2026 estamos uniendo esfuerzos para reunir a quienes programan en Python '
-                'en Venezuela y en el exterior. Únete al grupo y a la lista.'
+                'en Venezuela y en el exterior. Únete en WhatsApp, en Telegram o en la lista.'
             )
         if self.page.search_description:
             return self.page.search_description

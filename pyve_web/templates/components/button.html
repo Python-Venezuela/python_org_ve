@@ -1,7 +1,7 @@
 {% with chosen=variant|default:"primary" %}
 {% if url %}
-<a class="btn btn-{{ chosen }}{% if block == 'yes' %} btn-block{% endif %}{% if chosen == 'warning' %} bg-warning text-warning-foreground{% endif %}{% if attention == 'yes' %} animate__animated animate__pulse animate__delay-1s{% endif %}" href="{{ url }}"{% if new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{% if mark == "snake" %}{% include "components/snake.html" %}{% endif %}{{ label }}</a>
+<a class="btn btn-{{ chosen }}{% if block == 'yes' %} btn-block{% endif %}{% if chosen == 'warning' %} bg-warning text-warning-foreground{% endif %}{% if attention == 'yes' %} animate__animated animate__pulse animate__delay-1s{% endif %}" href="{{ url }}"{% if new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>{% if mark == "snake" %}{% include "components/snake.html" %}{% endif %}{% if icon %}{% include "components/icon.html" with name=icon %}{% endif %}{{ label }}</a>
 {% else %}
-<button class="btn btn-{{ chosen }}{% if block == 'yes' %} btn-block{% endif %}{% if chosen == 'warning' %} bg-warning text-warning-foreground{% endif %}{% if attention == 'yes' %} animate__animated animate__pulse animate__delay-1s{% endif %}" type="{{ button_type|default:'submit' }}">{% if mark == "snake" %}{% include "components/snake.html" %}{% endif %}{{ label }}</button>
+<button class="btn btn-{{ chosen }}{% if block == 'yes' %} btn-block{% endif %}{% if chosen == 'warning' %} bg-warning text-warning-foreground{% endif %}{% if attention == 'yes' %} animate__animated animate__pulse animate__delay-1s{% endif %}" type="{{ button_type|default:'submit' }}">{% if mark == "snake" %}{% include "components/snake.html" %}{% endif %}{% if icon %}{% include "components/icon.html" with name=icon %}{% endif %}{{ label }}</button>
 {% endif %}
 {% endwith %}

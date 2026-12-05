@@ -1,0 +1,6 @@
+{% load i18n site_tags %}
+{% telegram_group_url as telegram_url %}
+{% if telegram_url %}
+{% trans "Únete en Telegram" as telegram_label %}
+{% include "components/button.html" with label=telegram_label url=telegram_url variant="primary" new_tab="yes" icon="telegram" attention=attention block=block %}
+{% endif %}

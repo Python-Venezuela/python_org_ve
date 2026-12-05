@@ -21,3 +21,9 @@ def app_version() -> str:
 def whatsapp_group_url() -> str:
     """Devuelve la invitación al grupo de WhatsApp, o vacío si no hay."""
     return str(settings.WHATSAPP_GROUP_URL or '').strip()
+
+
+@register.simple_tag
+def telegram_group_url() -> str:
+    """Devuelve la invitación al grupo de Telegram, o vacío si no hay."""
+    return str(settings.TELEGRAM_GROUP_URL or '').strip()

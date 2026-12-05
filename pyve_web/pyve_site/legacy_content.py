@@ -848,8 +848,8 @@ class LegacyCatalog:
     def resource_telegram(self) -> LegacyResource:
         """El grupo de Telegram, con el número de la vista pública de esa revisión."""
         return self.resource(
-            spanish_kicker='Canal histórico',
-            english_kicker='Historical channel',
+            spanish_kicker='Grupo',
+            english_kicker='Group',
             title='Telegram · python_venezuela',
             spanish_note=(
                 'El grupo «Python Venezuela». La vista pública del 29 de noviembre de 2026 mostraba 299 miembros. '
