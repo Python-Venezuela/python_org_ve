@@ -1,4 +1,7 @@
 {% load i18n %}
-{% include "pyve_site/includes/whatsapp_join.html" with attention=attention %}
-{% trans "Apúntate a la lista" as list_label %}
-{% include "components/button.html" with label=list_label url="#lista" variant="primary" attention=attention %}
+<div class="channel-actions">
+    {% include "pyve_site/includes/whatsapp_join.html" with attention=attention %}
+    {% include "pyve_site/includes/telegram_join.html" with attention=attention %}
+    {% trans "Apúntate a la lista" as list_label %}
+    {% include "components/button.html" with label=list_label url="#lista" variant="primary" icon="mail" attention=attention %}
+</div>

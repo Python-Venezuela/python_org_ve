@@ -637,8 +637,8 @@ msgstr "Call"
 msgid "Python Venezuela"
 msgstr "Python Venezuela"
 
-msgid "En 2026 estamos uniendo esfuerzos para reunir a quienes programan en Python en Venezuela y en cualquier parte del mundo. La idea es compartir lo que aprendemos, ayudarnos y mantenernos en contacto. Si quieres ser parte, únete al grupo y a la lista."
-msgstr "In 2026 we are joining efforts to bring together people who program in Python in Venezuela and anywhere in the world. The idea is to share what we learn, help each other, and stay in touch. If you want to be part of it, join the group and the list."
+msgid "En 2026 estamos uniendo esfuerzos para reunir a quienes programan en Python en Venezuela y en cualquier parte del mundo. La idea es compartir lo que aprendemos, ayudarnos y mantenernos en contacto. Si quieres ser parte, únete en WhatsApp, en Telegram o apúntate a la lista."
+msgstr "In 2026 we are joining efforts to bring together people who program in Python in Venezuela and anywhere in the world. The idea is to share what we learn, help each other, and stay in touch. If you want to be part of it, join on WhatsApp, on Telegram, or sign up for the list."
 
 msgid "Qué está pasando"
 msgstr "What's happening"
@@ -649,8 +649,8 @@ msgstr "Python Venezuela existed for years. There were meetups, PyDays, a PyCon 
 msgid "Esto no es el anuncio de una organización ya armada. Es una convocatoria. Estamos reconstruyendo la comunidad, con calma y en público."
 msgstr "This is not the announcement of an organization that is already built. It is a call to join. We are rebuilding the community, calmly and in public."
 
-msgid "El lugar para conversar hoy es el grupo de WhatsApp. La lista es para enterarte por correo, si lo prefieres. Cuando haya novedades de verdad, las vamos a decir por esos dos caminos. No vamos a adelantar una junta, un calendario ni un congreso que todavía no existen."
-msgstr "The place to talk today is the WhatsApp group. The list is for hearing by email, if you prefer that. When there is real news, we will say it through those two paths. We are not going to announce a board, a calendar, or a conference that does not exist yet."
+msgid "Hoy se conversa en el grupo de WhatsApp y en el de Telegram. Por la lista llegan los avisos al correo. Cuando haya novedades de verdad, las vamos a decir por esos tres caminos. No vamos a adelantar una junta, un calendario ni un congreso que todavía no existen."
+msgstr "People talk today in the WhatsApp group and in the Telegram group. The list carries the updates to your inbox. When there is real news, we will say it through those three paths. We are not going to announce a board, a calendar, or a conference that does not exist yet."
 
 msgid "Cómo sumarte"
 msgstr "How to join"
@@ -664,8 +664,8 @@ msgstr "That's where the conversation is these days: introducing yourself, askin
 msgid "Apúntate a la lista"
 msgstr "Sign up for the list"
 
-msgid "Si quieres que te escribamos cuando haya un aviso, deja tu nombre y tu correo. La lista no sustituye al grupo. Es para quien prefiere enterarse por mail."
-msgstr "If you want us to write when there is news, leave your name and your email. The list does not replace the group. It is for anyone who prefers to hear by email."
+msgid "Si quieres que te escribamos cuando haya un aviso, deja tu nombre y tu correo. Confirmamos la dirección antes de sumarte."
+msgstr "If you want us to write when there is news, leave your name and your email. We confirm the address before you join."
 
 msgid "Usamos tu correo solo para avisos de la comunidad. Puedes salir de la lista cuando quieras."
 msgstr "We use your email only for community updates. You can leave the list whenever you want."
@@ -700,8 +700,8 @@ msgstr "The Fundación Python de Venezuela was created on 2 February 2015. That 
 msgid "¿Tengo que pagar o hacerme miembro?"
 msgstr "Do I have to pay or become a member?"
 
-msgid "No. Entras al grupo de WhatsApp o te apuntas a la lista. Con eso basta."
-msgstr "No. You join the WhatsApp group or sign up for the list. That is enough."
+msgid "No. Entras a WhatsApp, a Telegram o te apuntas a la lista. Con eso basta."
+msgstr "No. You join WhatsApp, Telegram, or the list. That is enough."
 
 msgid "¿Puedo participar si no vivo en Venezuela?"
 msgstr "Can I take part if I don't live in Venezuela?"
@@ -709,29 +709,41 @@ msgstr "Can I take part if I don't live in Venezuela?"
 msgid "Sí. Esta comunidad siempre ha tenido gente dentro y fuera del país. Si escribes Python y te interesa Venezuela, hay un lugar para ti."
 msgstr "Yes. This community has always had people inside and outside the country. If you write Python and Venezuela matters to you, there is a place for you."
 
-msgid "¿Qué hay en el grupo de WhatsApp?"
-msgstr "What is in the WhatsApp group?"
+msgid "¿Qué hay en WhatsApp y en Telegram?"
+msgstr "What is on WhatsApp and on Telegram?"
 
-msgid "La conversación del día a día. Es el punto de encuentro que estamos usando ahora. Entras cuando quieras."
-msgstr "The day-to-day conversation. It is the meeting point we are using now. You come in whenever you want."
+msgid "La conversación del día a día. Entras a cualquiera de los dos cuando quieras."
+msgstr "The day-to-day conversation. You join either one whenever you want."
 
 msgid "¿Van a haber eventos o un PyCon?"
 msgstr "Will there be events or a PyCon?"
 
-msgid "Cuando haya gente y se pueda organizar algo, se avisa por el grupo y por la lista. Hoy no hay fechas anunciadas, y no vamos a inventarlas."
-msgstr "When there are people and something can be organized, we will say so in the group and on the list. There are no dates announced today, and we are not going to invent them."
+msgid "Cuando haya gente y se pueda organizar algo, se avisa por WhatsApp, por Telegram y por la lista. Hoy no hay fechas anunciadas, y no vamos a inventarlas."
+msgstr "When there are people and something can be organized, we will say so on WhatsApp, on Telegram, and on the list. There are no dates announced today, and we are not going to invent them."
 
 msgid "Súmate"
 msgstr "Join in"
 
-msgid "Si quieres ser parte de reconstruir Python Venezuela, el primer paso es entrar al grupo. Si además quieres avisos por correo, apúntate a la lista."
-msgstr "If you want to be part of rebuilding Python Venezuela, the first step is to join the group. If you also want updates by email, sign up for the list."
+msgid "Si quieres ser parte de reconstruir Python Venezuela, entra a WhatsApp, a Telegram o apúntate a la lista."
+msgstr "If you want to be part of rebuilding Python Venezuela, join WhatsApp, join Telegram, or sign up for the list."
 
-msgid "Contacto para quien no use ni WhatsApp ni la lista:"
-msgstr "For anyone who uses neither WhatsApp nor the list:"
+msgid "Contacto para quien no use WhatsApp, Telegram ni la lista:"
+msgstr "For anyone who uses neither WhatsApp, nor Telegram, nor the list:"
 
-msgid "En 2026 estamos uniendo esfuerzos para reunir a quienes programan en Python en Venezuela y en el exterior. Únete al grupo y a la lista."
-msgstr "In 2026 we are joining efforts to bring together people who program in Python in Venezuela and abroad. Join the group and the list."
+msgid "En 2026 estamos uniendo esfuerzos para reunir a quienes programan en Python en Venezuela y en el exterior. Únete en WhatsApp, en Telegram o en la lista."
+msgstr "In 2026 we are joining efforts to bring together people who program in Python in Venezuela and abroad. Join on WhatsApp, on Telegram, or on the list."
+
+msgid "Únete en WhatsApp"
+msgstr "Join on WhatsApp"
+
+msgid "Únete en Telegram"
+msgstr "Join on Telegram"
+
+msgid "El grupo de WhatsApp. Entras a presentarte, preguntar, proponer y escuchar."
+msgstr "The WhatsApp group. Come in to introduce yourself, ask, propose, and listen."
+
+msgid "El grupo de Telegram. Entras a presentarte, preguntar, proponer y escuchar."
+msgstr "The Telegram group. Come in to introduce yourself, ask, propose, and listen."
 
 msgid "Mantenido por"
 msgstr "Maintained by"

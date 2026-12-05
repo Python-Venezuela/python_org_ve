@@ -38,7 +38,7 @@ class SEOTests(TestCase):
         self.assertEqual(response.status_code, 200)
         description = (
             'En 2026 estamos uniendo esfuerzos para reunir a quienes programan en Python '
-            'en Venezuela y en el exterior. Únete al grupo y a la lista.'
+            'en Venezuela y en el exterior. Únete en WhatsApp, en Telegram o en la lista.'
         )
         self.assertContains(response, '<title>Python Venezuela | Uniendo esfuerzos en 2026</title>', html=True)
         self.assertContains(response, '<meta name="author" content="Miguel Sanda">', html=True)
@@ -118,7 +118,7 @@ class PageSEOTests(TestCase):
         self.assertContains(
             response,
             '<meta name="description" content="En 2026 estamos uniendo esfuerzos para reunir a quienes programan '
-            'en Python en Venezuela y en el exterior. Únete al grupo y a la lista.">',
+            'en Python en Venezuela y en el exterior. Únete en WhatsApp, en Telegram o en la lista.">',
             html=True,
         )
         self.assertNotContains(response, 'content="Home description"')

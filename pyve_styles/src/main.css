@@ -587,6 +587,10 @@ html.js .nav-panel.is-open {
   width: 100%;
 }
 
+.btn .icon {
+  flex: none;
+}
+
 .card {
   background: rgb(var(--surface));
   border: 1px solid rgb(var(--border));
@@ -1170,8 +1174,42 @@ html.js .nav-panel.is-open {
 
 .join-paths {
   display: grid;
-  gap: 2.25rem;
+  gap: 1.25rem;
   margin-top: 1.75rem;
+}
+
+@media (min-width: 960px) {
+  .join-paths {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.join-path {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.join-path.card:hover {
+  transform: none;
+}
+
+.join-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 0 0 0.9rem;
+  border-radius: 999px;
+  color: rgb(var(--foreground));
+  background: color-mix(in srgb, rgb(var(--primary)) 12%, rgb(var(--surface)));
+}
+
+.join-mark .icon {
+  width: 1.35rem;
+  height: 1.35rem;
 }
 
 .join-path h3 {
@@ -1181,10 +1219,25 @@ html.js .nav-panel.is-open {
 
 .join-path > p {
   margin-top: 0.6rem;
-  max-width: 40rem;
   color: rgb(var(--muted));
   font-size: 1.08rem;
   line-height: 1.65;
+}
+
+.channel-actions {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+@media (min-width: 720px) {
+  .channel-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.channel-actions .btn {
+  width: 100%;
 }
 
 .fine-print {
