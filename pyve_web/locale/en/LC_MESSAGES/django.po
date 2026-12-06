@@ -733,6 +733,12 @@ msgstr "For anyone who uses neither WhatsApp, nor Telegram, nor the list:"
 msgid "En 2026 estamos uniendo esfuerzos para reunir a quienes programan en Python en Venezuela y en el exterior. Únete en WhatsApp, en Telegram o en la lista."
 msgstr "In 2026 we are joining efforts to bring together people who program in Python in Venezuela and abroad. Join on WhatsApp, on Telegram, or on the list."
 
+msgid "Comunidad principal"
+msgstr "Main community"
+
+msgid "Comunidad original"
+msgstr "Original community"
+
 msgid "Únete en WhatsApp"
 msgstr "Join on WhatsApp"
 

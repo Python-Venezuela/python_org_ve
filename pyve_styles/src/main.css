@@ -587,6 +587,48 @@ html.js .nav-panel.is-open {
   width: 100%;
 }
 
+/* El grande es WhatsApp, la comunidad principal. El chico es Telegram, la comunidad original. */
+.btn-lg {
+  min-height: 3.4rem;
+  padding: 0.75rem 1.45rem;
+  font-size: 1.15rem;
+  gap: 0.55rem;
+}
+
+.btn-lg .icon {
+  width: 1.45rem;
+  height: 1.45rem;
+}
+
+.btn-sm {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.btn-sm .icon {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.btn-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+  text-align: start;
+}
+
+.btn-caption {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  opacity: 0.82;
+}
+
 .btn .icon {
   flex: none;
 }
