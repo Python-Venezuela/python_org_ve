@@ -2,5 +2,5 @@
 {% whatsapp_group_url as whatsapp_url %}
 {% if whatsapp_url %}
 {% trans "Únete en WhatsApp" as whatsapp_label %}
-{% include "components/button.html" with label=whatsapp_label url=whatsapp_url variant="primary" new_tab="yes" icon="whatsapp" attention=attention block=block %}
+{% include "components/button.html" with label=whatsapp_label url=whatsapp_url variant=variant|default:"primary" new_tab="yes" icon="whatsapp" attention=attention block=block caption=caption size=size %}
 {% endif %}
