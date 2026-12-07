@@ -129,6 +129,26 @@ class EventPageTests(HubSiteTestCase):
         self.assertContains(response, 'Cierre')
         self.assertContains(response, 'Ana Pérez')
 
+    def test_talk_summary_renders_as_rich_text(self) -> None:
+        """Una negrita o un enlace en el resumen de la charla sale como HTML, no escapado."""
+        now = timezone.now()
+        event = self.make_event(
+            title='Meetup',
+            slug='meetup-rico',
+            start=now + timedelta(days=4),
+            end=now + timedelta(days=4, hours=2),
+        )
+        EventTalkModel.objects.create(
+            event=event,
+            title='Cierre',
+            summary='<p>Una <strong>nota</strong> y un <a href="https://example.com/notas">enlace</a>.</p>',
+            sort_order=0,
+        )
+        response = self.client.get('/eventos/meetup-rico/')
+        self.assertContains(response, '<strong>nota</strong>')
+        self.assertContains(response, 'href="https://example.com/notas"')
+        self.assertNotContains(response, '&lt;strong&gt;')
+
     def test_clean_rejects_a_bad_zone_and_an_end_before_the_start(self) -> None:
         """Quien edita no puede guardar un evento que cierra antes de empezar, ni una zona inventada."""
         start = timezone.now()

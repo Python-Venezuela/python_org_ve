@@ -86,7 +86,9 @@ class EventCalendarBuilder:
             speaker = f' ({talk.speaker_name})' if talk.speaker_name else ''
             chunks.append(f'{talk.title}{speaker}')
             if talk.summary:
-                chunks.append(talk.summary)
+                plain_summary = ' '.join(strip_tags(talk.summary).split())
+                if plain_summary:
+                    chunks.append(plain_summary)
         if event.registration_url:
             chunks.append(event.registration_url)
         if event.timezone_name:

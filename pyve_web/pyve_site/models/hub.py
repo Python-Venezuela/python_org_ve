@@ -212,7 +212,11 @@ class EventTalkModel(Orderable):
     )
     title = models.CharField(max_length=200, verbose_name=_('Título'))
     speaker_name = models.CharField(max_length=200, blank=True, verbose_name=_('Persona'))
-    summary = models.TextField(blank=True, verbose_name=_('Resumen'))
+    summary = RichTextField(
+        blank=True,
+        features=['bold', 'italic', 'link', 'ol', 'ul'],
+        verbose_name=_('Resumen'),
+    )
 
     panels = [
         FieldPanel(field_name='title'),
