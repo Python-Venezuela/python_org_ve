@@ -28,6 +28,12 @@ def legacy_href(context: Context) -> str:
 
 
 @register.simple_tag(takes_context=True)
+def join_list_href(context: Context) -> str:
+    """Devuelve la URL de la página para apuntarse a la lista."""
+    return SiteNavigation.menu(request=context.get('request')).join_url
+
+
+@register.simple_tag(takes_context=True)
 def translation_target(context: Context, language_code: str) -> str:
     """La ruta a la que salta el selector cuando la persona cambia de idioma."""
     return PageTranslations.path_for(

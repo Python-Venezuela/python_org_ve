@@ -572,6 +572,15 @@ msgstr "There are no upcoming events right now."
 msgid "Eventos pasados"
 msgstr "Past events"
 
+msgid "Unirse a la reunión"
+msgstr "Join the meeting"
+
+msgid "Ver la grabación"
+msgstr "Watch the recording"
+
+msgid "Resumen del evento"
+msgstr "Event notes"
+
 #: pyve_web/pyve_site/templates/pyve_site/event_index_page.html
 msgid "Todavía no hay eventos pasados."
 msgstr "There are no past events yet."

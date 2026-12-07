@@ -1,4 +1,4 @@
 {% load i18n wagtailcore_tags %}
 {% pageurl event as event_url %}
 {% trans "Ver detalle" as detail_label %}
-{% include "components/event_card.html" with title=event.title when=event.schedule_label where=event.location|default:event.online_url summary=event.description|richtext|striptags|truncatewords:40 url=event_url link_label=detail_label %}
+{% include "components/event_card.html" with title=event.title when=event.schedule_label where=event.location|default:event.online_url summary=event.description|richtext|striptags|truncatewords:40 url=event_url link_label=detail_label image=event.featured_image image_alt=event.cover_alt badge=event.date_badge starts_at=event.starts_iso show_meeting=event.show_meeting_link meeting_url=event.meeting_link show_recording=event.show_recording recording_url=event.youtube_url %}

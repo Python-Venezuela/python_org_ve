@@ -1,45 +1,96 @@
 {% extends "skeleton.html" %}
-{% load wagtailcore_tags i18n %}
+{% load wagtailcore_tags wagtailimages_tags i18n %}
 
 {% block content %}
-<section class="band">
-    <article class="mx-auto w-full max-w-3xl px-5">
-        {% include "components/section_header.html" with title=page.title intro=page.schedule_label entrance="yes" %}
-        <dl class="mt-6 grid gap-3 text-muted">
-            {% if page.location %}
-                <div>
-                    <dt>{% trans "Lugar" %}</dt>
-                    <dd>{{ page.location }}</dd>
-                </div>
+<article class="event-landing">
+    <header class="event-hero">
+        <div class="event-hero-media">
+            {% if page.featured_image %}
+                {% srcset_image page.featured_image fill-{800x450,1600x900} sizes="100vw" class="event-hero-photo" alt=page.cover_alt loading="eager" fetchpriority="high" decoding="async" %}
+            {% else %}
+                <div class="event-hero-empty" aria-hidden="true"></div>
             {% endif %}
-            {% if page.online_url %}
-                <div>
-                    <dt>{% trans "En línea" %}</dt>
-                    <dd><a class="text-link text-info" href="{{ page.online_url }}">{{ page.online_url }}</a></dd>
-                </div>
+        </div>
+        <div class="event-hero-copy">
+            {% if page.date_badge %}
+                <time class="event-badge" datetime="{{ page.starts_iso }}">{{ page.date_badge }}</time>
             {% endif %}
-        </dl>
-        {% if page.registration_url %}
-            <p class="mt-6">
-                {% trans "Formulario de registro" as registration_label %}
-                {% include "components/button.html" with label=registration_label url=page.registration_url %}
-            </p>
-        {% endif %}
+            <p class="event-schedule">{{ page.schedule_label }}</p>
+            <h1 class="event-title">{{ page.title }}</h1>
+            {% if page.location or page.online_url %}
+                <p class="event-place">
+                    {% if page.location %}{{ page.location }}{% endif %}
+                    {% if page.location and page.online_url %} · {% endif %}
+                    {% if page.online_url %}
+                        <a class="text-link" href="{{ page.online_url }}">{{ page.online_url }}</a>
+                    {% endif %}
+                </p>
+            {% endif %}
+            <div class="event-cta">
+                {% if page.show_meeting_link %}
+                    {% trans "Unirse a la reunión" as join_label %}
+                    {% include "components/button.html" with label=join_label url=page.meeting_link new_tab="yes" %}
+                {% elif page.show_recording %}
+                    {% trans "Ver la grabación" as watch_label %}
+                    {% include "components/button.html" with label=watch_label url=page.youtube_url new_tab="yes" %}
+                {% endif %}
+                {% if page.registration_url and not page.is_past %}
+                    {% trans "Formulario de registro" as registration_label %}
+                    {% include "components/button.html" with label=registration_label url=page.registration_url variant="secondary" new_tab="yes" %}
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <div class="event-body">
         {% if page.description %}
-            <div class="rich-text mt-8">{{ page.description|richtext }}</div>
+            <div class="rich-text event-intro">{{ page.description|richtext }}</div>
         {% endif %}
+
+        {% if page.show_recording %}
+            <section class="event-recording" id="grabacion">
+                <h2>{% trans "Ver la grabación" %}</h2>
+                {% if page.youtube_id %}
+                    <div class="event-embed">
+                        <iframe
+                            src="https://www.youtube-nocookie.com/embed/{{ page.youtube_id }}"
+                            title="{% trans 'Ver la grabación' %}: {{ page.title }}"
+                            loading="lazy"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowfullscreen
+                            referrerpolicy="strict-origin-when-cross-origin"
+                        ></iframe>
+                    </div>
+                {% else %}
+                    <p>
+                        <a class="text-link" href="{{ page.youtube_url }}" target="_blank" rel="noopener noreferrer">{% trans "Ver la grabación" %}</a>
+                    </p>
+                {% endif %}
+            </section>
+        {% endif %}
+
+        {% if page.show_notes %}
+            <section class="event-notes" id="resumen">
+                <h2>{% trans "Resumen del evento" %}</h2>
+                <div class="rich-text">{{ page.notes|richtext }}</div>
+            </section>
+        {% endif %}
+
         {% if page.talks.all %}
-            <h2 class="mt-10">{% trans "Charlas" %}</h2>
-            <ul class="mt-4 grid gap-3">
-                {% for talk in page.talks.all %}
-                    <li>
-                        <strong>{{ talk.title }}</strong>
-                        {% if talk.speaker_name %}<span> — {{ talk.speaker_name }}</span>{% endif %}
-                        {% if talk.summary %}<p class="text-muted">{{ talk.summary }}</p>{% endif %}
-                    </li>
-                {% endfor %}
-            </ul>
+            <section class="event-talks">
+                <h2>{% trans "Charlas" %}</h2>
+                <ul>
+                    {% for talk in page.talks.all %}
+                        <li>
+                            <strong>{{ talk.title }}</strong>
+                            {% if talk.speaker_name %}<span> — {{ talk.speaker_name }}</span>{% endif %}
+                            {% if talk.duration_label %}<span> — {{ talk.duration_label }}</span>{% endif %}
+                            {% if talk.summary %}<div class="rich-text">{{ talk.summary|richtext }}</div>{% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
         {% endif %}
-    </article>
-</section>
+    </div>
+</article>
 {% endblock %}

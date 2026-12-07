@@ -1,17 +1,29 @@
 """Pruebas de render del sistema visual y de los bloques de la portada."""
 
 import json
-from datetime import date
+import re
+from datetime import date, datetime, time, timedelta
+from tempfile import TemporaryDirectory
 
 from django.conf import settings
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.template.loader import render_to_string
 from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
-from wagtail.models import Page, Site
+from django.utils import timezone
+from wagtail.images import get_image_model
+from wagtail.models import Locale, Page, PageViewRestriction, Site
 
 from pyve_web.pyve_site.core.privacy import PrivacyLedger
-from pyve_web.pyve_site.models import AboutPageModel, PyVEBlogPageModel, PyVEBlogPostPageModel, PyVEHomePageModel
+from pyve_web.pyve_site.models import (
+    AboutPageModel,
+    EventIndexPageModel,
+    EventPageModel,
+    PyVEBlogPageModel,
+    PyVEBlogPostPageModel,
+    PyVEHomePageModel,
+)
 
 
 class PublicSiteMixIn:
@@ -134,7 +146,7 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         escaped_telegram = settings.TELEGRAM_GROUP_URL.replace('&', '&amp;')
         whatsapp = f'href="{escaped_whatsapp}"'
         telegram = f'href="{escaped_telegram}"'
-        lista = 'href="#lista"'
+        lista = 'href="/unirse/"'
         self.assertIn(whatsapp, html)
         self.assertIn(telegram, html)
         self.assertLess(html.index(whatsapp), html.index(telegram))
@@ -175,7 +187,8 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         list_pulse = 'class="btn btn-primary animate__animated animate__pulse animate__delay-1s"'
         self.assertEqual(html.count(whatsapp_pulse), 1)
         self.assertEqual(html.count(list_pulse), 1)
-        self.assertContains(response=response, text=f'{list_pulse} href="#lista"')
+        self.assertContains(response=response, text=f'{list_pulse} href="/unirse/"')
+        self.assertNotContains(response=response, text='href="#lista"')
         self.assertNotContains(response=response, text='btn-secondary btn-sm animate__')
         self.assertNotContains(response=response, text='animate__infinite')
         english = self.client.get(path='/en/')
@@ -397,6 +410,522 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertNotIn('export ', script)
         self.assertNotIn('cdn.jsdelivr.net', script)
         self.assertNotIn('unpkg.com', script)
+
+
+class HomeUpcomingEventTests(PublicSiteMixIn, TestCase):
+    """«Qué está pasando» deja el texto fijo y, debajo, los publicados de hoy en adelante."""
+
+    FALLBACK = 'No vamos a adelantar una junta, un calendario ni un congreso que todavía no existen.'
+
+    def setUp(self) -> None:
+        """Publica la portada y el índice donde viven los eventos."""
+        self.home = self.make_home()
+        self.index = self.home.add_child(instance=EventIndexPageModel(title='Eventos', slug='eventos'))
+
+    def make_event(
+        self,
+        *,
+        title: str,
+        slug: str,
+        start: datetime,
+        end: datetime | None = None,
+        live: bool = True,
+        location: str = 'Caracas',
+        meeting_link: str = '',
+        youtube_url: str = '',
+        notes: str = '',
+        description: str = '',
+        featured_image=None,
+    ) -> EventPageModel:
+        """Crea un evento bajo el índice. Si live es falso, se queda en borrador."""
+        event = EventPageModel(
+            title=title,
+            slug=slug,
+            start_at=start,
+            end_at=end or (start + timedelta(hours=2)),
+            timezone_name=EventPageModel.DEFAULT_TIMEZONE,
+            location=location,
+            meeting_link=meeting_link,
+            youtube_url=youtube_url,
+            notes=notes,
+            description=description or f'<p>{title}</p>',
+            featured_image=featured_image,
+            live=live,
+        )
+        self.index.add_child(instance=event)
+        if live:
+            event.save_revision().publish()
+        return event
+
+    def start_of_today(self) -> datetime:
+        """Medianoche de hoy, en la zona del sitio, igual que la portada."""
+        midnight = datetime.combine(timezone.localdate(), time.min)
+        return timezone.make_aware(value=midnight)
+
+    def test_upcoming_events_show_soonest_first(self) -> None:
+        """Los publicados de hoy en adelante salen debajo del texto, el más próximo primero."""
+        today = self.start_of_today()
+        self.make_event(title='Evento de ayer', slug='evento-de-ayer', start=today - timedelta(hours=3))
+        self.make_event(
+            title='Sigue abierto desde ayer',
+            slug='sigue-abierto',
+            start=today - timedelta(days=1),
+            end=today + timedelta(days=2),
+        )
+        self.make_event(
+            title='Evento en borrador',
+            slug='evento-en-borrador',
+            start=today + timedelta(days=1),
+            live=False,
+        )
+        self.make_event(title='Evento de pasado mañana', slug='pasado-manana', start=today + timedelta(days=2))
+        self.make_event(title='Evento de hoy', slug='evento-de-hoy', start=today, location='Sala de Caracas')
+        self.make_event(title='Evento de mañana', slug='evento-de-manana', start=today + timedelta(days=1))
+        self.make_event(title='Evento que no cabe', slug='no-cabe', start=today + timedelta(days=9))
+
+        response = self.client.get(path='/')
+        html = response.content.decode()
+        section = html.split('id="que-esta-pasando"', maxsplit=1)[1].split('<section', maxsplit=1)[0]
+        self.assertEqual(response.status_code, 200)
+        self.assertLess(section.index('Evento de hoy'), section.index('Evento de mañana'))
+        self.assertLess(section.index('Evento de mañana'), section.index('Evento de pasado mañana'))
+        self.assertIn('Sala de Caracas', section)
+        self.assertIn('href="/eventos/evento-de-hoy/"', section)
+        self.assertIn('Ver detalle', section)
+        self.assertIn('America/Caracas', section)
+        for absent in ('Evento de ayer', 'Sigue abierto desde ayer', 'Evento en borrador', 'Evento que no cabe'):
+            self.assertNotIn(absent, section)
+        self.assertIn('Python Venezuela existió durante años', section)
+        self.assertLess(section.index(self.FALLBACK), section.index('Evento de hoy'))
+        self.assertContains(response=response, text='<h1 class="hero-title">Python Venezuela</h1>')
+        self.assertContains(response=response, text='Únete en WhatsApp')
+        self.assertContains(response=response, text='Cómo sumarte')
+
+    def test_past_and_draft_events_leave_the_static_copy(self) -> None:
+        """Sin un evento de hoy en adelante y publicado, se queda el texto fijo."""
+        today = self.start_of_today()
+        self.make_event(title='Evento de ayer', slug='evento-de-ayer', start=today - timedelta(days=2))
+        self.make_event(
+            title='Evento en borrador',
+            slug='evento-en-borrador',
+            start=today + timedelta(days=3),
+            live=False,
+        )
+        response = self.client.get(path='/')
+        self.assertContains(response=response, text='Qué está pasando')
+        self.assertContains(response=response, text=self.FALLBACK)
+        self.assertContains(response=response, text='Python Venezuela existió durante años')
+        self.assertNotContains(response=response, text='Evento en borrador')
+        html = response.content.decode()
+        upcoming = html.split('id="que-esta-pasando"', maxsplit=1)[1].split('<section', maxsplit=1)[0]
+        past = html.split('id="eventos-pasados"', maxsplit=1)[1].split('<section', maxsplit=1)[0]
+        self.assertIn(self.FALLBACK, upcoming)
+        self.assertNotIn('Evento de ayer', upcoming)
+        self.assertIn('Eventos pasados', past)
+        self.assertIn('Evento de ayer', past)
+
+    def test_static_copy_shows_when_there_are_no_events(self) -> None:
+        """La portada sin eventos sigue con el texto de la convocatoria."""
+        response = self.client.get(path='/')
+        self.assertContains(response=response, text='id="que-esta-pasando"')
+        self.assertContains(response=response, text=self.FALLBACK)
+        self.assertNotContains(response=response, text='class="event-card')
+        self.assertNotContains(response=response, text='Eventos pasados')
+        panel_fields = [panel.field_name for panel in PyVEHomePageModel.content_panels if hasattr(panel, 'field_name')]
+        self.assertIn('upcoming_event_count', panel_fields)
+        self.assertIn('past_event_count', panel_fields)
+        self.assertNotIn('body', panel_fields)
+
+    def test_a_private_event_does_not_replace_the_copy(self) -> None:
+        """Un evento con clave no es público, así que no sale en la portada."""
+        today = self.start_of_today()
+        private = self.make_event(title='Evento privado', slug='evento-privado', start=today + timedelta(days=1))
+        PageViewRestriction.objects.create(page=private, restriction_type='login')
+        response = self.client.get(path='/')
+        self.assertContains(response=response, text=self.FALLBACK)
+        self.assertNotContains(response=response, text='Evento privado')
+
+    def test_the_count_on_the_home_page_is_the_limit(self) -> None:
+        """El número que se edita en Wagtail es el tope. Cero deja el texto fijo."""
+        today = self.start_of_today()
+        self.make_event(title='El primero', slug='el-primero', start=today)
+        self.make_event(title='El segundo', slug='el-segundo', start=today + timedelta(days=1))
+        self.home.upcoming_event_count = 1
+        self.home.save()
+
+        one = self.client.get(path='/')
+        self.assertContains(response=one, text='El primero')
+        self.assertNotContains(response=one, text='El segundo')
+
+        self.home.upcoming_event_count = 0
+        self.home.save()
+        none = self.client.get(path='/')
+        self.assertContains(response=none, text=self.FALLBACK)
+        self.assertNotContains(response=none, text='El primero')
+
+    def test_each_language_lists_its_own_events(self) -> None:
+        """La portada en español y la de inglés no se mezclan los eventos."""
+        english = Locale.objects.create(language_code='en')
+        english_home = self.home.copy_for_translation(locale=english)
+        english_home.live = True
+        english_home.save()
+        english_index = self.index.copy_for_translation(locale=english)
+        english_index.live = True
+        english_index.save()
+
+        today = self.start_of_today()
+        shared = self.make_event(title='Taller en Caracas', slug='taller-en-caracas', start=today + timedelta(days=2))
+        self.make_event(title='Solo en español', slug='solo-en-espanol', start=today + timedelta(days=4))
+        translated = shared.copy_for_translation(locale=english).specific
+        translated.title = 'Workshop in Caracas'
+        translated.description = '<p>Workshop in Caracas</p>'
+        translated.save_revision().publish()
+
+        spanish = self.client.get(path='/')
+        self.assertContains(response=spanish, text='Taller en Caracas')
+        self.assertContains(response=spanish, text='Solo en español')
+        self.assertNotContains(response=spanish, text='Workshop in Caracas')
+        spanish_html = spanish.content.decode()
+        spanish_section = spanish_html.split('id="que-esta-pasando"', maxsplit=1)[1].split('<section', maxsplit=1)[0]
+        self.assertLess(spanish_section.index(self.FALLBACK), spanish_section.index('Taller en Caracas'))
+
+        english_page = self.client.get(path='/en/')
+        self.assertContains(response=english_page, text='Workshop in Caracas')
+        self.assertContains(response=english_page, text='href="/en/eventos/taller-en-caracas/"')
+        self.assertNotContains(response=english_page, text='Taller en Caracas')
+        self.assertNotContains(response=english_page, text='Solo en español')
+        english_html = english_page.content.decode()
+        english_section = english_html.split('id="que-esta-pasando"', maxsplit=1)[1].split('<section', maxsplit=1)[0]
+        intro = 'Python Venezuela existed for years'
+        self.assertLess(english_section.index(intro), english_section.index('Workshop in Caracas'))
+
+    def test_query_count_stays_under_the_limit_and_does_not_grow_per_event(self) -> None:
+        """Una tarjeta y tres tarjetas cuestan las mismas consultas, y siguen siendo menos de 16."""
+        today = self.start_of_today()
+        self.make_event(title='Evento 0', slug='evento-0', start=today)
+        self.client.get(path='/')
+        PrivacyLedger.forget()
+        with CaptureQueriesContext(connection) as one:
+            self.client.get(path='/')
+        self.make_event(title='Evento 1', slug='evento-1', start=today + timedelta(days=1))
+        self.make_event(title='Evento 2', slug='evento-2', start=today + timedelta(days=2))
+        PrivacyLedger.forget()
+        with CaptureQueriesContext(connection) as three:
+            response = self.client.get(path='/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response=response, text='Evento 0')
+        self.assertContains(response=response, text='Evento 2')
+        self.assertLess(len(three), 16)
+        self.assertEqual(len(one), len(three))
+
+    def test_past_events_show_newest_first_and_stay_capped(self) -> None:
+        """Los que ya empezaron salen del más reciente al más viejo, hasta el tope."""
+        today = self.start_of_today()
+        self.make_event(title='Hace cinco', slug='hace-cinco', start=today - timedelta(days=10))
+        self.make_event(title='Hace cuatro', slug='hace-cuatro', start=today - timedelta(days=8))
+        self.make_event(title='Hace tres', slug='hace-tres', start=today - timedelta(days=6))
+        self.make_event(title='Hace dos', slug='hace-dos', start=today - timedelta(days=4))
+        self.make_event(title='Hace uno', slug='hace-uno', start=today - timedelta(days=1))
+        self.make_event(title='El que viene', slug='el-que-viene', start=today + timedelta(days=1))
+        self.make_event(title='Borrador viejo', slug='borrador-viejo', start=today - timedelta(days=3), live=False)
+        private = self.make_event(title='Privado viejo', slug='privado-viejo', start=today - timedelta(hours=5))
+        PageViewRestriction.objects.create(page=private, restriction_type='login')
+
+        response = self.client.get(path='/')
+        html = response.content.decode()
+        past = html.split('id="eventos-pasados"', maxsplit=1)[1].split('<section', maxsplit=1)[0]
+        upcoming = html.split('id="que-esta-pasando"', maxsplit=1)[1].split('<section', maxsplit=1)[0]
+        self.assertLess(past.index('Hace uno'), past.index('Hace dos'))
+        self.assertLess(past.index('Hace dos'), past.index('Hace tres'))
+        self.assertLess(past.index('Hace tres'), past.index('Hace cuatro'))
+        for absent in ('Hace cinco', 'El que viene', 'Borrador viejo', 'Privado viejo'):
+            self.assertNotIn(absent, past)
+        self.assertIn('El que viene', upcoming)
+        self.assertNotIn('Hace uno', upcoming)
+        self.assertIn('href="/eventos/hace-uno/"', past)
+        self.assertLess(html.index('id="que-esta-pasando"'), html.index('id="eventos-pasados"'))
+
+    def test_past_section_stays_hidden_without_past_events(self) -> None:
+        """Sin eventos anteriores, no queda ni el título de esa sección."""
+        today = self.start_of_today()
+        self.make_event(title='El que viene', slug='el-que-viene', start=today + timedelta(days=2))
+        response = self.client.get(path='/')
+        self.assertContains(response=response, text='El que viene')
+        self.assertNotContains(response=response, text='id="eventos-pasados"')
+        self.assertNotContains(response=response, text='Eventos pasados')
+
+    def test_zero_past_count_hides_the_section(self) -> None:
+        """Cero en el admin esconde los pasados aunque existan."""
+        today = self.start_of_today()
+        self.make_event(title='Hace uno', slug='hace-uno', start=today - timedelta(days=1))
+        self.home.past_event_count = 0
+        self.home.save()
+        response = self.client.get(path='/')
+        self.assertContains(response=response, text=self.FALLBACK)
+        self.assertNotContains(response=response, text='id="eventos-pasados"')
+        self.assertNotContains(response=response, text='Hace uno')
+
+    def test_each_language_lists_its_own_past_events(self) -> None:
+        """Un evento pasado en español no sale en la portada en inglés, y al revés."""
+        english = Locale.objects.create(language_code='en')
+        english_home = self.home.copy_for_translation(locale=english)
+        english_home.live = True
+        english_home.save()
+        english_index = self.index.copy_for_translation(locale=english)
+        english_index.live = True
+        english_index.save()
+
+        today = self.start_of_today()
+        shared = self.make_event(title='PyDay viejo', slug='pyday-viejo', start=today - timedelta(days=3))
+        translated = shared.copy_for_translation(locale=english).specific
+        translated.title = 'Old PyDay'
+        translated.description = '<p>Old PyDay</p>'
+        translated.save_revision().publish()
+
+        spanish = self.client.get(path='/')
+        self.assertContains(response=spanish, text='PyDay viejo')
+        self.assertNotContains(response=spanish, text='Old PyDay')
+        english_page = self.client.get(path='/en/')
+        self.assertContains(response=english_page, text='Old PyDay')
+        self.assertContains(response=english_page, text='Past events')
+        self.assertNotContains(response=english_page, text='PyDay viejo')
+
+    def test_past_events_do_not_add_a_query_per_card(self) -> None:
+        """Una ficha pasada y cuatro cuestan las mismas consultas, y la portada sigue bajo 16."""
+        today = self.start_of_today()
+        self.make_event(title='Pasado 0', slug='pasado-0', start=today - timedelta(days=1))
+        self.client.get(path='/')
+        PrivacyLedger.forget()
+        with CaptureQueriesContext(connection) as one:
+            self.client.get(path='/')
+        for number in range(1, 4):
+            self.make_event(
+                title=f'Pasado {number}',
+                slug=f'pasado-{number}',
+                start=today - timedelta(days=number + 1),
+            )
+        PrivacyLedger.forget()
+        with CaptureQueriesContext(connection) as four:
+            response = self.client.get(path='/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response=response, text='Pasado 0')
+        self.assertContains(response=response, text='Pasado 3')
+        self.assertLess(len(four), 16)
+        self.assertEqual(len(one), len(four))
+
+    def json_ld(self, response, kind: str) -> dict:
+        """Lee el bloque JSON-LD del tipo pedido."""
+        scripts = re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>',
+            response.content.decode(),
+            flags=re.S,
+        )
+        for script in scripts:
+            data = json.loads(script)
+            if data.get('@type') == kind:
+                return data
+        self.fail(f'No apareció un JSON-LD {kind}')
+
+    def test_meeting_link_shows_through_the_event_day(self) -> None:
+        """La reunión se ve antes y el mismo día, en la tarjeta y en la ficha, y después no."""
+        today = self.start_of_today()
+        link = 'https://meet.google.com/pyve-reunion'
+        coming = self.make_event(
+            title='Evento de mañana',
+            slug='evento-de-manana',
+            start=today + timedelta(days=1),
+            meeting_link=link,
+        )
+        same_day = self.make_event(
+            title='Evento de hoy',
+            slug='evento-de-hoy',
+            start=today + timedelta(hours=18),
+            meeting_link=link,
+        )
+        gone = self.make_event(
+            title='Evento de ayer',
+            slug='evento-de-ayer',
+            start=today - timedelta(days=1),
+            meeting_link=link,
+            youtube_url='https://www.youtube.com/watch?v=abcdefghijk',
+        )
+        home = self.client.get(path='/')
+        html = home.content.decode()
+        upcoming = html.split('id="que-esta-pasando"', maxsplit=1)[1].split('id="eventos-pasados"', maxsplit=1)[0]
+        past = html.split('id="eventos-pasados"', maxsplit=1)[1].split('<section', maxsplit=1)[0]
+        self.assertIn(link, upcoming)
+        self.assertIn('Unirse a la reunión', upcoming)
+        self.assertNotIn(link, past)
+        self.assertIn('Ver la grabación', past)
+        self.assertIn('youtube-nocookie.com/embed/abcdefghijk', self.client.get(path=gone.url).content.decode())
+        today_page = self.client.get(path=same_day.url)
+        self.assertContains(response=today_page, text=link)
+        self.assertContains(response=today_page, text='Unirse a la reunión')
+        self.assertNotContains(response=today_page, text='youtube-nocookie.com')
+        tomorrow_page = self.client.get(path=coming.url)
+        self.assertContains(response=tomorrow_page, text='Unirse a la reunión')
+        self.assertNotContains(response=tomorrow_page, text='Ver la grabación')
+
+    def test_recording_and_notes_show_only_after_the_event(self) -> None:
+        """La grabación y el resumen salen cuando el día ya pasó, y el resumen vacío no."""
+        today = self.start_of_today()
+        notes = '<p>Quedó en verse el sábado.</p><h2>Decisiones</h2><blockquote>Seguimos.</blockquote>'
+        past = self.make_event(
+            title='Charla vieja',
+            slug='charla-vieja',
+            start=today - timedelta(days=2),
+            youtube_url='https://youtu.be/abcdefghijk',
+            notes=notes,
+        )
+        empty = self.make_event(
+            title='Charla sin notas',
+            slug='charla-sin-notas',
+            start=today - timedelta(days=4),
+            youtube_url='https://ejemplo.test/grabacion',
+        )
+        future = self.make_event(
+            title='Charla que viene',
+            slug='charla-que-viene',
+            start=today + timedelta(days=3),
+            youtube_url='https://www.youtube.com/watch?v=abcdefghijk',
+            notes=notes,
+        )
+        past_page = self.client.get(path=past.url)
+        self.assertContains(response=past_page, text='Resumen del evento')
+        self.assertContains(response=past_page, text='Quedó en verse el sábado.')
+        self.assertContains(response=past_page, text='Decisiones')
+        self.assertContains(response=past_page, text='youtube-nocookie.com/embed/abcdefghijk')
+        self.assertNotContains(response=past_page, text='Unirse a la reunión')
+        bare = self.client.get(path=empty.url)
+        self.assertContains(response=bare, text='href="https://ejemplo.test/grabacion"')
+        self.assertContains(response=bare, text='Ver la grabación')
+        self.assertNotContains(response=bare, text='youtube-nocookie.com')
+        self.assertNotContains(response=bare, text='Resumen del evento')
+        ahead = self.client.get(path=future.url)
+        self.assertNotContains(response=ahead, text='Resumen del evento')
+        self.assertNotContains(response=ahead, text='Ver la grabación')
+        self.assertNotContains(response=ahead, text='Quedó en verse el sábado.')
+
+    def test_event_page_head_describes_the_event(self) -> None:
+        """El head usa el título y el intro, y el JSON-LD trae nombre, inicio y URL."""
+        today = self.start_of_today()
+        event = self.make_event(
+            title='Taller de Django',
+            slug='taller-de-django',
+            start=today + timedelta(days=2),
+            location='Caracas',
+            meeting_link='https://meet.google.com/pyve-taller',
+            description='<p>Un taller corto sobre Django.</p>',
+        )
+        response = self.client.get(path=event.url)
+        canonical = event.get_full_url()
+        self.assertContains(response=response, text='<title>Taller de Django</title>', html=True)
+        self.assertContains(response=response, text='content="Un taller corto sobre Django."')
+        self.assertContains(response=response, text=f'<link rel="canonical" href="{canonical}">', html=True)
+        self.assertContains(
+            response=response,
+            text='<meta property="og:locale" content="es">',
+            html=True,
+        )
+        self.assertContains(
+            response=response,
+            text='<meta name="twitter:card" content="summary_large_image">',
+            html=True,
+        )
+        self.assertContains(
+            response=response,
+            text='<meta property="og:image" content="http://localhost/static/pyve_web/brand/og.png">',
+            html=True,
+        )
+        data = self.json_ld(response=response, kind='Event')
+        self.assertEqual(data['name'], 'Taller de Django')
+        self.assertEqual(datetime.fromisoformat(data['startDate']), event.start_at)
+        self.assertEqual(data['url'], canonical)
+        self.assertEqual(data['eventAttendanceMode'], 'https://schema.org/MixedEventAttendanceMode')
+        self.assertEqual(data['organizer']['name'], 'Python Venezuela')
+
+        event.seo_title = 'Título para buscadores'
+        event.search_description = 'Descripción editorial del taller.'
+        event.save()
+        edited = self.client.get(path=event.url)
+        self.assertContains(response=edited, text='<title>Título para buscadores</title>', html=True)
+        self.assertContains(response=edited, text='content="Descripción editorial del taller."')
+        self.assertNotContains(response=edited, text='content="Un taller corto sobre Django."')
+
+    def test_cards_and_the_event_page_work_with_and_without_a_photo(self) -> None:
+        """Con foto se ve el recorte. Sin foto queda el fondo de la marca."""
+        today = self.start_of_today()
+        plain = self.make_event(title='Sin foto', slug='sin-foto', start=today + timedelta(days=1))
+        bare_home = self.client.get(path='/')
+        bare_page = self.client.get(path=plain.url)
+        self.assertContains(response=bare_home, text='event-cover-empty')
+        self.assertContains(response=bare_page, text='event-hero-empty')
+        self.assertContains(response=bare_home, text='<time class="event-badge"')
+        image_bytes = (settings.PROJECT_DIR / 'static/pyve_web/brand/icon-navy.png').read_bytes()
+        with TemporaryDirectory(dir=settings.BASE_DIR) as media_root, override_settings(MEDIA_ROOT=media_root):
+            image = get_image_model().objects.create(
+                title='Afiche del taller',
+                file=SimpleUploadedFile(name='afiche.png', content=image_bytes, content_type='image/png'),
+                width=256,
+                height=256,
+            )
+            pictured = self.make_event(
+                title='Con foto',
+                slug='con-foto',
+                start=today + timedelta(days=3),
+                featured_image=image,
+            )
+            home = self.client.get(path='/')
+            detail = self.client.get(path=pictured.url)
+        self.assertContains(response=home, text='event-cover-photo')
+        self.assertContains(response=home, text='alt="Afiche del taller"')
+        self.assertContains(response=detail, text='event-hero-photo')
+        self.assertContains(response=detail, text='alt="Afiche del taller"')
+        self.assertIn('fill-1200x630', detail.content.decode())
+
+    def test_homepage_lists_upcoming_events_for_search_engines(self) -> None:
+        """La portada publica la lista de lo que viene, con nombre y URL absoluta."""
+        today = self.start_of_today()
+        event = self.make_event(title='Evento anunciado', slug='evento-anunciado', start=today + timedelta(days=1))
+        response = self.client.get(path='/')
+        listing = self.json_ld(response=response, kind='ItemList')
+        self.assertEqual(listing['itemListElement'][0]['name'], 'Evento anunciado')
+        self.assertEqual(listing['itemListElement'][0]['url'], event.get_full_url())
+
+    def test_event_photos_do_not_add_a_query_per_card(self) -> None:
+        """Las fotos de la portada se leen juntas, y el total sigue bajo 16."""
+        today = self.start_of_today()
+        image_bytes = (settings.PROJECT_DIR / 'static/pyve_web/brand/icon-navy.png').read_bytes()
+        with TemporaryDirectory(dir=settings.BASE_DIR) as media_root, override_settings(MEDIA_ROOT=media_root):
+            def pictured(name: str, slug: str, start: datetime) -> EventPageModel:
+                """Publica un evento con foto y deja los recortes ya generados."""
+                image = get_image_model().objects.create(
+                    title=name,
+                    file=SimpleUploadedFile(name=f'{slug}.png', content=image_bytes, content_type='image/png'),
+                    width=256,
+                    height=256,
+                )
+                image.get_rendition('fill-640x360')
+                image.get_rendition('fill-960x540')
+                return self.make_event(title=name, slug=slug, start=start, featured_image=image)
+
+            pictured(name='Foto 0', slug='foto-0', start=today + timedelta(days=1))
+            self.client.get(path='/')
+            PrivacyLedger.forget()
+            with CaptureQueriesContext(connection) as one:
+                self.client.get(path='/')
+            pictured(name='Foto 1', slug='foto-1', start=today + timedelta(days=2))
+            pictured(name='Foto 2', slug='foto-2', start=today + timedelta(days=3))
+            PrivacyLedger.forget()
+            with CaptureQueriesContext(connection) as three:
+                response = self.client.get(path='/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response=response, text='Foto 0')
+        self.assertContains(response=response, text='Foto 2')
+        rendition_reads = [query for query in three if 'wagtailimages_rendition' in query['sql']]
+        self.assertLessEqual(len(rendition_reads), 2)
+        self.assertLess(len(three), 16)
+        self.assertEqual(len(one), len(three))
 
 
 class BlogDesignTests(PublicSiteMixIn, TestCase):

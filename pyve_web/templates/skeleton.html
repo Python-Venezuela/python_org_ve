@@ -43,6 +43,7 @@
                 <link rel="alternate" hreflang="{{ language_code }}" href="{{ url }}">
             {% endfor %}
             <meta property="og:type" content="{% if seo.is_article %}article{% else %}website{% endif %}">
+            <meta property="og:locale" content="{{ seo.locale }}">
             <meta property="og:url" content="{{ seo.canonical }}">
             <meta property="og:title" content="{{ seo.title }}">
             <meta property="og:description" content="{{ seo.description }}">
@@ -52,7 +53,10 @@
             <meta name="twitter:description" content="{{ seo.description }}">
             <meta name="twitter:image" content="{{ seo.image }}">
             {% if seo.structured_data %}
-                <script type="application/ld+json">{{ seo.structured_data }}</script>{% endif %}
+                {% for document in seo.structured_data %}
+                    <script type="application/ld+json">{{ document }}</script>
+                {% endfor %}
+            {% endif %}
         {% endif %}
     {% endblock %}
 
@@ -89,6 +93,10 @@
     <a class="skip-link bg-primary text-primary-foreground" href="#contenido">{% trans "Saltar al contenido" %}</a>
 {% endblock %}
 {% wagtailuserbar %}
+{% if show_development_banner %}
+    {# Arriba del todo, en el flujo de la página. Empuja el encabezado y no se cierra. #}
+    <div class="dev-banner" role="status">ENTORNO DE DESARROLLO — no es la versión de producción</div>
+{% endif %}
 {% include "components/flag_bar.html" %}
 
 {% block header %}

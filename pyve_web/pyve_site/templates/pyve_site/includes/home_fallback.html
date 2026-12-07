@@ -8,13 +8,40 @@
     <div class="mx-auto w-full max-w-3xl px-5">
         {% trans "Qué está pasando" as happening_title %}
         {% include "components/section_header.html" with title=happening_title %}
+        {# El texto de la convocatoria se queda siempre. Si hay eventos de hoy en adelante, salen debajo. #}
         <div class="home-copy">
             <p>{% trans "Python Venezuela existió durante años. Hubo encuentros, PyDays, un PyCon en 2012 y una fundación creada en 2015. Después vino un tiempo más quieto. En 2026 retomamos el dominio python.org.ve y empezamos a juntar otra vez a la gente que escribe Python en el país, y a la que lo hace desde afuera." %}</p>
             <p>{% trans "Esto no es el anuncio de una organización ya armada. Es una convocatoria. Estamos reconstruyendo la comunidad, con calma y en público." %}</p>
             <p>{% trans "Hoy se conversa en el grupo de WhatsApp y en el de Telegram. Por la lista llegan los avisos al correo. Cuando haya novedades de verdad, las vamos a decir por esos tres caminos. No vamos a adelantar una junta, un calendario ni un congreso que todavía no existen." %}</p>
         </div>
+        {% if upcoming_events %}
+            <div class="mt-6 grid gap-4">
+                {% for event in upcoming_events %}
+                    {% include "pyve_site/includes/event_card.html" with event=event %}
+                {% endfor %}
+            </div>
+        {% endif %}
+        <p class="home-actions">
+            {% join_list_href as join_url %}
+            {% trans "Apúntate a la lista" as list_label %}
+            <a class="text-link" href="{{ join_url }}">{{ list_label }}</a>
+        </p>
     </div>
 </section>
+
+{% if past_events %}
+    <section class="band band-follow" id="eventos-pasados" data-aos="fade-up">
+        <div class="mx-auto w-full max-w-3xl px-5">
+            {% trans "Eventos pasados" as past_title %}
+            {% include "components/section_header.html" with title=past_title %}
+            <div class="mt-6 grid gap-4">
+                {% for event in past_events %}
+                    {% include "pyve_site/includes/event_card.html" with event=event %}
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+{% endif %}
 
 <section class="band band-follow" id="como-sumarte" data-aos="fade-up">
     <div class="mx-auto w-full max-w-6xl px-5">

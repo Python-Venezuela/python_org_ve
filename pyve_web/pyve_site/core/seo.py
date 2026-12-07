@@ -14,7 +14,14 @@ from django.utils.translation import gettext as _
 from pyve_web.pyve_site.core.brand import BRAND_OG_IMAGE
 from pyve_web.pyve_site.core.locales import LocaleShelf
 from pyve_web.pyve_site.core.translations import PageTranslations
-from pyve_web.pyve_site.models import PyVEBlogPageModel, PyVEBlogPostPageModel, PyVEHomePageModel
+from pyve_web.pyve_site.models import (
+    EventPageModel,
+    JoinListPageModel,
+    PyVEBlogPageModel,
+    PyVEBlogPostPageModel,
+    PyVEHomePageModel,
+)
+from pyve_web.pyve_site.models.blog import JOIN_LIST_SEARCH_DESCRIPTION, JOIN_LIST_SEO_TITLE
 
 
 class PageSEO:
@@ -46,6 +53,7 @@ class PageSEO:
             'description': description,
             'canonical': canonical,
             'image': image,
+            'locale': self.language_of(self.page),
             'is_article': isinstance(self.page, PyVEBlogPostPageModel),
             'alternates': self.alternate_urls(),
             'structured_data': self.structured_data(canonical=canonical, image=image, description=description),
@@ -57,6 +65,8 @@ class PageSEO:
             return self.page.seo_title
         if isinstance(self.page, PyVEHomePageModel):
             return _('Python Venezuela | Uniendo esfuerzos en 2026')
+        if isinstance(self.page, JoinListPageModel):
+            return JOIN_LIST_SEO_TITLE
         return self.page.title
 
     def description(self) -> str:
@@ -76,6 +86,10 @@ class PageSEO:
             return ' '.join(unescape(strip_tags(self.page.excerpt)).split())
         if isinstance(self.page, PyVEBlogPageModel):
             return _('Noticias, tutoriales y artículos sobre la comunidad Python en Venezuela.')
+        if isinstance(self.page, EventPageModel):
+            return self.page.summary_text()
+        if isinstance(self.page, JoinListPageModel):
+            return JOIN_LIST_SEARCH_DESCRIPTION
         return _(
             'Comunidad de Python en Venezuela. Únete para aprender, compartir y crecer con la tecnología Python en nuestro país.'
         )
@@ -98,8 +112,11 @@ class PageSEO:
     def image_url(self, *, canonical: str) -> str:
         """Usa la imagen del artículo o, si no hay, el logo de la comunidad."""
         image_path = static(BRAND_OG_IMAGE)
-        if isinstance(self.page, PyVEBlogPostPageModel) and self.page.featured_image:
-            image_path = self.page.featured_image.get_rendition('fill-1200x630').url
+        featured = None
+        if isinstance(self.page, (PyVEBlogPostPageModel, EventPageModel)) and self.page.featured_image_id:
+            featured = self.page.featured_image
+        if featured is not None:
+            image_path = featured.get_rendition('fill-1200x630').url
         return urljoin(canonical, image_path)
 
     def alternate_urls(self) -> list[tuple[str, str]]:
@@ -158,16 +175,39 @@ class PageSEO:
             'publisher': organization,
         }
 
-    def structured_data(self, *, canonical: str, image: str, description: str) -> SafeString | None:
-        """Arma el JSON-LD de la portada o de un artículo, listo para meterlo en el HTML."""
+    def upcoming_list(self) -> dict | None:
+        """Lista los próximos de la portada. Si no hay, no se publica el bloque."""
+        if not isinstance(self.page, PyVEHomePageModel):
+            return None
+        items = []
+        for position, event in enumerate(self.page.get_upcoming_events(), start=1):
+            url = self.page_url(page=event)
+            if not url:
+                continue
+            items.append({'@type': 'ListItem', 'position': position, 'name': event.title, 'url': url})
+        if not items:
+            return None
+        return {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': items}
+
+    def structured_data(self, *, canonical: str, image: str, description: str) -> list[SafeString] | None:
+        """Arma el JSON-LD listo para el head. Puede ser más de un bloque."""
+        documents: list[dict] = []
         if isinstance(self.page, PyVEHomePageModel):
-            data = self.website_data(canonical=canonical, image=image, description=description)
+            documents.append(self.website_data(canonical=canonical, image=image, description=description))
+            listing = self.upcoming_list()
+            if listing is not None:
+                documents.append(listing)
         elif isinstance(self.page, PyVEBlogPostPageModel):
-            data = self.article_data(canonical=canonical, image=image)
+            documents.append(self.article_data(canonical=canonical, image=image))
+        elif isinstance(self.page, EventPageModel):
+            documents.append(self.page.event_schema(url=canonical, description=description, image=image))
         else:
             return None
+        return [self.encode(data=document) for document in documents]
 
+    @staticmethod
+    def encode(data: dict) -> SafeString:
+        """Serializa un diccionario y escapa lo que podría cerrar la etiqueta script."""
         encoded = json.dumps(data, ensure_ascii=True)
-        # Que el texto editorial no cierre la etiqueta script.
         escaped = encoded.replace('&', '\\u0026').replace('<', '\\u003C').replace('>', '\\u003E')
         return mark_safe(escaped)

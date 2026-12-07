@@ -77,7 +77,10 @@ class EventCalendarBuilder:
         return ' — '.join(parts)
 
     def description_text(self, event: EventPageModel) -> str:
-        """Descripción en texto plano, charlas, enlace de registro y el nombre de la zona horaria."""
+        """Descripción en texto plano, charlas, enlace de registro y el nombre de la zona horaria.
+
+        El resumen de cada charla entra sin etiquetas, para que el calendario no reciba HTML.
+        """
         chunks: list[str] = []
         plain = ' '.join(strip_tags(event.description).split())
         if plain:
@@ -85,8 +88,9 @@ class EventCalendarBuilder:
         for talk in event.talks.all():
             speaker = f' ({talk.speaker_name})' if talk.speaker_name else ''
             chunks.append(f'{talk.title}{speaker}')
-            if talk.summary:
-                chunks.append(talk.summary)
+            plain_summary = talk.plain_summary()
+            if plain_summary:
+                chunks.append(plain_summary)
         if event.registration_url:
             chunks.append(event.registration_url)
         if event.timezone_name:

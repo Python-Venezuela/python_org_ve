@@ -2,9 +2,13 @@
 
 Acerca, código de conducta, cómo participar y gobernanza usan el mismo cuerpo.
 Eventos, organizadores, recursos y legado tienen el suyo. El menú las pide en un orden fijo.
+Un evento puede traer enlace de reunión, grabación, foto y un resumen de lo que pasó.
 """
 
+import re
 from datetime import datetime
+from html import unescape
+from urllib.parse import urlparse
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from django.core.exceptions import ValidationError
@@ -12,6 +16,7 @@ from django.db import models
 from django.db.models import Q, QuerySet
 from django.utils import timezone
 from django.utils.formats import date_format
+from django.utils.html import strip_tags
 from django.utils.translation import gettext_lazy as _
 from modelcluster.fields import ParentalKey
 from wagtail.admin.panels import FieldPanel, InlinePanel
@@ -29,6 +34,32 @@ from pyve_web.pyve_site.community import (
 )
 from pyve_web.pyve_site.core.privacy import PrivacyLedger, PublicPageMixIn
 from pyve_web.pyve_site.legacy_content import LegacyCatalog
+
+# Recortes de la tarjeta. La portada los pide juntos para no consultar por foto.
+EVENT_COVER_SPECS = ('fill-640x360', 'fill-960x540')
+EVENT_NOTES_FEATURES = ['h2', 'h3', 'bold', 'italic', 'link', 'ol', 'ul', 'blockquote', 'image']
+# El resumen de una charla se queda corto: énfasis, un enlace y listas.
+TALK_SUMMARY_FEATURES = ['bold', 'italic', 'link', 'ol', 'ul']
+YOUTUBE_HOSTS = {'youtube.com', 'youtube-nocookie.com', 'youtu.be'}
+YOUTUBE_ID = re.compile(r'(?:youtu\.be/|embed/|shorts/|live/|[?&]v=)([A-Za-z0-9_-]{11})')
+
+
+def attach_event_covers(events: list) -> None:
+    """Deja listos los recortes de cada foto, en una sola consulta.
+
+    Si la tarjeta armara el recorte sola, la portada pegaría a la base una vez por evento.
+    """
+    from wagtail.images import get_image_model
+
+    image_ids = [event.featured_image_id for event in events if event.featured_image_id]
+    if not image_ids:
+        return
+    images = get_image_model().objects.filter(id__in=image_ids).prefetch_renditions(*EVENT_COVER_SPECS)
+    images_by_id = {image.id: image for image in images}
+    for event in events:
+        image = images_by_id.get(event.featured_image_id)
+        if image is not None:
+            event.featured_image = image
 
 
 class CommunityBodyPageModel(PublicPageMixIn, Page):
@@ -174,7 +205,7 @@ class GovernancePageModel(DraftNoticePageMixin, CommunityBodyPageModel):
 
 
 class EventTalkModel(Orderable):
-    """Una charla opcional, pegada a la página de un evento."""
+    """Una charla opcional del evento: título, quién la da, cuánto dura y un resumen."""
 
     event = ParentalKey(
         to='pyve_site.EventPageModel',
@@ -183,11 +214,21 @@ class EventTalkModel(Orderable):
     )
     title = models.CharField(max_length=200, verbose_name=_('Título'))
     speaker_name = models.CharField(max_length=200, blank=True, verbose_name=_('Persona'))
-    summary = models.TextField(blank=True, verbose_name=_('Resumen'))
+    duration_minutes = models.PositiveIntegerField(
+        blank=True,
+        null=True,
+        verbose_name=_('Duración (minutos)'),
+    )
+    summary = RichTextField(
+        blank=True,
+        features=TALK_SUMMARY_FEATURES,
+        verbose_name=_('Resumen'),
+    )
 
     panels = [
         FieldPanel(field_name='title'),
         FieldPanel(field_name='speaker_name'),
+        FieldPanel(field_name='duration_minutes'),
         FieldPanel(field_name='summary'),
     ]
 
@@ -204,9 +245,19 @@ class EventTalkModel(Orderable):
             return f'{self.title} ({self.speaker_name})'
         return self.title
 
+    def duration_label(self) -> str:
+        """Devuelve la duración como «45 min», o vacío cuando no se llenó."""
+        if not self.duration_minutes:
+            return ''
+        return f'{self.duration_minutes} min'
+
+    def plain_summary(self) -> str:
+        """Devuelve el resumen sin etiquetas, para el calendario y otros textos planos."""
+        return strip_tags(self.summary or '').strip()
+
 
 class EventPageModel(PublicPageMixIn, Page):
-    """Un evento de la comunidad, con horario, lugar o enlace, y charlas opcionales."""
+    """Un evento de la comunidad, con horario, lugar, reunión o grabación, y charlas opcionales."""
 
     DEFAULT_TIMEZONE = 'America/Caracas'
 
@@ -233,10 +284,35 @@ class EventPageModel(PublicPageMixIn, Page):
         verbose_name=_('Enlace en línea'),
         help_text=_('Enlace de la reunión, si es en línea. Puedes llenar este campo, el lugar, o los dos.'),
     )
+    meeting_link = models.URLField(
+        blank=True,
+        verbose_name=_('Enlace de la reunión'),
+        help_text=_('Google Meet, Zoom u otro. Se muestra hasta el día del evento, inclusive.'),
+    )
+    youtube_url = models.URLField(
+        blank=True,
+        verbose_name=_('Grabación'),
+        help_text=_('Enlace de YouTube. Se muestra cuando el día del evento ya pasó.'),
+    )
+    featured_image = models.ForeignKey(
+        'wagtailimages.Image',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='+',
+        verbose_name=_('Imagen'),
+        help_text=_('Foto de la tarjeta y de la página. Si no hay, queda un fondo de la marca.'),
+    )
     description = RichTextField(
         blank=True,
         features=RICH_TEXT_FEATURES,
         verbose_name=_('Descripción'),
+    )
+    notes = RichTextField(
+        blank=True,
+        features=EVENT_NOTES_FEATURES,
+        verbose_name=_('Resumen'),
+        help_text=_('Qué se habló y qué quedó. Se muestra cuando el día del evento ya pasó.'),
     )
     registration_url = models.URLField(blank=True, verbose_name=_('Enlace de registro'))
 
@@ -246,13 +322,18 @@ class EventPageModel(PublicPageMixIn, Page):
         FieldPanel(field_name='timezone_name'),
         FieldPanel(field_name='location'),
         FieldPanel(field_name='online_url'),
+        FieldPanel(field_name='meeting_link'),
+        FieldPanel(field_name='youtube_url'),
+        FieldPanel(field_name='featured_image'),
         FieldPanel(field_name='registration_url'),
         FieldPanel(field_name='description'),
+        FieldPanel(field_name='notes'),
         InlinePanel(relation_name='talks', heading=_('Charlas'), label=_('Charla')),
     ]
 
     search_fields = Page.search_fields + [
         index.SearchField(field_name='description'),
+        index.SearchField(field_name='notes'),
         index.SearchField(field_name='location'),
         index.FilterField(field_name='start_at'),
     ]
@@ -318,6 +399,134 @@ class EventPageModel(PublicPageMixIn, Page):
         """Devuelve el instante de cierre en UTC, para el calendario."""
         return self.end_at.astimezone(tz=timezone.UTC)
 
+    @property
+    def is_past(self) -> bool:
+        """El día del evento, en su propia zona, ya quedó atrás.
+
+        Durante ese día la reunión sigue visible, aunque la hora de cierre ya haya pasado.
+        """
+        if not self.start_at:
+            return False
+        with timezone.override(timezone=self.zone()):
+            return timezone.localtime(value=self.start_at).date() < timezone.localdate()
+
+    @property
+    def show_meeting_link(self) -> bool:
+        """El enlace para entrar se ve antes del evento y el mismo día."""
+        return bool(self.meeting_link) and not self.is_past
+
+    @property
+    def show_recording(self) -> bool:
+        """La grabación se ve solo cuando el día del evento ya pasó."""
+        return bool(self.youtube_url) and self.is_past
+
+    @property
+    def show_notes(self) -> bool:
+        """El resumen se ve cuando ya pasó el día y hay algo escrito."""
+        return self.is_past and bool(self.plain_text(source=str(self.notes or '')))
+
+    @property
+    def youtube_id(self) -> str:
+        """El id del video, si el enlace es de YouTube. Si no, queda vacío."""
+        raw = (self.youtube_url or '').strip()
+        if not raw:
+            return ''
+        host = urlparse(raw).netloc.lower().removeprefix('www.').removeprefix('m.')
+        if host not in YOUTUBE_HOSTS:
+            return ''
+        found = YOUTUBE_ID.search(raw)
+        if found is None:
+            return ''
+        return found.group(1)
+
+    @property
+    def date_badge(self) -> str:
+        """Fecha corta para la tarjeta, en la zona del evento."""
+        if not self.start_at:
+            return ''
+        with timezone.override(timezone=self.zone()):
+            return date_format(value=self.start_at, format='j M')
+
+    @property
+    def starts_iso(self) -> str:
+        """Inicio en ISO 8601, con la zona, para la etiqueta time y el JSON-LD."""
+        if not self.start_at:
+            return ''
+        return self.start_at.isoformat()
+
+    @property
+    def cover_alt(self) -> str:
+        """Texto de la foto. Si la imagen no tiene título, usa el del evento."""
+        if self.featured_image_id and self.featured_image and self.featured_image.title:
+            return self.featured_image.title
+        return self.title
+
+    def plain_text(self, *, source: str, limit: int = 200) -> str:
+        """Saca el texto de un HTML y lo deja en una sola línea, cortado si hace falta."""
+        text = ' '.join(unescape(strip_tags(source)).split())
+        if len(text) <= limit:
+            return text
+        shortened = text[:limit].rsplit(' ', 1)[0]
+        return shortened or text[:limit]
+
+    def summary_text(self) -> str:
+        """Descripción para buscadores: la editorial, el intro, el resumen o la fecha."""
+        if self.search_description:
+            return self.search_description
+        intro = self.plain_text(source=str(self.description or ''))
+        if intro:
+            return intro
+        notes = self.plain_text(source=str(self.notes or ''))
+        if notes:
+            return notes
+        if self.start_at:
+            return self.schedule_label()
+        return self.title
+
+    def attendance_mode(self) -> str:
+        """En línea, presencial o mixto, según haya enlace de reunión y lugar."""
+        online = bool(self.meeting_link)
+        place = bool(self.location)
+        if online and place:
+            return 'https://schema.org/MixedEventAttendanceMode'
+        if online:
+            return 'https://schema.org/OnlineEventAttendanceMode'
+        return 'https://schema.org/OfflineEventAttendanceMode'
+
+    def schema_location(self) -> dict | list[dict] | None:
+        """Lugar, sala virtual, o los dos, para el JSON-LD."""
+        places: list[dict] = []
+        if self.location:
+            places.append({'@type': 'Place', 'name': self.location})
+        if self.meeting_link:
+            places.append({'@type': 'VirtualLocation', 'url': self.meeting_link})
+        if not places:
+            return None
+        if len(places) == 1:
+            return places[0]
+        return places
+
+    def event_schema(self, *, url: str, description: str, image: str) -> dict:
+        """Arma el Event de schema.org. Quien lo publica lo serializa con json.dumps."""
+        data = {
+            '@context': 'https://schema.org',
+            '@type': 'Event',
+            'name': self.title,
+            'description': description,
+            'startDate': self.starts_iso,
+            'endDate': self.end_at.isoformat() if self.end_at else '',
+            'eventStatus': 'https://schema.org/EventScheduled',
+            'eventAttendanceMode': self.attendance_mode(),
+            'url': url,
+            'organizer': {'@type': 'Organization', 'name': 'Python Venezuela'},
+        }
+        location = self.schema_location()
+        if location is not None:
+            data['location'] = location
+        if image:
+            data['image'] = image
+        return data
+
 
 class EventIndexPageModel(ShownInMenusMixin, PublicPageMixIn, Page):
     """Lista los eventos que vienen y los que ya pasaron, y apunta al calendario iCal."""
@@ -351,13 +560,21 @@ class EventIndexPageModel(ShownInMenusMixin, PublicPageMixIn, Page):
         """Devuelve los eventos públicos y en vivo publicados bajo esta página."""
         return PrivacyLedger.only_public(EventPageModel.objects.child_of(other=self).live())
 
-    def upcoming_events(self) -> QuerySet[EventPageModel]:
-        """Devuelve los eventos que no han cerrado, el más próximo primero."""
-        return self.child_events().filter(end_at__gte=timezone.now()).order_by('start_at')
+    def with_covers(self, events: QuerySet[EventPageModel]) -> list[EventPageModel]:
+        """Materializa la lista y carga las fotos de una vez."""
+        rows = list(events)
+        attach_event_covers(events=rows)
+        return rows
 
-    def past_events(self) -> QuerySet[EventPageModel]:
+    def upcoming_events(self) -> list[EventPageModel]:
+        """Devuelve los eventos que no han cerrado, el más próximo primero."""
+        coming = self.child_events().filter(end_at__gte=timezone.now()).order_by('start_at')
+        return self.with_covers(events=coming)
+
+    def past_events(self) -> list[EventPageModel]:
         """Devuelve los eventos que ya cerraron, el más reciente primero."""
-        return self.child_events().filter(end_at__lt=timezone.now()).order_by('-start_at')
+        finished = self.child_events().filter(end_at__lt=timezone.now()).order_by('-start_at')
+        return self.with_covers(events=finished)
 
 
 class OrganizersPageModel(PublicPageMixIn, Page):

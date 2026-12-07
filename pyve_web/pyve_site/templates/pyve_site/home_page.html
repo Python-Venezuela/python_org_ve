@@ -1,6 +1,17 @@
 {% extends "skeleton.html" %}
+{% load navigation_tags %}
 
 {% block content %}
     {# The public home is the convocatoria in home_fallback.html. A stream saved in Wagtail must not replace it. #}
     {% include "pyve_site/includes/home_fallback.html" %}
+{% endblock %}
+
+{% block extra_js %}
+    {# El servidor no ve el #lista de la URL. Quien llegó con esa ancla pasa a la página de la lista. #}
+    {% join_list_href as join_url %}
+    <script>
+        if (location.hash === '#lista') {
+            location.replace('{{ join_url|escapejs }}');
+        }
+    </script>
 {% endblock %}

@@ -1,0 +1,16 @@
+{% extends "skeleton.html" %}
+
+{% block content %}
+<section class="band">
+    <div class="mx-auto w-full max-w-3xl px-5">
+        <span class="flag-rule" aria-hidden="true"></span>
+        <h1 class="page-title">{{ page.public_headline }}</h1>
+        <div class="home-copy">
+            <p>{{ page.public_intro }}</p>
+        </div>
+        <div class="signup-card bg-surface border border-divider mt-8">
+            {% include "pyve_site/includes/signup_form.html" with embedded="yes" %}
+        </div>
+    </div>
+</section>
+{% endblock %}
