@@ -25,6 +25,20 @@
     </div>
 </section>
 
+{% if past_events %}
+    <section class="band band-follow" id="eventos-pasados" data-aos="fade-up">
+        <div class="mx-auto w-full max-w-3xl px-5">
+            {% trans "Eventos pasados" as past_title %}
+            {% include "components/section_header.html" with title=past_title %}
+            <div class="mt-6 grid gap-4">
+                {% for event in past_events %}
+                    {% include "pyve_site/includes/event_card.html" with event=event %}
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+{% endif %}
+
 <section class="band band-follow" id="como-sumarte" data-aos="fade-up">
     <div class="mx-auto w-full max-w-6xl px-5">
         {% trans "Cómo sumarte" as join_title %}

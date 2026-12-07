@@ -408,7 +408,7 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
 
 
 class HomeUpcomingEventTests(PublicSiteMixIn, TestCase):
-    """«Qué está pasando» lista los eventos publicados de hoy en adelante."""
+    """«Qué está pasando» lista los publicados de hoy en adelante, y debajo los que ya empezaron."""
 
     FALLBACK = 'No vamos a adelantar una junta, un calendario ni un congreso que todavía no existen.'
 
@@ -500,8 +500,14 @@ class HomeUpcomingEventTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='Qué está pasando')
         self.assertContains(response=response, text=self.FALLBACK)
         self.assertContains(response=response, text='Python Venezuela existió durante años')
-        self.assertNotContains(response=response, text='Evento de ayer')
         self.assertNotContains(response=response, text='Evento en borrador')
+        html = response.content.decode()
+        upcoming = html.split('id="que-esta-pasando"', maxsplit=1)[1].split('<section', maxsplit=1)[0]
+        past = html.split('id="eventos-pasados"', maxsplit=1)[1].split('<section', maxsplit=1)[0]
+        self.assertIn(self.FALLBACK, upcoming)
+        self.assertNotIn('Evento de ayer', upcoming)
+        self.assertIn('Eventos pasados', past)
+        self.assertIn('Evento de ayer', past)
 
     def test_static_copy_shows_when_there_are_no_events(self) -> None:
         """La portada sin eventos sigue con el texto de la convocatoria."""
@@ -509,8 +515,10 @@ class HomeUpcomingEventTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='id="que-esta-pasando"')
         self.assertContains(response=response, text=self.FALLBACK)
         self.assertNotContains(response=response, text='class="event-card')
+        self.assertNotContains(response=response, text='Eventos pasados')
         panel_fields = [panel.field_name for panel in PyVEHomePageModel.content_panels if hasattr(panel, 'field_name')]
         self.assertIn('upcoming_event_count', panel_fields)
+        self.assertIn('past_event_count', panel_fields)
         self.assertNotIn('body', panel_fields)
 
     def test_a_private_event_does_not_replace_the_copy(self) -> None:
@@ -589,6 +597,101 @@ class HomeUpcomingEventTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='Evento 2')
         self.assertLess(len(three), 16)
         self.assertEqual(len(one), len(three))
+
+    def test_past_events_show_newest_first_and_stay_capped(self) -> None:
+        """Los que ya empezaron salen del más reciente al más viejo, hasta el tope."""
+        today = self.start_of_today()
+        self.make_event(title='Hace cinco', slug='hace-cinco', start=today - timedelta(days=10))
+        self.make_event(title='Hace cuatro', slug='hace-cuatro', start=today - timedelta(days=8))
+        self.make_event(title='Hace tres', slug='hace-tres', start=today - timedelta(days=6))
+        self.make_event(title='Hace dos', slug='hace-dos', start=today - timedelta(days=4))
+        self.make_event(title='Hace uno', slug='hace-uno', start=today - timedelta(days=1))
+        self.make_event(title='El que viene', slug='el-que-viene', start=today + timedelta(days=1))
+        self.make_event(title='Borrador viejo', slug='borrador-viejo', start=today - timedelta(days=3), live=False)
+        private = self.make_event(title='Privado viejo', slug='privado-viejo', start=today - timedelta(hours=5))
+        PageViewRestriction.objects.create(page=private, restriction_type='login')
+
+        response = self.client.get(path='/')
+        html = response.content.decode()
+        past = html.split('id="eventos-pasados"', maxsplit=1)[1].split('<section', maxsplit=1)[0]
+        upcoming = html.split('id="que-esta-pasando"', maxsplit=1)[1].split('<section', maxsplit=1)[0]
+        self.assertLess(past.index('Hace uno'), past.index('Hace dos'))
+        self.assertLess(past.index('Hace dos'), past.index('Hace tres'))
+        self.assertLess(past.index('Hace tres'), past.index('Hace cuatro'))
+        for absent in ('Hace cinco', 'El que viene', 'Borrador viejo', 'Privado viejo'):
+            self.assertNotIn(absent, past)
+        self.assertIn('El que viene', upcoming)
+        self.assertNotIn('Hace uno', upcoming)
+        self.assertIn('href="/eventos/hace-uno/"', past)
+        self.assertLess(html.index('id="que-esta-pasando"'), html.index('id="eventos-pasados"'))
+
+    def test_past_section_stays_hidden_without_past_events(self) -> None:
+        """Sin eventos anteriores, no queda ni el título de esa sección."""
+        today = self.start_of_today()
+        self.make_event(title='El que viene', slug='el-que-viene', start=today + timedelta(days=2))
+        response = self.client.get(path='/')
+        self.assertContains(response=response, text='El que viene')
+        self.assertNotContains(response=response, text='id="eventos-pasados"')
+        self.assertNotContains(response=response, text='Eventos pasados')
+
+    def test_zero_past_count_hides_the_section(self) -> None:
+        """Cero en el admin esconde los pasados aunque existan."""
+        today = self.start_of_today()
+        self.make_event(title='Hace uno', slug='hace-uno', start=today - timedelta(days=1))
+        self.home.past_event_count = 0
+        self.home.save()
+        response = self.client.get(path='/')
+        self.assertContains(response=response, text=self.FALLBACK)
+        self.assertNotContains(response=response, text='id="eventos-pasados"')
+        self.assertNotContains(response=response, text='Hace uno')
+
+    def test_each_language_lists_its_own_past_events(self) -> None:
+        """Un evento pasado en español no sale en la portada en inglés, y al revés."""
+        english = Locale.objects.create(language_code='en')
+        english_home = self.home.copy_for_translation(locale=english)
+        english_home.live = True
+        english_home.save()
+        english_index = self.index.copy_for_translation(locale=english)
+        english_index.live = True
+        english_index.save()
+
+        today = self.start_of_today()
+        shared = self.make_event(title='PyDay viejo', slug='pyday-viejo', start=today - timedelta(days=3))
+        translated = shared.copy_for_translation(locale=english).specific
+        translated.title = 'Old PyDay'
+        translated.description = '<p>Old PyDay</p>'
+        translated.save_revision().publish()
+
+        spanish = self.client.get(path='/')
+        self.assertContains(response=spanish, text='PyDay viejo')
+        self.assertNotContains(response=spanish, text='Old PyDay')
+        english_page = self.client.get(path='/en/')
+        self.assertContains(response=english_page, text='Old PyDay')
+        self.assertContains(response=english_page, text='Past events')
+        self.assertNotContains(response=english_page, text='PyDay viejo')
+
+    def test_past_events_do_not_add_a_query_per_card(self) -> None:
+        """Una ficha pasada y cuatro cuestan las mismas consultas, y la portada sigue bajo 16."""
+        today = self.start_of_today()
+        self.make_event(title='Pasado 0', slug='pasado-0', start=today - timedelta(days=1))
+        self.client.get(path='/')
+        PrivacyLedger.forget()
+        with CaptureQueriesContext(connection) as one:
+            self.client.get(path='/')
+        for number in range(1, 4):
+            self.make_event(
+                title=f'Pasado {number}',
+                slug=f'pasado-{number}',
+                start=today - timedelta(days=number + 1),
+            )
+        PrivacyLedger.forget()
+        with CaptureQueriesContext(connection) as four:
+            response = self.client.get(path='/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response=response, text='Pasado 0')
+        self.assertContains(response=response, text='Pasado 3')
+        self.assertLess(len(four), 16)
+        self.assertEqual(len(one), len(four))
 
 
 class BlogDesignTests(PublicSiteMixIn, TestCase):

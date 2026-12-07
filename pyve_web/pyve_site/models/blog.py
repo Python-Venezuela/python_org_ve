@@ -1,6 +1,6 @@
 """Portada y blog del sitio público.
 
-La portada muestra los eventos que vienen y una lista corta de posts destacados.
+La portada muestra los eventos que vienen, los que ya pasaron y una lista corta de posts destacados.
 El índice del blog guarda los posts, y cada post tiene extracto, fecha y cuerpo.
 Las páginas que invitan a sumarse comparten el mismo formulario.
 
@@ -12,6 +12,7 @@ from datetime import datetime, time
 
 from django.contrib.auth import get_user_model
 from django.db import models
+from django.db.models import QuerySet
 from django.http import HttpRequest
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -118,6 +119,7 @@ class PyVEHomePageModel(PublicPageMixIn, CommunitySignupMixIn, Page):
 
     «Qué está pasando» lista los eventos publicados de hoy en adelante.
     Si no hay ninguno, se queda el texto fijo de la plantilla.
+    Debajo, si hubo eventos, salen los que ya empezaron.
 
     El campo body se queda porque las migraciones ya lo crearon. La plantilla
     no lo pinta, y tampoco está en el editor: un cuerpo viejo no puede
@@ -130,10 +132,18 @@ class PyVEHomePageModel(PublicPageMixIn, CommunitySignupMixIn, Page):
     featured_posts = models.PositiveIntegerField(default=3)
     upcoming_event_count = models.PositiveIntegerField(
         default=3,
-        verbose_name=gettext_lazy('Cuántos eventos mostrar'),
+        verbose_name=gettext_lazy('Cuántos próximos mostrar'),
         help_text=gettext_lazy(
             'En «Qué está pasando» salen los eventos publicados de hoy en adelante, '
             'el más próximo primero. Si no hay ninguno, se queda el texto fijo.'
+        ),
+    )
+    past_event_count = models.PositiveIntegerField(
+        default=4,
+        verbose_name=gettext_lazy('Cuántos pasados mostrar'),
+        help_text=gettext_lazy(
+            'Debajo salen los eventos publicados que ya empezaron, el más reciente primero. '
+            'Cero esconde esa sección.'
         ),
     )
     body = StreamField(
@@ -145,6 +155,7 @@ class PyVEHomePageModel(PublicPageMixIn, CommunitySignupMixIn, Page):
     content_panels = Page.content_panels + [
         FieldPanel('featured_posts'),
         FieldPanel('upcoming_event_count'),
+        FieldPanel('past_event_count'),
     ]
 
     def get_blog_page(self) -> 'PyVEBlogPageModel | None':
@@ -171,6 +182,15 @@ class PyVEHomePageModel(PublicPageMixIn, CommunitySignupMixIn, Page):
         attach_image_renditions(posts=posts, spec='fill-800x450')
         return posts
 
+    def start_of_today(self) -> datetime:
+        """Medianoche de hoy, en la zona del sitio. Desde ahí un evento ya es pasado."""
+        midnight = datetime.combine(timezone.localdate(), time.min)
+        return timezone.make_aware(value=midnight)
+
+    def public_events(self) -> QuerySet[EventPageModel]:
+        """Eventos publicados y públicos, en el idioma de esta portada."""
+        return PrivacyLedger.only_public(EventPageModel.objects.live().filter(locale_id=self.locale_id))
+
     def get_upcoming_events(self) -> list[EventPageModel]:
         """Eventos públicos de este idioma que empiezan hoy o después.
 
@@ -181,20 +201,28 @@ class PyVEHomePageModel(PublicPageMixIn, CommunitySignupMixIn, Page):
         limit = self.upcoming_event_count
         if limit < 1:
             return []
-        midnight = datetime.combine(timezone.localdate(), time.min)
-        start_of_today = timezone.make_aware(value=midnight)
-        events = (
-            EventPageModel.objects.live()
-            .filter(locale_id=self.locale_id, start_at__gte=start_of_today)
-            .order_by('start_at', 'id')
-        )
-        return list(PrivacyLedger.only_public(events)[:limit])
+        events = self.public_events().filter(start_at__gte=self.start_of_today()).order_by('start_at', 'id')
+        return list(events[:limit])
+
+    def get_past_events(self) -> list[EventPageModel]:
+        """Eventos públicos de este idioma que empezaron antes de hoy.
+
+        Van del más reciente al más viejo, hasta el número que se editó
+        en la portada. Un borrador, uno privado o uno de hoy en adelante no entra.
+        Si la lista queda vacía, la plantilla no pinta la sección.
+        """
+        limit = self.past_event_count
+        if limit < 1:
+            return []
+        events = self.public_events().filter(start_at__lt=self.start_of_today()).order_by('-start_at', '-id')
+        return list(events[:limit])
 
     def get_context(self, request: HttpRequest, *args: object, **kwargs: object) -> dict[str, object]:
-        """Suma los eventos que vienen y los posts destacados, encima del formulario."""
+        """Suma los eventos que vienen, los que ya pasaron y los posts destacados."""
         context = super().get_context(request, *args, **kwargs)
         context['featured_posts'] = self.get_featured_posts()
         context['upcoming_events'] = self.get_upcoming_events()
+        context['past_events'] = self.get_past_events()
         return context
 
     class Meta:
