@@ -1,17 +1,25 @@
 """Pruebas de render del sistema visual y de los bloques de la portada."""
 
 import json
-from datetime import date
+from datetime import date, datetime, time, timedelta
 
 from django.conf import settings
 from django.db import connection
 from django.template.loader import render_to_string
 from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
-from wagtail.models import Page, Site
+from django.utils import timezone
+from wagtail.models import Locale, Page, PageViewRestriction, Site
 
 from pyve_web.pyve_site.core.privacy import PrivacyLedger
-from pyve_web.pyve_site.models import AboutPageModel, PyVEBlogPageModel, PyVEBlogPostPageModel, PyVEHomePageModel
+from pyve_web.pyve_site.models import (
+    AboutPageModel,
+    EventIndexPageModel,
+    EventPageModel,
+    PyVEBlogPageModel,
+    PyVEBlogPostPageModel,
+    PyVEHomePageModel,
+)
 
 
 class PublicSiteMixIn:
@@ -397,6 +405,190 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertNotIn('export ', script)
         self.assertNotIn('cdn.jsdelivr.net', script)
         self.assertNotIn('unpkg.com', script)
+
+
+class HomeUpcomingEventTests(PublicSiteMixIn, TestCase):
+    """«Qué está pasando» lista los eventos publicados de hoy en adelante."""
+
+    FALLBACK = 'No vamos a adelantar una junta, un calendario ni un congreso que todavía no existen.'
+
+    def setUp(self) -> None:
+        """Publica la portada y el índice donde viven los eventos."""
+        self.home = self.make_home()
+        self.index = self.home.add_child(instance=EventIndexPageModel(title='Eventos', slug='eventos'))
+
+    def make_event(
+        self,
+        *,
+        title: str,
+        slug: str,
+        start: datetime,
+        end: datetime | None = None,
+        live: bool = True,
+        location: str = 'Caracas',
+    ) -> EventPageModel:
+        """Crea un evento bajo el índice. Si live es falso, se queda en borrador."""
+        event = EventPageModel(
+            title=title,
+            slug=slug,
+            start_at=start,
+            end_at=end or (start + timedelta(hours=2)),
+            timezone_name=EventPageModel.DEFAULT_TIMEZONE,
+            location=location,
+            description=f'<p>{title}</p>',
+            live=live,
+        )
+        self.index.add_child(instance=event)
+        if live:
+            event.save_revision().publish()
+        return event
+
+    def start_of_today(self) -> datetime:
+        """Medianoche de hoy, en la zona del sitio, igual que la portada."""
+        midnight = datetime.combine(timezone.localdate(), time.min)
+        return timezone.make_aware(value=midnight)
+
+    def test_upcoming_events_show_soonest_first(self) -> None:
+        """Los publicados de hoy en adelante salen, el más próximo primero, hasta el tope."""
+        today = self.start_of_today()
+        self.make_event(title='Evento de ayer', slug='evento-de-ayer', start=today - timedelta(hours=3))
+        self.make_event(
+            title='Sigue abierto desde ayer',
+            slug='sigue-abierto',
+            start=today - timedelta(days=1),
+            end=today + timedelta(days=2),
+        )
+        self.make_event(
+            title='Evento en borrador',
+            slug='evento-en-borrador',
+            start=today + timedelta(days=1),
+            live=False,
+        )
+        self.make_event(title='Evento de pasado mañana', slug='pasado-manana', start=today + timedelta(days=2))
+        self.make_event(title='Evento de hoy', slug='evento-de-hoy', start=today, location='Sala de Caracas')
+        self.make_event(title='Evento de mañana', slug='evento-de-manana', start=today + timedelta(days=1))
+        self.make_event(title='Evento que no cabe', slug='no-cabe', start=today + timedelta(days=9))
+
+        response = self.client.get(path='/')
+        html = response.content.decode()
+        section = html.split('id="que-esta-pasando"', maxsplit=1)[1].split('<section', maxsplit=1)[0]
+        self.assertEqual(response.status_code, 200)
+        self.assertLess(section.index('Evento de hoy'), section.index('Evento de mañana'))
+        self.assertLess(section.index('Evento de mañana'), section.index('Evento de pasado mañana'))
+        self.assertIn('Sala de Caracas', section)
+        self.assertIn('href="/eventos/evento-de-hoy/"', section)
+        self.assertIn('Ver detalle', section)
+        self.assertIn('America/Caracas', section)
+        for absent in ('Evento de ayer', 'Sigue abierto desde ayer', 'Evento en borrador', 'Evento que no cabe'):
+            self.assertNotIn(absent, section)
+        self.assertNotIn(self.FALLBACK, section)
+        self.assertContains(response=response, text='<h1 class="hero-title">Python Venezuela</h1>')
+        self.assertContains(response=response, text='Únete en WhatsApp')
+        self.assertContains(response=response, text='Cómo sumarte')
+
+    def test_past_and_draft_events_leave_the_static_copy(self) -> None:
+        """Sin un evento de hoy en adelante y publicado, se queda el texto fijo."""
+        today = self.start_of_today()
+        self.make_event(title='Evento de ayer', slug='evento-de-ayer', start=today - timedelta(days=2))
+        self.make_event(
+            title='Evento en borrador',
+            slug='evento-en-borrador',
+            start=today + timedelta(days=3),
+            live=False,
+        )
+        response = self.client.get(path='/')
+        self.assertContains(response=response, text='Qué está pasando')
+        self.assertContains(response=response, text=self.FALLBACK)
+        self.assertContains(response=response, text='Python Venezuela existió durante años')
+        self.assertNotContains(response=response, text='Evento de ayer')
+        self.assertNotContains(response=response, text='Evento en borrador')
+
+    def test_static_copy_shows_when_there_are_no_events(self) -> None:
+        """La portada sin eventos sigue con el texto de la convocatoria."""
+        response = self.client.get(path='/')
+        self.assertContains(response=response, text='id="que-esta-pasando"')
+        self.assertContains(response=response, text=self.FALLBACK)
+        self.assertNotContains(response=response, text='class="event-card')
+        panel_fields = [panel.field_name for panel in PyVEHomePageModel.content_panels if hasattr(panel, 'field_name')]
+        self.assertIn('upcoming_event_count', panel_fields)
+        self.assertNotIn('body', panel_fields)
+
+    def test_a_private_event_does_not_replace_the_copy(self) -> None:
+        """Un evento con clave no es público, así que no sale en la portada."""
+        today = self.start_of_today()
+        private = self.make_event(title='Evento privado', slug='evento-privado', start=today + timedelta(days=1))
+        PageViewRestriction.objects.create(page=private, restriction_type='login')
+        response = self.client.get(path='/')
+        self.assertContains(response=response, text=self.FALLBACK)
+        self.assertNotContains(response=response, text='Evento privado')
+
+    def test_the_count_on_the_home_page_is_the_limit(self) -> None:
+        """El número que se edita en Wagtail es el tope. Cero deja el texto fijo."""
+        today = self.start_of_today()
+        self.make_event(title='El primero', slug='el-primero', start=today)
+        self.make_event(title='El segundo', slug='el-segundo', start=today + timedelta(days=1))
+        self.home.upcoming_event_count = 1
+        self.home.save()
+
+        one = self.client.get(path='/')
+        self.assertContains(response=one, text='El primero')
+        self.assertNotContains(response=one, text='El segundo')
+
+        self.home.upcoming_event_count = 0
+        self.home.save()
+        none = self.client.get(path='/')
+        self.assertContains(response=none, text=self.FALLBACK)
+        self.assertNotContains(response=none, text='El primero')
+
+    def test_each_language_lists_its_own_events(self) -> None:
+        """La portada en español y la de inglés no se mezclan los eventos."""
+        english = Locale.objects.create(language_code='en')
+        english_home = self.home.copy_for_translation(locale=english)
+        english_home.live = True
+        english_home.save()
+        english_index = self.index.copy_for_translation(locale=english)
+        english_index.live = True
+        english_index.save()
+
+        today = self.start_of_today()
+        shared = self.make_event(title='Taller en Caracas', slug='taller-en-caracas', start=today + timedelta(days=2))
+        self.make_event(title='Solo en español', slug='solo-en-espanol', start=today + timedelta(days=4))
+        translated = shared.copy_for_translation(locale=english).specific
+        translated.title = 'Workshop in Caracas'
+        translated.description = '<p>Workshop in Caracas</p>'
+        translated.save_revision().publish()
+
+        spanish = self.client.get(path='/')
+        self.assertContains(response=spanish, text='Taller en Caracas')
+        self.assertContains(response=spanish, text='Solo en español')
+        self.assertNotContains(response=spanish, text='Workshop in Caracas')
+        self.assertNotContains(response=spanish, text=self.FALLBACK)
+
+        english_page = self.client.get(path='/en/')
+        self.assertContains(response=english_page, text='Workshop in Caracas')
+        self.assertContains(response=english_page, text='href="/en/eventos/taller-en-caracas/"')
+        self.assertNotContains(response=english_page, text='Taller en Caracas')
+        self.assertNotContains(response=english_page, text='Solo en español')
+        self.assertNotContains(response=english_page, text='Python Venezuela existed for years')
+
+    def test_query_count_stays_under_the_limit_and_does_not_grow_per_event(self) -> None:
+        """Una tarjeta y tres tarjetas cuestan las mismas consultas, y siguen siendo menos de 16."""
+        today = self.start_of_today()
+        self.make_event(title='Evento 0', slug='evento-0', start=today)
+        self.client.get(path='/')
+        PrivacyLedger.forget()
+        with CaptureQueriesContext(connection) as one:
+            self.client.get(path='/')
+        self.make_event(title='Evento 1', slug='evento-1', start=today + timedelta(days=1))
+        self.make_event(title='Evento 2', slug='evento-2', start=today + timedelta(days=2))
+        PrivacyLedger.forget()
+        with CaptureQueriesContext(connection) as three:
+            response = self.client.get(path='/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response=response, text='Evento 0')
+        self.assertContains(response=response, text='Evento 2')
+        self.assertLess(len(three), 16)
+        self.assertEqual(len(one), len(three))
 
 
 class BlogDesignTests(PublicSiteMixIn, TestCase):
