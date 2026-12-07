@@ -961,7 +961,8 @@ html.js .nav-panel.is-open {
 }
 
 .event-intro,
-.event-notes .rich-text {
+.event-notes .rich-text,
+.event-talks .rich-text {
   font-size: 1.12rem;
   line-height: 1.7;
 }
@@ -1011,9 +1012,8 @@ html.js .nav-panel.is-open {
   background: rgb(var(--surface));
 }
 
-.event-talks p {
-  margin: 0.35rem 0 0;
-  color: rgb(var(--muted));
+.event-talks .rich-text {
+  margin-top: 0.35rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
