@@ -1,13 +1,33 @@
-{% load i18n %}
+{% load i18n wagtailimages_tags %}
 <article class="event-card bg-surface border border-divider">
-    {% if when %}<p class="event-when">{{ when }}</p>{% endif %}
-    <h3>{{ title }}</h3>
-    {% if where %}<p>{{ where }}</p>{% endif %}
-    {% if summary %}<p>{{ summary }}</p>{% endif %}
-    {% if url %}
-        {% trans "Ver detalle" as default_label %}
-        <p class="mt-4">
-            {% include "components/button.html" with label=link_label|default:default_label url=url variant="secondary" %}
-        </p>
-    {% endif %}
+    <div class="event-cover">
+        {% if image %}
+            {% srcset_image image fill-{640x360,960x540} sizes="(min-width: 48rem) 36rem, 100vw" class="event-cover-photo" alt=image_alt loading="lazy" decoding="async" %}
+        {% else %}
+            <div class="event-cover-empty" aria-hidden="true"></div>
+        {% endif %}
+        {% if badge or when %}
+            <time class="event-badge" datetime="{{ starts_at }}">{{ badge|default:when }}</time>
+        {% endif %}
+    </div>
+    <div class="event-card-body">
+        {% if when %}<p class="event-when">{{ when }}</p>{% endif %}
+        <h3>{% if url %}<a href="{{ url }}">{{ title }}</a>{% else %}{{ title }}{% endif %}</h3>
+        {% if where %}<p>{{ where }}</p>{% endif %}
+        {% if summary %}<p>{{ summary }}</p>{% endif %}
+        <div class="event-card-actions">
+            {% if show_meeting and meeting_url %}
+                {% trans "Unirse a la reunión" as join_label %}
+                {% include "components/button.html" with label=join_label url=meeting_url new_tab="yes" %}
+            {% endif %}
+            {% if show_recording and recording_url %}
+                {% trans "Ver la grabación" as watch_label %}
+                {% include "components/button.html" with label=watch_label url=recording_url new_tab="yes" %}
+            {% endif %}
+            {% if url %}
+                {% trans "Ver detalle" as default_label %}
+                {% include "components/button.html" with label=link_label|default:default_label url=url variant="secondary" %}
+            {% endif %}
+        </div>
+    </div>
 </article>
