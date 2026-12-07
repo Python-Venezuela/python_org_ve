@@ -197,7 +197,7 @@ def run_release() -> None:
     GitHub Actions corre esto antes de fly deploy, con los secretos del
     entorno development o production. La imagen no los trae, y Fly no
     lanza una máquina de release para hacerlo. La bandera acepta true,
-    1 o yes, da igual las mayúsculas. Un push la manda en false.
+    1 o yes, da igual las mayúsculas. El workflow la manda en true.
     """
     logging.basicConfig(level=logging.INFO)
     Release.run()

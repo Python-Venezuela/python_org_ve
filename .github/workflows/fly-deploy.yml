@@ -4,8 +4,7 @@
 # El job Plan lee ese mapa. Deploy abre ese environment y solo corre si la rama está ahí.
 # Una corrida a mano usa la rama desde la que se disparó.
 # Otra rama deja el job Deploy en skipped. No abre entorno ni toca Fly.
-# collectstatic corre en el release solo si collect_static viene marcado.
-# En un push esa bandera queda en false.
+# collectstatic corre en el release. CICD_COLLECT_STATIC queda en true.
 # Cada entorno trae sus secretos y variables, incluidos los CICD_.
 # No hace commits ni cambia autores. No hay script de bash.
 
@@ -14,12 +13,6 @@ name: Deploy Fly
 on:
   push:
   workflow_dispatch:
-    inputs:
-      collect_static:
-        description: Correr collectstatic en el release
-        type: boolean
-        required: false
-        default: false
 
 permissions:
   contents: read
@@ -94,7 +87,7 @@ jobs:
 
       - name: Migrate and collect static
         env:
-          CICD_COLLECT_STATIC: ${{ inputs.collect_static || 'false' }}
+          CICD_COLLECT_STATIC: 'true'
         run: uv run run_release
 
       - name: Install flyctl
