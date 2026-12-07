@@ -587,12 +587,15 @@ html.js .nav-panel.is-open {
   width: 100%;
 }
 
-/* El grande es WhatsApp, la comunidad principal. El chico es Telegram, la comunidad original. */
+/* El grande es WhatsApp, la comunidad principal. El chico es Telegram, la comunidad original.
+   El alto queda automático: si se fija, la leyenda se monta sobre el texto del botón. */
 .btn-lg {
+  height: auto;
   min-height: 3.4rem;
   padding: 0.75rem 1.45rem;
   font-size: 1.15rem;
   gap: 0.55rem;
+  white-space: normal;
 }
 
 .btn-lg .icon {
@@ -601,10 +604,12 @@ html.js .nav-panel.is-open {
 }
 
 .btn-sm {
+  height: auto;
   min-height: 2.25rem;
-  padding: 0.35rem 0.85rem;
+  padding: 0.4rem 0.9rem;
   font-size: 0.92rem;
   font-weight: 500;
+  white-space: normal;
 }
 
 .btn-sm .icon {
@@ -612,19 +617,26 @@ html.js .nav-panel.is-open {
   height: 0.95rem;
 }
 
+/* Columna propia. flex: none evita que el botón, que es una fila, aplaste las dos líneas. */
 .btn-stack {
   display: flex;
+  flex: none;
   flex-direction: column;
-  align-items: flex-start;
-  line-height: 1.15;
-  text-align: start;
+  align-items: center;
+  align-self: center;
+  gap: 0.2rem;
+  height: auto;
+  line-height: 1.25;
+  white-space: normal;
+  text-align: center;
 }
 
 .btn-caption {
+  display: block;
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.06em;
-  line-height: 1.2;
+  line-height: 1.25;
   text-transform: uppercase;
   opacity: 0.82;
 }
