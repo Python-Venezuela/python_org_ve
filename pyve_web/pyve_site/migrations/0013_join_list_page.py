@@ -76,7 +76,7 @@ class JoinListSeed:
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('pyve_site', '0011_home_event_feeds'),
+        ('pyve_site', '0012_talk_summary_richtext_and_duration'),
         ('wagtailcore', '0098_apitoken'),
     ]
 

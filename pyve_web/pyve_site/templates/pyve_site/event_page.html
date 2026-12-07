@@ -84,7 +84,8 @@
                         <li>
                             <strong>{{ talk.title }}</strong>
                             {% if talk.speaker_name %}<span> — {{ talk.speaker_name }}</span>{% endif %}
-                            {% if talk.summary %}<p>{{ talk.summary }}</p>{% endif %}
+                            {% if talk.duration_label %}<span> — {{ talk.duration_label }}</span>{% endif %}
+                            {% if talk.summary %}<div class="rich-text">{{ talk.summary|richtext }}</div>{% endif %}
                         </li>
                     {% endfor %}
                 </ul>

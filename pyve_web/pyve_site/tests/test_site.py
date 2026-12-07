@@ -27,7 +27,7 @@ from pyve_web.pyve_site.models.blog import (
     JOIN_LIST_SEO_TITLE,
 )
 
-join_list_migration = import_module(name='pyve_web.pyve_site.migrations.0012_join_list_page')
+join_list_migration = import_module(name='pyve_web.pyve_site.migrations.0013_join_list_page')
 
 
 class SEOTests(TestCase):
