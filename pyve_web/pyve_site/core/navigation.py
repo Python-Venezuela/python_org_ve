@@ -12,7 +12,8 @@ from django.utils.translation import get_language
 from wagtail.models import Page, Site
 
 from pyve_web.pyve_site.core.privacy import PrivacyLedger
-from pyve_web.pyve_site.models import LegacyPageModel, PyVEBlogPageModel
+from pyve_web.pyve_site.models import JoinListPageModel, LegacyPageModel, PyVEBlogPageModel
+from pyve_web.pyve_site.models.blog import JOIN_LIST_PATH
 
 
 class NavigationLink:
@@ -36,6 +37,7 @@ class SiteMenu:
         blog_url: str,
         blog_current: bool,
         legacy_url: str,
+        join_url: str,
         community: list[NavigationLink],
     ) -> None:
         """Guarda los enlaces tal como los pintan el encabezado, el pie y la portada."""
@@ -44,6 +46,7 @@ class SiteMenu:
         self.blog_url = blog_url
         self.blog_current = blog_current
         self.legacy_url = legacy_url
+        self.join_url = join_url
         self.community = community
 
     def community_current(self) -> bool:
@@ -70,14 +73,21 @@ class SiteNavigation:
             return remembered
         home_page = cls.home_page(request=request)
         children = cls.public_children(home_page=home_page)
-        blog_page = cls.blog_among(children=children)
-        legacy_page = cls.page_of_type(children=children, model=LegacyPageModel)
+        types = ContentType.objects.get_for_models(
+            PyVEBlogPageModel,
+            LegacyPageModel,
+            JoinListPageModel,
+        )
+        blog_page = cls.page_of_type(children=children, content_type_id=types[PyVEBlogPageModel].id)
+        legacy_page = cls.page_of_type(children=children, content_type_id=types[LegacyPageModel].id)
+        join_page = cls.page_of_type(children=children, content_type_id=types[JoinListPageModel].id)
         built = SiteMenu(
             home_url=cls.page_url(page=home_page, request=request, fallback=''),
             home_current=False,
             blog_url=cls.page_url(page=blog_page, request=request, fallback='blog/'),
             blog_current=False,
             legacy_url=cls.page_url(page=legacy_page, request=request, fallback='legado/'),
+            join_url=cls.join_list_url(page=join_page, request=request),
             community=cls.community_links(children=children, blog_page=blog_page, request=request),
         )
         built.home_current = cls.is_current(request=request, url=built.home_url)
@@ -94,6 +104,7 @@ class SiteNavigation:
             blog_url=cls.conventional_path(path='blog/'),
             blog_current=False,
             legacy_url=cls.conventional_path(path='legado/'),
+            join_url=JOIN_LIST_PATH,
             community=[],
         )
 
@@ -143,16 +154,28 @@ class SiteNavigation:
     @classmethod
     def blog_among(cls, *, children: list[Page]) -> Page | None:
         """Saca el blog de las hijas que ya venían cargadas con la portada."""
-        return cls.page_of_type(children=children, model=PyVEBlogPageModel)
+        content_type_id = ContentType.objects.get_for_model(PyVEBlogPageModel).id
+        return cls.page_of_type(children=children, content_type_id=content_type_id)
 
     @staticmethod
-    def page_of_type(*, children: list[Page], model: type[Page]) -> Page | None:
+    def page_of_type(*, children: list[Page], content_type_id: int) -> Page | None:
         """Devuelve la hija de ese tipo, si ya venía en la lista de la portada."""
-        content_type_id = ContentType.objects.get_for_model(model).id
         for child in children:
             if child.content_type_id == content_type_id:
                 return child
         return None
+
+    @staticmethod
+    def join_list_url(*, page: Page | None, request: HttpRequest) -> str:
+        """La URL de la página de la lista. Si todavía no está publicada, queda /unirse/.
+
+        No lleva prefijo de idioma: la página es la de español, al lado de la portada.
+        """
+        if page is not None:
+            url = page.get_url(request=request)
+            if url:
+                return url
+        return JOIN_LIST_PATH
 
     @staticmethod
     def home_page(*, request: HttpRequest | None) -> Page | None:

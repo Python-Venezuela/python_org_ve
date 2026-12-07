@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n navigation_tags %}
 {# WhatsApp va de primero y más grande. Telegram va después, más chico y en contorno. La lista queda al lado. #}
 <div class="channel-actions flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center [&>.btn]:w-full sm:[&>.btn]:w-auto">
     {% trans "Comunidad principal" as whatsapp_caption %}
@@ -6,5 +6,6 @@
     {% trans "Comunidad original" as telegram_caption %}
     {% include "pyve_site/includes/telegram_join.html" with attention="" variant="secondary" size="sm" caption=telegram_caption %}
     {% trans "Apúntate a la lista" as list_label %}
-    {% include "components/button.html" with label=list_label url="#lista" variant="primary" icon="mail" attention=attention %}
+    {% join_list_href as join_url %}
+    {% include "components/button.html" with label=list_label url=join_url variant="primary" icon="mail" attention=attention %}
 </div>

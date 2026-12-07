@@ -3,19 +3,31 @@
 import json
 import re
 from datetime import date
+from importlib import import_module
 from importlib.metadata import PackageNotFoundError, version
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import connection
 from django.test import TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import translation
 from wagtail.images import get_image_model
 from wagtail.models import Locale, Page, PageViewRestriction, Site
 
-from pyve_web.pyve_site.models import PyVEBlogPageModel, PyVEBlogPostPageModel, PyVEHomePageModel
+from pyve_web.pyve_site.core.privacy import PrivacyLedger
+from pyve_web.pyve_site.models import JoinListPageModel, PyVEBlogPageModel, PyVEBlogPostPageModel, PyVEHomePageModel
+from pyve_web.pyve_site.models.blog import (
+    JOIN_LIST_HEADLINE,
+    JOIN_LIST_INTRO,
+    JOIN_LIST_SEARCH_DESCRIPTION,
+    JOIN_LIST_SEO_TITLE,
+)
+
+join_list_migration = import_module(name='pyve_web.pyve_site.migrations.0012_join_list_page')
 
 
 class SEOTests(TestCase):
@@ -291,3 +303,156 @@ class InternationalizationTests(TestCase):
         english_post.save()
         spanish_post = self.client.get('/blog/articulo/')
         self.assertContains(spanish_post, 'value="/en/"')
+
+
+class JoinListPageTests(TestCase):
+    """La página /unirse/ y los enlaces de la portada que llevan hasta ella."""
+
+    def setUp(self) -> None:
+        """Publica una portada y la deja como sitio por defecto."""
+        root = Page.objects.get(id=1)
+        self.home = root.add_child(instance=PyVEHomePageModel(title='Home', slug='home-page'))
+        Site.objects.all().delete()
+        Site.objects.create(hostname='localhost', root_page=self.home, is_default_site=True, port=80)
+
+    def publish_join_page(self) -> JoinListPageModel:
+        """Corre el alta de la migración y devuelve la página publicada."""
+        join_list_migration.JoinListSeed.apply(None, None)
+        return JoinListPageModel.objects.get()
+
+    def test_page_shows_the_form_the_headline_and_the_seo_head(self) -> None:
+        """/unirse/ responde 200, con el formulario, el titular y las metas de siempre."""
+        page = self.publish_join_page()
+        response = self.client.get(path='/unirse/')
+        canonical = page.get_full_url()
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response=response, text=f'<h1 class="page-title">{JOIN_LIST_HEADLINE}</h1>', html=True)
+        self.assertContains(response=response, text=JOIN_LIST_INTRO)
+        self.assertContains(response=response, text='comunidad principal')
+        self.assertContains(response=response, text='comunidad original')
+        self.assertContains(response=response, text='name="email"')
+        self.assertContains(response=response, text='name="csrfmiddlewaretoken"')
+        self.assertContains(response=response, text='action="/subscribers/new/?next=/unirse/"')
+        self.assertContains(response=response, text='value="unirse"')
+        self.assertContains(response=response, text='method="post"')
+        self.assertContains(response=response, text=f'<title>{JOIN_LIST_SEO_TITLE}</title>', html=True)
+        self.assertContains(
+            response=response,
+            text=f'<meta name="description" content="{JOIN_LIST_SEARCH_DESCRIPTION}">',
+            html=True,
+        )
+        self.assertContains(response=response, text=f'<link rel="canonical" href="{canonical}">', html=True)
+        self.assertContains(
+            response=response,
+            text=f'<meta property="og:title" content="{JOIN_LIST_SEO_TITLE}">',
+            html=True,
+        )
+        self.assertContains(
+            response=response,
+            text=f'<meta property="og:description" content="{JOIN_LIST_SEARCH_DESCRIPTION}">',
+            html=True,
+        )
+        self.assertContains(response=response, text=f'<meta property="og:url" content="{canonical}">', html=True)
+        self.assertContains(
+            response=response,
+            text=f'<meta name="twitter:title" content="{JOIN_LIST_SEO_TITLE}">',
+            html=True,
+        )
+        self.assertContains(
+            response=response,
+            text=f'<meta name="twitter:description" content="{JOIN_LIST_SEARCH_DESCRIPTION}">',
+            html=True,
+        )
+        self.assertContains(
+            response=response,
+            text='<meta name="twitter:card" content="summary_large_image">',
+            html=True,
+        )
+        lowered = response.content.decode().lower()
+        for retired in ('fundador', 'histórico', 'historico', 'archivado', 'archived'):
+            self.assertNotIn(retired, lowered)
+
+    def test_empty_fields_keep_the_defaults_and_editor_text_wins(self) -> None:
+        """Sin texto editorial salen los de siempre. Lo que escribe el editor reemplaza eso."""
+        page = self.publish_join_page()
+        page.headline = ''
+        page.intro = ''
+        page.seo_title = ''
+        page.search_description = ''
+        page.save()
+        cleared = self.client.get(path='/unirse/')
+        self.assertContains(response=cleared, text=JOIN_LIST_HEADLINE)
+        self.assertContains(response=cleared, text=JOIN_LIST_INTRO)
+        self.assertContains(response=cleared, text=f'<title>{JOIN_LIST_SEO_TITLE}</title>', html=True)
+        self.assertContains(
+            response=cleared,
+            text=f'<meta name="description" content="{JOIN_LIST_SEARCH_DESCRIPTION}">',
+            html=True,
+        )
+
+        page.headline = 'Pasa por aquí'
+        page.intro = 'Deja tu correo y te escribimos cuando haya un aviso.'
+        page.seo_title = 'Lista de avisos'
+        page.search_description = 'Avisos de Python Venezuela por correo.'
+        page.save()
+        edited = self.client.get(path='/unirse/')
+        self.assertContains(response=edited, text='<h1 class="page-title">Pasa por aquí</h1>', html=True)
+        self.assertContains(response=edited, text='Deja tu correo y te escribimos cuando haya un aviso.')
+        self.assertContains(response=edited, text='<title>Lista de avisos</title>', html=True)
+        self.assertContains(
+            response=edited,
+            text='<meta name="description" content="Avisos de Python Venezuela por correo.">',
+            html=True,
+        )
+
+    def test_home_links_to_the_page_and_old_hash_is_sent_there(self) -> None:
+        """La portada enlaza la página, y el ancla vieja #lista redirige en el navegador."""
+        page = self.publish_join_page()
+        response = self.client.get(path='/')
+        html = response.content.decode()
+        happening = html.split('id="que-esta-pasando"', maxsplit=1)[1].split('<section', maxsplit=1)[0]
+        self.assertIn(f'href="{page.url}"', happening)
+        self.assertIn(f'href="{page.url}"', html.split('<footer', maxsplit=1)[1])
+        self.assertNotIn('href="#lista"', html)
+        self.assertIn("location.hash === '#lista'", html)
+        self.assertIn(f"location.replace('{page.url}')", html)
+        self.assertContains(response=response, text='name="email"')
+        self.assertContains(response=response, text='value="home-page"')
+
+        english = self.client.get(path='/en/')
+        self.assertContains(response=english, text=f'href="{page.url}"')
+        self.assertContains(response=english, text='Sign up for the list')
+        self.assertNotContains(response=english, text='href="/en/unirse/"')
+
+        page.slug = 'avisos'
+        page.save()
+        renamed = self.client.get(path='/')
+        self.assertContains(response=renamed, text='href="/avisos/"')
+        self.assertContains(response=renamed, text="location.replace('/avisos/')")
+        self.assertNotContains(response=renamed, text='href="/unirse/"')
+
+    def test_migration_creates_the_page_once(self) -> None:
+        """Correr el alta dos veces deja una sola página, publicada bajo la portada."""
+        self.assertEqual(JoinListPageModel.objects.count(), 0)
+        join_list_migration.JoinListSeed.apply(None, None)
+        page = JoinListPageModel.objects.get()
+        page.title = 'Avisos editados'
+        page.save()
+        join_list_migration.JoinListSeed.apply(None, None)
+        self.assertEqual(JoinListPageModel.objects.count(), 1)
+        page.refresh_from_db()
+        self.assertEqual(page.title, 'Avisos editados')
+        self.assertEqual(page.slug, 'unirse')
+        self.assertTrue(page.live)
+        self.assertEqual(page.get_parent().pk, self.home.pk)
+        self.assertEqual(self.client.get(path='/unirse/').status_code, 200)
+
+    def test_home_stays_under_sixteen_queries_with_the_join_page(self) -> None:
+        """Con la página publicada, la portada sigue costando menos de 16 consultas."""
+        self.publish_join_page()
+        PrivacyLedger.forget()
+        with CaptureQueriesContext(connection) as captured:
+            response = self.client.get(path='/')
+        self.assertEqual(response.status_code, 200)
+        self.assertLess(len(captured), 16)
+        self.assertContains(response=response, text='href="/unirse/"')
