@@ -1,7 +1,7 @@
 """Modelos de Wagtail del sitio público.
 
-blog.py guarda la portada y el blog: PyVEHomePageModel, PyVEBlogPageModel
-y PyVEBlogPostPageModel.
+blog.py guarda la portada, el blog y la página de la lista: PyVEHomePageModel,
+PyVEBlogPageModel, PyVEBlogPostPageModel y JoinListPageModel.
 
 hub.py guarda las páginas de la comunidad, el índice y la ficha de cada
 evento, las charlas, el directorio, el fragmento de organizadores y Legado.
@@ -14,7 +14,12 @@ no entran. El título del hub sigue en community.HubHeadingBlock: la
 migración 0006 lo importa por esa ruta.
 """
 
-from pyve_web.pyve_site.models.blog import PyVEBlogPageModel, PyVEBlogPostPageModel, PyVEHomePageModel
+from pyve_web.pyve_site.models.blog import (
+    JoinListPageModel,
+    PyVEBlogPageModel,
+    PyVEBlogPostPageModel,
+    PyVEHomePageModel,
+)
 from pyve_web.pyve_site.models.hub import (
     AboutPageModel,
     CodeOfConductPageModel,
@@ -41,6 +46,7 @@ __all__ = [
     'EventPageModel',
     'EventTalkModel',
     'GovernancePageModel',
+    'JoinListPageModel',
     'LegacyPageModel',
     'OrganizerModel',
     'OrganizersPageModel',

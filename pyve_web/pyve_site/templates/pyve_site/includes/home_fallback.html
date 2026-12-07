@@ -22,6 +22,11 @@
                 <p>{% trans "Hoy se conversa en el grupo de WhatsApp y en el de Telegram. Por la lista llegan los avisos al correo. Cuando haya novedades de verdad, las vamos a decir por esos tres caminos. No vamos a adelantar una junta, un calendario ni un congreso que todavía no existen." %}</p>
             </div>
         {% endif %}
+        <p class="home-actions">
+            {% join_list_href as join_url %}
+            {% trans "Apúntate a la lista" as list_label %}
+            <a class="text-link" href="{{ join_url }}">{{ list_label }}</a>
+        </p>
     </div>
 </section>
 

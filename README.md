@@ -11,7 +11,7 @@ Somos PyVE: una comunidad abierta e inclusiva de personas apasionadas por Python
 En el grupo se conversa. Por la lista te llegan los avisos.
 
 1. **Entra al grupo de WhatsApp** de Python Venezuela: [únete aquí](https://chat.whatsapp.com/CI73RpI4SOO0NoPU5jjXZN).
-2. **Apúntate a la lista de correo** en [python.org.ve](https://www.python.org.ve/#lista).
+2. **Apúntate a la lista de correo** en [python.org.ve/unirse](https://www.python.org.ve/unirse/).
 
 ## ¿Qué nos mueve? 💡
 

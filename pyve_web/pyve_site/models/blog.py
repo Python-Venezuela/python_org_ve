@@ -1,4 +1,4 @@
-"""Portada y blog del sitio público.
+"""Portada, blog y la página para apuntarse a la lista.
 
 La portada muestra los eventos que vienen, los que ya pasaron y una lista corta de posts destacados.
 El índice del blog guarda los posts, y cada post tiene extracto, fecha y cuerpo.
@@ -31,6 +31,21 @@ from pyve_web.pyve_site.core.blocks import HomePageStreamBlock
 from pyve_web.pyve_site.core.privacy import PrivacyLedger, PublicPageMixIn
 from pyve_web.pyve_site.models.hub import EventPageModel, attach_event_covers
 from pyve_web.pyve_subscribers.forms import PyVESubscriberModelForm
+
+# Texto de la página /unirse/ cuando el editor todavía no escribió el suyo.
+JOIN_LIST_SLUG = 'unirse'
+JOIN_LIST_PATH = '/unirse/'
+JOIN_LIST_HEADLINE = 'Únete a la lista de avisos'
+JOIN_LIST_INTRO = (
+    'El grupo de WhatsApp es la comunidad principal: ahí se conversa. '
+    'Telegram es la comunidad original, y también se conversa. '
+    'La lista de correo es para los anuncios.'
+)
+JOIN_LIST_SEO_TITLE = 'Únete a la lista | Python Venezuela'
+JOIN_LIST_SEARCH_DESCRIPTION = (
+    'Apúntate a la lista de avisos de Python Venezuela. '
+    'En WhatsApp y en Telegram se conversa. Por el correo llegan los anuncios.'
+)
 
 
 class PullQuoteBlock(StructBlock):
@@ -325,3 +340,59 @@ class PyVEBlogPostPageModel(PublicPageMixIn, CommunitySignupMixIn, Page):
 
         verbose_name = _('PyVE Blog Post')
         verbose_name_plural = _('PyVE Blog Posts')
+
+
+class JoinListPageModel(PublicPageMixIn, CommunitySignupMixIn, Page):
+    """La página para apuntarse a la lista de avisos. Vive en /unirse/."""
+
+    template = 'pyve_site/join_list_page.html'
+    parent_page_types = ['pyve_site.PyVEHomePageModel']
+    subpage_types: list[str] = []
+    max_count = 1
+    signup_source = 'unirse'
+
+    headline = models.CharField(
+        max_length=160,
+        blank=True,
+        default=JOIN_LIST_HEADLINE,
+        verbose_name=gettext_lazy('Titular'),
+        help_text=gettext_lazy('El título grande. Si lo dejas vacío, se usa el de siempre.'),
+    )
+    intro = models.TextField(
+        blank=True,
+        default=JOIN_LIST_INTRO,
+        verbose_name=gettext_lazy('Introducción'),
+        help_text=gettext_lazy(
+            'WhatsApp es la comunidad principal y Telegram la original. La lista es para los anuncios.'
+        ),
+    )
+
+    content_panels = Page.content_panels + [
+        FieldPanel(field_name='headline'),
+        FieldPanel(field_name='intro'),
+    ]
+
+    search_fields = Page.search_fields + [
+        index.SearchField(field_name='headline'),
+        index.SearchField(field_name='intro'),
+    ]
+
+    def public_headline(self) -> str:
+        """El titular que se ve. Si el campo está vacío, queda el de siempre."""
+        text = (self.headline or '').strip()
+        if text:
+            return text
+        return JOIN_LIST_HEADLINE
+
+    def public_intro(self) -> str:
+        """La explicación corta. Si el campo está vacío, queda la de siempre."""
+        text = (self.intro or '').strip()
+        if text:
+            return text
+        return JOIN_LIST_INTRO
+
+    class Meta:
+        """Nombre en el admin de la página para unirse a la lista."""
+
+        verbose_name = gettext_lazy('Página para unirse a la lista')
+        verbose_name_plural = gettext_lazy('Páginas para unirse a la lista')

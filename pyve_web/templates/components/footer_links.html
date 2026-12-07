@@ -21,7 +21,8 @@
         {% if telegram_url %}
             <li><a href="{{ telegram_url }}" target="_blank" rel="noopener noreferrer">{% trans "Únete en Telegram" %}</a></li>
         {% endif %}
-        <li><a href="{{ menu.home_url }}#lista">{% trans "Apúntate a la lista" %}</a></li>
+        {% join_list_href as join_url %}
+        <li><a href="{{ join_url }}">{% trans "Apúntate a la lista" %}</a></li>
     </ul>
 </div>
 <div>

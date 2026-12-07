@@ -146,7 +146,7 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         escaped_telegram = settings.TELEGRAM_GROUP_URL.replace('&', '&amp;')
         whatsapp = f'href="{escaped_whatsapp}"'
         telegram = f'href="{escaped_telegram}"'
-        lista = 'href="#lista"'
+        lista = 'href="/unirse/"'
         self.assertIn(whatsapp, html)
         self.assertIn(telegram, html)
         self.assertLess(html.index(whatsapp), html.index(telegram))
@@ -187,7 +187,8 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         list_pulse = 'class="btn btn-primary animate__animated animate__pulse animate__delay-1s"'
         self.assertEqual(html.count(whatsapp_pulse), 1)
         self.assertEqual(html.count(list_pulse), 1)
-        self.assertContains(response=response, text=f'{list_pulse} href="#lista"')
+        self.assertContains(response=response, text=f'{list_pulse} href="/unirse/"')
+        self.assertNotContains(response=response, text='href="#lista"')
         self.assertNotContains(response=response, text='btn-secondary btn-sm animate__')
         self.assertNotContains(response=response, text='animate__infinite')
         english = self.client.get(path='/en/')

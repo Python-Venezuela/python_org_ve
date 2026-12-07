@@ -14,7 +14,14 @@ from django.utils.translation import gettext as _
 from pyve_web.pyve_site.core.brand import BRAND_OG_IMAGE
 from pyve_web.pyve_site.core.locales import LocaleShelf
 from pyve_web.pyve_site.core.translations import PageTranslations
-from pyve_web.pyve_site.models import EventPageModel, PyVEBlogPageModel, PyVEBlogPostPageModel, PyVEHomePageModel
+from pyve_web.pyve_site.models import (
+    EventPageModel,
+    JoinListPageModel,
+    PyVEBlogPageModel,
+    PyVEBlogPostPageModel,
+    PyVEHomePageModel,
+)
+from pyve_web.pyve_site.models.blog import JOIN_LIST_SEARCH_DESCRIPTION, JOIN_LIST_SEO_TITLE
 
 
 class PageSEO:
@@ -58,6 +65,8 @@ class PageSEO:
             return self.page.seo_title
         if isinstance(self.page, PyVEHomePageModel):
             return _('Python Venezuela | Uniendo esfuerzos en 2026')
+        if isinstance(self.page, JoinListPageModel):
+            return JOIN_LIST_SEO_TITLE
         return self.page.title
 
     def description(self) -> str:
@@ -79,6 +88,8 @@ class PageSEO:
             return _('Noticias, tutoriales y artículos sobre la comunidad Python en Venezuela.')
         if isinstance(self.page, EventPageModel):
             return self.page.summary_text()
+        if isinstance(self.page, JoinListPageModel):
+            return JOIN_LIST_SEARCH_DESCRIPTION
         return _(
             'Comunidad de Python en Venezuela. Únete para aprender, compartir y crecer con la tecnología Python en nuestro país.'
         )
