@@ -132,9 +132,9 @@ class CommunitySignupMixIn:
 class PyVEHomePageModel(PublicPageMixIn, CommunitySignupMixIn, Page):
     """La portada pública. El texto es la convocatoria y vive en la plantilla.
 
-    «Qué está pasando» lista los eventos publicados de hoy en adelante.
-    Si no hay ninguno, se queda el texto fijo de la plantilla.
-    Debajo, si hubo eventos, salen los que ya empezaron.
+    «Qué está pasando» siempre muestra el texto fijo. Si hay eventos
+    publicados de hoy en adelante, salen debajo de ese texto.
+    Más abajo, si hubo eventos, salen los que ya empezaron.
 
     El campo body se queda porque las migraciones ya lo crearon. La plantilla
     no lo pinta, y tampoco está en el editor: un cuerpo viejo no puede
@@ -211,7 +211,8 @@ class PyVEHomePageModel(PublicPageMixIn, CommunitySignupMixIn, Page):
 
         Van del más próximo al más lejano, hasta el número que se editó
         en la portada. Un borrador, uno privado o uno que empezó ayer no entra.
-        Si la lista queda vacía, la plantilla deja el texto fijo de la sección.
+        La plantilla deja el texto fijo arriba. Si esta lista tiene eventos,
+        los pinta debajo. Si queda vacía, se ve solo ese texto.
         """
         cached = getattr(self, '_upcoming_events_cache', None)
         if cached is not None:

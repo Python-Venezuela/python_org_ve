@@ -413,7 +413,7 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
 
 
 class HomeUpcomingEventTests(PublicSiteMixIn, TestCase):
-    """«Qué está pasando» lista los publicados de hoy en adelante, y debajo los que ya empezaron."""
+    """«Qué está pasando» deja el texto fijo y, debajo, los publicados de hoy en adelante."""
 
     FALLBACK = 'No vamos a adelantar una junta, un calendario ni un congreso que todavía no existen.'
 
@@ -463,7 +463,7 @@ class HomeUpcomingEventTests(PublicSiteMixIn, TestCase):
         return timezone.make_aware(value=midnight)
 
     def test_upcoming_events_show_soonest_first(self) -> None:
-        """Los publicados de hoy en adelante salen, el más próximo primero, hasta el tope."""
+        """Los publicados de hoy en adelante salen debajo del texto, el más próximo primero."""
         today = self.start_of_today()
         self.make_event(title='Evento de ayer', slug='evento-de-ayer', start=today - timedelta(hours=3))
         self.make_event(
@@ -495,7 +495,8 @@ class HomeUpcomingEventTests(PublicSiteMixIn, TestCase):
         self.assertIn('America/Caracas', section)
         for absent in ('Evento de ayer', 'Sigue abierto desde ayer', 'Evento en borrador', 'Evento que no cabe'):
             self.assertNotIn(absent, section)
-        self.assertNotIn(self.FALLBACK, section)
+        self.assertIn('Python Venezuela existió durante años', section)
+        self.assertLess(section.index(self.FALLBACK), section.index('Evento de hoy'))
         self.assertContains(response=response, text='<h1 class="hero-title">Python Venezuela</h1>')
         self.assertContains(response=response, text='Únete en WhatsApp')
         self.assertContains(response=response, text='Cómo sumarte')
@@ -584,14 +585,19 @@ class HomeUpcomingEventTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=spanish, text='Taller en Caracas')
         self.assertContains(response=spanish, text='Solo en español')
         self.assertNotContains(response=spanish, text='Workshop in Caracas')
-        self.assertNotContains(response=spanish, text=self.FALLBACK)
+        spanish_html = spanish.content.decode()
+        spanish_section = spanish_html.split('id="que-esta-pasando"', maxsplit=1)[1].split('<section', maxsplit=1)[0]
+        self.assertLess(spanish_section.index(self.FALLBACK), spanish_section.index('Taller en Caracas'))
 
         english_page = self.client.get(path='/en/')
         self.assertContains(response=english_page, text='Workshop in Caracas')
         self.assertContains(response=english_page, text='href="/en/eventos/taller-en-caracas/"')
         self.assertNotContains(response=english_page, text='Taller en Caracas')
         self.assertNotContains(response=english_page, text='Solo en español')
-        self.assertNotContains(response=english_page, text='Python Venezuela existed for years')
+        english_html = english_page.content.decode()
+        english_section = english_html.split('id="que-esta-pasando"', maxsplit=1)[1].split('<section', maxsplit=1)[0]
+        intro = 'Python Venezuela existed for years'
+        self.assertLess(english_section.index(intro), english_section.index('Workshop in Caracas'))
 
     def test_query_count_stays_under_the_limit_and_does_not_grow_per_event(self) -> None:
         """Una tarjeta y tres tarjetas cuestan las mismas consultas, y siguen siendo menos de 16."""
