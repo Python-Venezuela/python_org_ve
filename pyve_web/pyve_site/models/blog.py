@@ -29,7 +29,7 @@ from wagtail.search import index
 from pyve_web.pyve_site.community import CommunityNavigation
 from pyve_web.pyve_site.core.blocks import HomePageStreamBlock
 from pyve_web.pyve_site.core.privacy import PrivacyLedger, PublicPageMixIn
-from pyve_web.pyve_site.models.hub import EventPageModel
+from pyve_web.pyve_site.models.hub import EventPageModel, attach_event_covers
 from pyve_web.pyve_subscribers.forms import PyVESubscriberModelForm
 
 
@@ -198,11 +198,18 @@ class PyVEHomePageModel(PublicPageMixIn, CommunitySignupMixIn, Page):
         en la portada. Un borrador, uno privado o uno que empezó ayer no entra.
         Si la lista queda vacía, la plantilla deja el texto fijo de la sección.
         """
+        cached = getattr(self, '_upcoming_events_cache', None)
+        if cached is not None:
+            return cached
         limit = self.upcoming_event_count
         if limit < 1:
-            return []
-        events = self.public_events().filter(start_at__gte=self.start_of_today()).order_by('start_at', 'id')
-        return list(events[:limit])
+            self._upcoming_events_cache = []
+            return self._upcoming_events_cache
+        coming = self.public_events().filter(start_at__gte=self.start_of_today()).order_by('start_at', 'id')
+        events = list(coming[:limit])
+        attach_event_covers(events=events)
+        self._upcoming_events_cache = events
+        return events
 
     def get_past_events(self) -> list[EventPageModel]:
         """Eventos públicos de este idioma que empezaron antes de hoy.
@@ -214,8 +221,10 @@ class PyVEHomePageModel(PublicPageMixIn, CommunitySignupMixIn, Page):
         limit = self.past_event_count
         if limit < 1:
             return []
-        events = self.public_events().filter(start_at__lt=self.start_of_today()).order_by('-start_at', '-id')
-        return list(events[:limit])
+        finished = self.public_events().filter(start_at__lt=self.start_of_today()).order_by('-start_at', '-id')
+        events = list(finished[:limit])
+        attach_event_covers(events=events)
+        return events
 
     def get_context(self, request: HttpRequest, *args: object, **kwargs: object) -> dict[str, object]:
         """Suma los eventos que vienen, los que ya pasaron y los posts destacados."""

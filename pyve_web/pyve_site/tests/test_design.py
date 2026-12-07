@@ -1,14 +1,18 @@
 """Pruebas de render del sistema visual y de los bloques de la portada."""
 
 import json
+import re
 from datetime import date, datetime, time, timedelta
+from tempfile import TemporaryDirectory
 
 from django.conf import settings
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.template.loader import render_to_string
 from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
+from wagtail.images import get_image_model
 from wagtail.models import Locale, Page, PageViewRestriction, Site
 
 from pyve_web.pyve_site.core.privacy import PrivacyLedger
@@ -426,6 +430,11 @@ class HomeUpcomingEventTests(PublicSiteMixIn, TestCase):
         end: datetime | None = None,
         live: bool = True,
         location: str = 'Caracas',
+        meeting_link: str = '',
+        youtube_url: str = '',
+        notes: str = '',
+        description: str = '',
+        featured_image=None,
     ) -> EventPageModel:
         """Crea un evento bajo el índice. Si live es falso, se queda en borrador."""
         event = EventPageModel(
@@ -435,7 +444,11 @@ class HomeUpcomingEventTests(PublicSiteMixIn, TestCase):
             end_at=end or (start + timedelta(hours=2)),
             timezone_name=EventPageModel.DEFAULT_TIMEZONE,
             location=location,
-            description=f'<p>{title}</p>',
+            meeting_link=meeting_link,
+            youtube_url=youtube_url,
+            notes=notes,
+            description=description or f'<p>{title}</p>',
+            featured_image=featured_image,
             live=live,
         )
         self.index.add_child(instance=event)
@@ -692,6 +705,220 @@ class HomeUpcomingEventTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='Pasado 3')
         self.assertLess(len(four), 16)
         self.assertEqual(len(one), len(four))
+
+    def json_ld(self, response, kind: str) -> dict:
+        """Lee el bloque JSON-LD del tipo pedido."""
+        scripts = re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>',
+            response.content.decode(),
+            flags=re.S,
+        )
+        for script in scripts:
+            data = json.loads(script)
+            if data.get('@type') == kind:
+                return data
+        self.fail(f'No apareció un JSON-LD {kind}')
+
+    def test_meeting_link_shows_through_the_event_day(self) -> None:
+        """La reunión se ve antes y el mismo día, en la tarjeta y en la ficha, y después no."""
+        today = self.start_of_today()
+        link = 'https://meet.google.com/pyve-reunion'
+        coming = self.make_event(
+            title='Evento de mañana',
+            slug='evento-de-manana',
+            start=today + timedelta(days=1),
+            meeting_link=link,
+        )
+        same_day = self.make_event(
+            title='Evento de hoy',
+            slug='evento-de-hoy',
+            start=today + timedelta(hours=18),
+            meeting_link=link,
+        )
+        gone = self.make_event(
+            title='Evento de ayer',
+            slug='evento-de-ayer',
+            start=today - timedelta(days=1),
+            meeting_link=link,
+            youtube_url='https://www.youtube.com/watch?v=abcdefghijk',
+        )
+        home = self.client.get(path='/')
+        html = home.content.decode()
+        upcoming = html.split('id="que-esta-pasando"', maxsplit=1)[1].split('id="eventos-pasados"', maxsplit=1)[0]
+        past = html.split('id="eventos-pasados"', maxsplit=1)[1].split('<section', maxsplit=1)[0]
+        self.assertIn(link, upcoming)
+        self.assertIn('Unirse a la reunión', upcoming)
+        self.assertNotIn(link, past)
+        self.assertIn('Ver la grabación', past)
+        self.assertIn('youtube-nocookie.com/embed/abcdefghijk', self.client.get(path=gone.url).content.decode())
+        today_page = self.client.get(path=same_day.url)
+        self.assertContains(response=today_page, text=link)
+        self.assertContains(response=today_page, text='Unirse a la reunión')
+        self.assertNotContains(response=today_page, text='youtube-nocookie.com')
+        tomorrow_page = self.client.get(path=coming.url)
+        self.assertContains(response=tomorrow_page, text='Unirse a la reunión')
+        self.assertNotContains(response=tomorrow_page, text='Ver la grabación')
+
+    def test_recording_and_notes_show_only_after_the_event(self) -> None:
+        """La grabación y el resumen salen cuando el día ya pasó, y el resumen vacío no."""
+        today = self.start_of_today()
+        notes = '<p>Quedó en verse el sábado.</p><h2>Decisiones</h2><blockquote>Seguimos.</blockquote>'
+        past = self.make_event(
+            title='Charla vieja',
+            slug='charla-vieja',
+            start=today - timedelta(days=2),
+            youtube_url='https://youtu.be/abcdefghijk',
+            notes=notes,
+        )
+        empty = self.make_event(
+            title='Charla sin notas',
+            slug='charla-sin-notas',
+            start=today - timedelta(days=4),
+            youtube_url='https://ejemplo.test/grabacion',
+        )
+        future = self.make_event(
+            title='Charla que viene',
+            slug='charla-que-viene',
+            start=today + timedelta(days=3),
+            youtube_url='https://www.youtube.com/watch?v=abcdefghijk',
+            notes=notes,
+        )
+        past_page = self.client.get(path=past.url)
+        self.assertContains(response=past_page, text='Resumen del evento')
+        self.assertContains(response=past_page, text='Quedó en verse el sábado.')
+        self.assertContains(response=past_page, text='Decisiones')
+        self.assertContains(response=past_page, text='youtube-nocookie.com/embed/abcdefghijk')
+        self.assertNotContains(response=past_page, text='Unirse a la reunión')
+        bare = self.client.get(path=empty.url)
+        self.assertContains(response=bare, text='href="https://ejemplo.test/grabacion"')
+        self.assertContains(response=bare, text='Ver la grabación')
+        self.assertNotContains(response=bare, text='youtube-nocookie.com')
+        self.assertNotContains(response=bare, text='Resumen del evento')
+        ahead = self.client.get(path=future.url)
+        self.assertNotContains(response=ahead, text='Resumen del evento')
+        self.assertNotContains(response=ahead, text='Ver la grabación')
+        self.assertNotContains(response=ahead, text='Quedó en verse el sábado.')
+
+    def test_event_page_head_describes_the_event(self) -> None:
+        """El head usa el título y el intro, y el JSON-LD trae nombre, inicio y URL."""
+        today = self.start_of_today()
+        event = self.make_event(
+            title='Taller de Django',
+            slug='taller-de-django',
+            start=today + timedelta(days=2),
+            location='Caracas',
+            meeting_link='https://meet.google.com/pyve-taller',
+            description='<p>Un taller corto sobre Django.</p>',
+        )
+        response = self.client.get(path=event.url)
+        canonical = event.get_full_url()
+        self.assertContains(response=response, text='<title>Taller de Django</title>', html=True)
+        self.assertContains(response=response, text='content="Un taller corto sobre Django."')
+        self.assertContains(response=response, text=f'<link rel="canonical" href="{canonical}">', html=True)
+        self.assertContains(
+            response=response,
+            text='<meta property="og:locale" content="es">',
+            html=True,
+        )
+        self.assertContains(
+            response=response,
+            text='<meta name="twitter:card" content="summary_large_image">',
+            html=True,
+        )
+        self.assertContains(
+            response=response,
+            text='<meta property="og:image" content="http://localhost/static/pyve_web/brand/og.png">',
+            html=True,
+        )
+        data = self.json_ld(response=response, kind='Event')
+        self.assertEqual(data['name'], 'Taller de Django')
+        self.assertEqual(datetime.fromisoformat(data['startDate']), event.start_at)
+        self.assertEqual(data['url'], canonical)
+        self.assertEqual(data['eventAttendanceMode'], 'https://schema.org/MixedEventAttendanceMode')
+        self.assertEqual(data['organizer']['name'], 'Python Venezuela')
+
+        event.seo_title = 'Título para buscadores'
+        event.search_description = 'Descripción editorial del taller.'
+        event.save()
+        edited = self.client.get(path=event.url)
+        self.assertContains(response=edited, text='<title>Título para buscadores</title>', html=True)
+        self.assertContains(response=edited, text='content="Descripción editorial del taller."')
+        self.assertNotContains(response=edited, text='content="Un taller corto sobre Django."')
+
+    def test_cards_and_the_event_page_work_with_and_without_a_photo(self) -> None:
+        """Con foto se ve el recorte. Sin foto queda el fondo de la marca."""
+        today = self.start_of_today()
+        plain = self.make_event(title='Sin foto', slug='sin-foto', start=today + timedelta(days=1))
+        bare_home = self.client.get(path='/')
+        bare_page = self.client.get(path=plain.url)
+        self.assertContains(response=bare_home, text='event-cover-empty')
+        self.assertContains(response=bare_page, text='event-hero-empty')
+        self.assertContains(response=bare_home, text='<time class="event-badge"')
+        image_bytes = (settings.PROJECT_DIR / 'static/pyve_web/brand/icon-navy.png').read_bytes()
+        with TemporaryDirectory(dir=settings.BASE_DIR) as media_root, override_settings(MEDIA_ROOT=media_root):
+            image = get_image_model().objects.create(
+                title='Afiche del taller',
+                file=SimpleUploadedFile(name='afiche.png', content=image_bytes, content_type='image/png'),
+                width=256,
+                height=256,
+            )
+            pictured = self.make_event(
+                title='Con foto',
+                slug='con-foto',
+                start=today + timedelta(days=3),
+                featured_image=image,
+            )
+            home = self.client.get(path='/')
+            detail = self.client.get(path=pictured.url)
+        self.assertContains(response=home, text='event-cover-photo')
+        self.assertContains(response=home, text='alt="Afiche del taller"')
+        self.assertContains(response=detail, text='event-hero-photo')
+        self.assertContains(response=detail, text='alt="Afiche del taller"')
+        self.assertIn('fill-1200x630', detail.content.decode())
+
+    def test_homepage_lists_upcoming_events_for_search_engines(self) -> None:
+        """La portada publica la lista de lo que viene, con nombre y URL absoluta."""
+        today = self.start_of_today()
+        event = self.make_event(title='Evento anunciado', slug='evento-anunciado', start=today + timedelta(days=1))
+        response = self.client.get(path='/')
+        listing = self.json_ld(response=response, kind='ItemList')
+        self.assertEqual(listing['itemListElement'][0]['name'], 'Evento anunciado')
+        self.assertEqual(listing['itemListElement'][0]['url'], event.get_full_url())
+
+    def test_event_photos_do_not_add_a_query_per_card(self) -> None:
+        """Las fotos de la portada se leen juntas, y el total sigue bajo 16."""
+        today = self.start_of_today()
+        image_bytes = (settings.PROJECT_DIR / 'static/pyve_web/brand/icon-navy.png').read_bytes()
+        with TemporaryDirectory(dir=settings.BASE_DIR) as media_root, override_settings(MEDIA_ROOT=media_root):
+            def pictured(name: str, slug: str, start: datetime) -> EventPageModel:
+                """Publica un evento con foto y deja los recortes ya generados."""
+                image = get_image_model().objects.create(
+                    title=name,
+                    file=SimpleUploadedFile(name=f'{slug}.png', content=image_bytes, content_type='image/png'),
+                    width=256,
+                    height=256,
+                )
+                image.get_rendition('fill-640x360')
+                image.get_rendition('fill-960x540')
+                return self.make_event(title=name, slug=slug, start=start, featured_image=image)
+
+            pictured(name='Foto 0', slug='foto-0', start=today + timedelta(days=1))
+            self.client.get(path='/')
+            PrivacyLedger.forget()
+            with CaptureQueriesContext(connection) as one:
+                self.client.get(path='/')
+            pictured(name='Foto 1', slug='foto-1', start=today + timedelta(days=2))
+            pictured(name='Foto 2', slug='foto-2', start=today + timedelta(days=3))
+            PrivacyLedger.forget()
+            with CaptureQueriesContext(connection) as three:
+                response = self.client.get(path='/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response=response, text='Foto 0')
+        self.assertContains(response=response, text='Foto 2')
+        rendition_reads = [query for query in three if 'wagtailimages_rendition' in query['sql']]
+        self.assertLessEqual(len(rendition_reads), 2)
+        self.assertLess(len(three), 16)
+        self.assertEqual(len(one), len(three))
 
 
 class BlogDesignTests(PublicSiteMixIn, TestCase):

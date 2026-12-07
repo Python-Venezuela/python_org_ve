@@ -808,8 +808,95 @@ html.js .nav-panel.is-open {
   background: rgb(var(--surface));
   border: 1px solid rgb(var(--border));
   border-radius: 1.15rem;
-  padding: 1.15rem 1.2rem 1.25rem;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.event-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.person-card {
+  padding: 1.15rem 1.2rem 1.25rem;
+}
+
+.event-card:hover,
+.event-card:focus-within {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 36px rgb(var(--brand-navy) / 0.16);
+}
+
+.event-card a:focus-visible,
+.event-hero a:focus-visible,
+.event-cta a:focus-visible {
+  outline: 2px solid rgb(var(--focus));
+  outline-offset: 3px;
+}
+
+.event-cover,
+.event-hero-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: rgb(var(--brand-navy));
+}
+
+.event-cover-photo,
+.event-hero-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s ease;
+}
+
+.event-card:hover .event-cover-photo,
+.event-card:focus-within .event-cover-photo {
+  transform: scale(1.04);
+}
+
+.event-cover-empty,
+.event-hero-empty {
+  width: 100%;
+  height: 100%;
+  min-height: 9rem;
+  background:
+    linear-gradient(145deg, rgb(var(--brand-navy)) 0%, rgb(var(--flag-blue)) 72%, rgb(var(--flag-yellow)) 72.2%);
+}
+
+.event-badge {
+  position: absolute;
+  left: 0.85rem;
+  bottom: 0.85rem;
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: rgb(var(--flag-yellow));
+  color: rgb(var(--on-warning));
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+}
+
+.event-card-body {
+  padding: 1.15rem 1.2rem 1.25rem;
+}
+
+.event-card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.event-card h3 a:hover {
+  text-decoration: underline;
+}
+
+.event-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
 }
 
 .event-when {
@@ -819,6 +906,123 @@ html.js .nav-panel.is-open {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+.event-landing {
+  padding-bottom: 4rem;
+}
+
+.event-hero-copy,
+.event-body {
+  width: min(100% - 2.5rem, 46rem);
+  margin-inline: auto;
+}
+
+.event-hero-copy {
+  margin-top: -2.2rem;
+  position: relative;
+}
+
+.event-hero-copy .event-badge {
+  position: static;
+  display: inline-block;
+}
+
+.event-schedule {
+  margin: 0.85rem 0 0;
+  color: rgb(var(--info));
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.event-title {
+  margin: 0.35rem 0 0;
+  font-size: clamp(2.1rem, 1.3rem + 2.4vw, 3.4rem);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.event-place {
+  margin: 0.8rem 0 0;
+  color: rgb(var(--muted));
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.event-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.event-body {
+  margin-top: 2.5rem;
+}
+
+.event-intro,
+.event-notes .rich-text {
+  font-size: 1.12rem;
+  line-height: 1.7;
+}
+
+.event-recording,
+.event-notes,
+.event-talks {
+  margin-top: 2.75rem;
+}
+
+.event-recording h2,
+.event-notes h2,
+.event-talks h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.6rem, 1.2rem + 1vw, 2rem);
+}
+
+.event-embed {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: rgb(var(--brand-navy));
+}
+
+.event-embed iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.event-talks ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.event-talks li {
+  padding: 0.95rem 1rem;
+  border: 1px solid rgb(var(--border));
+  border-radius: 0.9rem;
+  background: rgb(var(--surface));
+}
+
+.event-talks p {
+  margin: 0.35rem 0 0;
+  color: rgb(var(--muted));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-card:hover,
+  .event-card:focus-within,
+  .event-card:hover .event-cover-photo,
+  .event-card:focus-within .event-cover-photo {
+    transform: none;
+  }
 }
 
 .person-card {
