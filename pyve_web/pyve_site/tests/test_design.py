@@ -127,7 +127,7 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='bg-flag-yellow')
 
     def test_home_page_offers_the_three_community_channels(self) -> None:
-        """WhatsApp, Telegram y la lista salen en la portada, en ese orden y con el mismo botón."""
+        """WhatsApp va primero y más grande, Telegram después en contorno, y la lista al lado."""
         response = self.client.get(path='/')
         html = response.content.decode()
         escaped_whatsapp = settings.WHATSAPP_GROUP_URL.replace('&', '&amp;')
@@ -152,16 +152,45 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertContains(response=response, text='Apúntate a la lista')
         self.assertContains(response=response, text='id="lista"')
         self.assertContains(response=response, text='name="email"')
-        animated = 'class="btn btn-primary animate__animated animate__pulse animate__delay-1s"'
-        self.assertEqual(html.count(animated), 3)
-        self.assertContains(response=response, text=f'{animated} href="#lista"')
+        self.assertContains(
+            response=response,
+            text=(
+                'channel-actions flex w-full flex-col gap-3 sm:w-auto sm:flex-row '
+                'sm:items-center [&>.btn]:w-full sm:[&>.btn]:w-auto'
+            ),
+        )
+        rows = html.split('class="channel-actions')[1:]
+        self.assertEqual(len(rows), 2)
+        for row in rows:
+            group = row.split('</div>', maxsplit=1)[0]
+            self.assertLess(group.index('Comunidad principal'), group.index('Comunidad original'))
+            self.assertLess(group.index('Comunidad original'), group.index('Apúntate a la lista'))
+            self.assertLess(group.index('icon-whatsapp'), group.index('icon-telegram'))
+            self.assertLess(group.index('icon-telegram'), group.index('icon-mail'))
+            self.assertIn('btn btn-primary btn-lg', group)
+            self.assertIn('btn btn-secondary btn-sm', group)
+            for retired in ('histórico', 'historico', 'legacy', 'archived'):
+                self.assertNotIn(retired, group.lower())
+        whatsapp_pulse = 'class="btn btn-primary btn-lg animate__animated animate__pulse animate__delay-1s"'
+        list_pulse = 'class="btn btn-primary animate__animated animate__pulse animate__delay-1s"'
+        self.assertEqual(html.count(whatsapp_pulse), 1)
+        self.assertEqual(html.count(list_pulse), 1)
+        self.assertContains(response=response, text=f'{list_pulse} href="#lista"')
+        self.assertNotContains(response=response, text='btn-secondary btn-sm animate__')
         self.assertNotContains(response=response, text='animate__infinite')
         english = self.client.get(path='/en/')
+        english_html = english.content.decode()
         self.assertContains(response=english, text='Join on WhatsApp')
         self.assertContains(response=english, text='Join on Telegram')
         self.assertContains(response=english, text='Sign up for the list')
+        self.assertContains(response=english, text='Main community')
+        self.assertContains(response=english, text='Original community')
         self.assertContains(response=english, text=f'href="{escaped_whatsapp}"')
         self.assertContains(response=english, text=f'href="{escaped_telegram}"')
+        for row in english_html.split('class="channel-actions')[1:]:
+            group = row.split('</div>', maxsplit=1)[0]
+            self.assertLess(group.index('Main community'), group.index('Original community'))
+            self.assertLess(group.index('Original community'), group.index('Sign up for the list'))
 
     def test_whatsapp_link_follows_the_setting(self) -> None:
         """El enlace de la portada es el de WHATSAPP_GROUP_URL, no uno pegado en la plantilla."""
@@ -350,6 +379,9 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
         self.assertEqual(package['dependencies']['animate.css'], '4.1.1')
         self.assertEqual(package['dependencies']['aos'], '2.3.4')
         self.assertIn('.btn-primary', css)
+        self.assertIn('.btn-lg', css)
+        self.assertIn('.btn-sm', css)
+        self.assertIn('.btn-caption', css)
         self.assertIn('.channel-actions', css)
         self.assertIn('.join-mark', css)
         self.assertIn('--background', css)
