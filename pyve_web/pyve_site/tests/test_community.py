@@ -128,6 +128,51 @@ class EventPageTests(HubSiteTestCase):
         self.assertContains(response, 'https://example.com/registro')
         self.assertContains(response, 'Cierre')
         self.assertContains(response, 'Ana Pérez')
+        self.assertContains(response, 'Notas cortas')
+
+    def test_talk_summary_renders_html_and_duration_only_when_set(self) -> None:
+        """El resumen sale como HTML, y la duración solo aparece cuando se llenó."""
+        now = timezone.now()
+        event = self.make_event(
+            title='Charlas',
+            slug='charlas',
+            start=now + timedelta(days=2),
+            end=now + timedelta(days=2, hours=3),
+        )
+        EventTalkModel.objects.create(
+            event=event,
+            title='Con formato',
+            speaker_name='Luis',
+            summary=(
+                '<p>Texto con <strong>énfasis</strong> y '
+                '<a href="https://docs.python.org/es/3/">un enlace</a>.</p>'
+            ),
+            duration_minutes=45,
+            sort_order=0,
+        )
+        EventTalkModel.objects.create(
+            event=event,
+            title='Sin duración',
+            speaker_name='María',
+            summary='Solo texto',
+            sort_order=1,
+        )
+        response = self.client.get('/eventos/charlas/')
+        self.assertContains(response, '<strong>énfasis</strong>')
+        self.assertContains(response, 'href="https://docs.python.org/es/3/"')
+        self.assertNotContains(response, '&lt;strong&gt;')
+        self.assertContains(response, '45 min')
+        self.assertContains(response, 'Solo texto')
+        body = response.content.decode()
+        without_duration = body.split('Sin duración', 1)[1].split('</li>', 1)[0]
+        self.assertNotIn('min', without_duration)
+
+        feed = self.client.get('/eventos/feed.ics').content.decode()
+        self.assertIn('énfasis', feed)
+        self.assertIn('un enlace', feed)
+        self.assertNotIn('<strong>', feed)
+        self.assertNotIn('<a ', feed)
+        self.assertNotIn('&lt;strong&gt;', feed)
 
     def test_clean_rejects_a_bad_zone_and_an_end_before_the_start(self) -> None:
         """Quien edita no puede guardar un evento que cierra antes de empezar, ni una zona inventada."""

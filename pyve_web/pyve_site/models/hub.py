@@ -38,6 +38,8 @@ from pyve_web.pyve_site.legacy_content import LegacyCatalog
 # Recortes de la tarjeta. La portada los pide juntos para no consultar por foto.
 EVENT_COVER_SPECS = ('fill-640x360', 'fill-960x540')
 EVENT_NOTES_FEATURES = ['h2', 'h3', 'bold', 'italic', 'link', 'ol', 'ul', 'blockquote', 'image']
+# El resumen de una charla se queda corto: énfasis, un enlace y listas.
+TALK_SUMMARY_FEATURES = ['bold', 'italic', 'link', 'ol', 'ul']
 YOUTUBE_HOSTS = {'youtube.com', 'youtube-nocookie.com', 'youtu.be'}
 YOUTUBE_ID = re.compile(r'(?:youtu\.be/|embed/|shorts/|live/|[?&]v=)([A-Za-z0-9_-]{11})')
 
@@ -203,7 +205,7 @@ class GovernancePageModel(DraftNoticePageMixin, CommunityBodyPageModel):
 
 
 class EventTalkModel(Orderable):
-    """Una charla opcional, pegada a la página de un evento."""
+    """Una charla opcional del evento: título, quién la da, cuánto dura y un resumen."""
 
     event = ParentalKey(
         to='pyve_site.EventPageModel',
@@ -212,11 +214,21 @@ class EventTalkModel(Orderable):
     )
     title = models.CharField(max_length=200, verbose_name=_('Título'))
     speaker_name = models.CharField(max_length=200, blank=True, verbose_name=_('Persona'))
-    summary = models.TextField(blank=True, verbose_name=_('Resumen'))
+    duration_minutes = models.PositiveIntegerField(
+        blank=True,
+        null=True,
+        verbose_name=_('Duración (minutos)'),
+    )
+    summary = RichTextField(
+        blank=True,
+        features=TALK_SUMMARY_FEATURES,
+        verbose_name=_('Resumen'),
+    )
 
     panels = [
         FieldPanel(field_name='title'),
         FieldPanel(field_name='speaker_name'),
+        FieldPanel(field_name='duration_minutes'),
         FieldPanel(field_name='summary'),
     ]
 
@@ -232,6 +244,16 @@ class EventTalkModel(Orderable):
         if self.speaker_name:
             return f'{self.title} ({self.speaker_name})'
         return self.title
+
+    def duration_label(self) -> str:
+        """Devuelve la duración como «45 min», o vacío cuando no se llenó."""
+        if not self.duration_minutes:
+            return ''
+        return f'{self.duration_minutes} min'
+
+    def plain_summary(self) -> str:
+        """Devuelve el resumen sin etiquetas, para el calendario y otros textos planos."""
+        return strip_tags(self.summary or '').strip()
 
 
 class EventPageModel(PublicPageMixIn, Page):
