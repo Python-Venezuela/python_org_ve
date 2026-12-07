@@ -16,7 +16,7 @@ Cada entorno lleva sus secretos y sus variables, también los que se llaman `CIC
 
 El workflow `.github/workflows/fly-deploy.yml` corre `uv run run_fly_plan`, después `uv run run_release` y después `uv run run_fly_deploy`. La clase `FlyIODeployments` en `pyve_cicd/flyio.py` elige la app, corre `flyctl` y lista las variables y los secretos de cada despliegue. `main` usa `fly.prod.toml`. `dev` usa `fly.dev.toml`. El workflow solo lee el repositorio: no crea commits ni cambia el autor. No hay script de bash ni un comando de deploy dentro de la imagen que sirve el sitio.
 
-`workflow_dispatch` tiene un input booleano, `collect_static`, que arranca en `false`. El paso de release lo recibe como `CICD_COLLECT_STATIC`, con `${{ inputs.collect_static || 'false' }}`. En un push no hay input, así que la variable queda en `false` y `collectstatic` no corre. Para recoger estáticos hay que disparar el workflow a mano y marcar `collect_static`. Las migraciones corren igual, con o sin esa marca.
+El paso de release pone `CICD_COLLECT_STATIC` en `true`, en un push y en una corrida a mano. `collectstatic` corre. Las migraciones también.
 
 El token se le pasa a `flyctl` con `--access-token`. El log dice que el flag va, y no imprime el valor. Es un token de la organización, así sirve para las dos apps. No lo pongas en el repositorio.
 
@@ -96,7 +96,7 @@ fly deploy --config fly.dev.toml --ha=false
 
 `--ha=false` deja una sola máquina, que es lo que busca el workflow. Con `min_machines_running = 0` la máquina puede apagarse sin tráfico y volver a arrancar en la siguiente petición.
 
-Cuando el secreto `CICD_FLY_API_TOKEN` existe en el entorno `development`, un push a `dev` hace el mismo deploy, sin `collectstatic`. Un push a `main` despliega producción, con los secretos del entorno `production` y `fly.prod.toml`, también sin `collectstatic`. Un push a cualquier otra rama no despliega nada: el workflow arranca y el job Deploy no corre, así que no abre el entorno `development` ni el `production`, y no llega a `python-org-ve-dev` ni a `python-org-ve-prod`. Para subir estáticos nuevos a Spaces, corre el workflow a mano sobre la rama que toca (`dev` o `main`) con `collect_static` marcado.
+Cuando el secreto `CICD_FLY_API_TOKEN` existe en el entorno `development`, un push a `dev` hace el mismo deploy, con `collectstatic`. Un push a `main` despliega producción, con los secretos del entorno `production` y `fly.prod.toml`, también con `collectstatic`. Un push a cualquier otra rama no despliega nada: el workflow arranca y el job Deploy no corre, así que no abre el entorno `development` ni el `production`, y no llega a `python-org-ve-dev` ni a `python-org-ve-prod`.
 
 ## Producción en Fly
 
