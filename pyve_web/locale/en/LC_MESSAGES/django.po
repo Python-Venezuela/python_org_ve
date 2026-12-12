@@ -748,6 +748,12 @@ msgstr "Main community"
 msgid "Comunidad original"
 msgstr "Original community"
 
+msgid "El código de esta página es abierto y está en el repositorio de GitHub."
+msgstr "This page's code is open and lives in the GitHub repository."
+
+msgid "Danos una estrella en GitHub"
+msgstr "Give us a star on GitHub"
+
 msgid "Únete en WhatsApp"
 msgstr "Join on WhatsApp"
 

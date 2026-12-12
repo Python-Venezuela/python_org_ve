@@ -33,6 +33,9 @@
                     {% endfor %}
                 {% endif %}
             </div>
+            {% if use_default_links == "yes" %}
+                {% include "pyve_site/includes/github_star.html" %}
+            {% endif %}
         </div>
         {% if show_signup == "yes" %}
             <div class="lg:col-span-5" id="lista">

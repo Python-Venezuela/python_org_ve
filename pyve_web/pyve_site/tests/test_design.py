@@ -205,6 +205,47 @@ class HomePageDesignTests(PublicSiteMixIn, TestCase):
             self.assertLess(group.index('Main community'), group.index('Original community'))
             self.assertLess(group.index('Original community'), group.index('Sign up for the list'))
 
+    def test_home_page_asks_for_a_github_star_without_a_count(self) -> None:
+        """La portada dice que el código es abierto y enlaza el repositorio, sin contar estrellas."""
+        response = self.client.get(path='/')
+        html = response.content.decode()
+        repo = 'https://github.com/Python-Venezuela/python_org_ve'
+        link = f'href="{repo}" target="_blank" rel="noopener noreferrer"'
+        button = f'class="btn btn-secondary" {link}'
+        fact = 'El código de esta página es abierto y está en el repositorio de GitHub.'
+        self.assertEqual(html.count(button), 2)
+        self.assertEqual(html.count(fact), 2)
+        self.assertEqual(html.count('Danos una estrella en GitHub'), 2)
+        self.assertEqual(html.count('icon-star'), 2)
+        self.assertEqual(html.count('class="callout github-star mt-6"'), 2)
+        self.assertNotIn('https://github.com/pyve', html)
+        for marker in (
+            'shields.io',
+            'ghbtns',
+            'buttons.github.io',
+            'data-show-count',
+            'stargazers',
+            'api.github.com',
+            'github-button',
+        ):
+            self.assertNotIn(marker, html)
+        for row in html.split('class="channel-actions')[1:]:
+            group = row.split('</div>', maxsplit=1)[0]
+            self.assertNotIn('python_org_ve', group)
+            self.assertNotIn('Danos una estrella', group)
+            self.assertNotIn('icon-star', group)
+        whatsapp = f'href="{settings.WHATSAPP_GROUP_URL.replace("&", "&amp;")}"'
+        self.assertLess(html.index(whatsapp), html.index(link))
+        english = self.client.get(path='/en/')
+        english_html = english.content.decode()
+        self.assertEqual(english_html.count('Give us a star on GitHub'), 2)
+        self.assertEqual(
+            english_html.count("This page's code is open and lives in the GitHub repository."),
+            2,
+        )
+        self.assertEqual(english_html.count(button), 2)
+        self.assertNotIn(fact, english_html)
+
     def test_whatsapp_link_follows_the_setting(self) -> None:
         """El enlace de la portada es el de WHATSAPP_GROUP_URL, no uno pegado en la plantilla."""
         custom = 'https://chat.whatsapp.com/enlace-de-prueba'

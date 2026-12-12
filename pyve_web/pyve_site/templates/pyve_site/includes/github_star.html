@@ -1,0 +1,12 @@
+{% load i18n site_tags %}
+{# Recuadro aparte. WhatsApp, Telegram y la lista siguen en su fila, en ese orden. #}
+{% repository_url as repo_url %}
+{% if repo_url %}
+<aside class="callout github-star mt-6">
+    <p class="callout-text">{% trans "El código de esta página es abierto y está en el repositorio de GitHub." %}</p>
+    <div class="home-actions">
+        {% trans "Danos una estrella en GitHub" as star_label %}
+        {% include "components/button.html" with label=star_label url=repo_url variant="secondary" new_tab="yes" icon="star" %}
+    </div>
+</aside>
+{% endif %}
