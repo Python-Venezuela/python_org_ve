@@ -15,8 +15,9 @@ from django.utils.translation import gettext_lazy as _
 from pyve_web.pyve_subscribers.models import PyVESubscriberModel
 from pyve_web.pyve_subscribers.spam import SpamProtectionFormMixin
 
-# Estados Unidos, Colombia, España, Chile, Perú y Ecuador. El resto va debajo, sin repetirlos.
-PINNED_COUNTRIES: tuple[str, ...] = ('US', 'CO', 'ES', 'CL', 'PE', 'EC')
+# Estados Unidos, Colombia, España, Chile, Perú, Ecuador, Argentina y Panamá.
+# El resto va debajo, sin repetirlos.
+PINNED_COUNTRIES: tuple[str, ...] = ('US', 'CO', 'ES', 'CL', 'PE', 'EC', 'AR', 'PA')
 COUNTRY_LIST_BREAK = 'country-break'
 COUNTRY_LIST_BREAK_LABEL = '────────'
 

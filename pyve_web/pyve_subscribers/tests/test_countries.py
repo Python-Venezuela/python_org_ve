@@ -24,7 +24,7 @@ from pyve_web.pyve_subscribers.models import PyVESubscriberModel
 
 
 class CountryOrderTests(TestCase):
-    """El desplegable fija seis países y deja el resto en orden, sin repetir."""
+    """El desplegable fija ocho países y deja el resto en orden, sin repetir."""
 
     def setUp(self) -> None:
         """Español por defecto y el tope de envíos en cero, para no heredar otra prueba."""
@@ -53,6 +53,8 @@ class CountryOrderTests(TestCase):
                 codes = self.country_codes(choices)
                 labels = dict(choices)
                 self.assertEqual(tuple(codes[: len(PINNED_COUNTRIES)]), PINNED_COUNTRIES)
+                self.assertEqual(codes[6], 'AR')
+                self.assertEqual(codes[7], 'PA')
                 self.assertEqual(labels['US'], united_states)
                 self.assertEqual(labels['ES'], spain)
                 self.assertEqual(labels['EC'], 'Ecuador')
@@ -73,6 +75,8 @@ class CountryOrderTests(TestCase):
                 tail = codes[len(PINNED_COUNTRIES) :]
                 for code in PINNED_COUNTRIES:
                     self.assertNotIn(code, tail)
+                self.assertNotIn('AR', tail)
+                self.assertNotIn('PA', tail)
                 rest = [
                     label
                     for code, label in choices
@@ -115,9 +119,13 @@ class CountryOrderTests(TestCase):
         self.assertIn('disabled', break_tag.group(0) if break_tag else '')
 
     def test_a_submitted_country_code_still_validates(self) -> None:
-        """Colombia, que está arriba, y Venezuela, que quedó abajo, se guardan igual."""
+        """Argentina y Panamá, ya arriba, y Venezuela, que quedó abajo, se guardan igual."""
         url = reverse('pyve_subscribers:subscribe-new')
-        for email, code in (('ana-co@example.com', 'CO'), ('ana-ve@example.com', 'VE')):
+        for email, code in (
+            ('ana-ar@example.com', 'AR'),
+            ('ana-pa@example.com', 'PA'),
+            ('ana-ve@example.com', 'VE'),
+        ):
             with self.subTest(code=code):
                 response = self.client.post(
                     path=url,
