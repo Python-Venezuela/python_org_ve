@@ -30,6 +30,8 @@ kill_timeout = 20
   WAGTAILADMIN_BASE_URL = 'https://dev.python.org.ve'
   # Los secretos no van aquí. El deploy los deja en Fly: DEV_SECRET_KEY,
   # DEV_DATABASE_URL, DEV_AWS_*, CICD_* y la contraseña DEV_BASIC_AUTH_*.
+  # TURNSTILE_SITE_KEY y TURNSTILE_SECRET_KEY no entran en ese import.
+  # Se ponen con fly secrets set, en dev y en prod, antes de promover a main.
 
 [http_service]
   internal_port = 8000

@@ -26,6 +26,8 @@ kill_timeout = 20
   ALLOWED_HOSTS = 'www.python.org.ve'
   CSRF_TRUSTED_ORIGINS = 'https://www.python.org.ve'
   WAGTAILADMIN_BASE_URL = 'https://www.python.org.ve'
+  # TURNSTILE_SITE_KEY y TURNSTILE_SECRET_KEY no van aquí.
+  # Se ponen con fly secrets set antes de promover a main.
 
 [http_service]
   internal_port = 8000

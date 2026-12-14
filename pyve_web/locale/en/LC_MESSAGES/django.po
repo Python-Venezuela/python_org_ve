@@ -805,6 +805,9 @@ msgstr "You've tried several times from this connection. Wait an hour and sign u
 msgid "Ese correo es temporal y no lo podemos anotar. Usa uno personal o del trabajo."
 msgstr "That email is temporary and we can't add it. Use a personal or work address."
 
+msgid "No pudimos comprobar que eres una persona. Recarga la página y vuelve a apuntarte."
+msgstr "We couldn't confirm you're a person. Reload the page and try signing up again."
+
 #~ msgid "¡Mantente Informado!"
 #~ msgstr "Stay Informed!"
 
