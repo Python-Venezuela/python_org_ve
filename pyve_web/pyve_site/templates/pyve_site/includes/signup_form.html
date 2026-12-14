@@ -9,7 +9,12 @@
     <form action="{% url 'pyve_subscribers:subscribe-new' %}?next={{ request.path }}" method="post">
         {% csrf_token %}
         {% for field in subscriber_form %}
-            {% if field.is_hidden %}
+            {% if field.name == "company_website" %}
+                <div class="signup-offscreen" aria-hidden="true">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+            {% elif field.is_hidden %}
                 {{ field }}
             {% else %}
                 <div class="field">
