@@ -1,17 +1,33 @@
+"""Altas de la lista y la confirmación del correo.
+
+El formulario público pasa por la protección contra spam antes de guardar.
+"""
+
 from django.contrib import messages
 from django.core.signing import BadSignature, SignatureExpired, TimestampSigner
-from django.shortcuts import redirect, render
+from django.http import HttpRequest, HttpResponseRedirect
+from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
+from pyve_web.pyve_subscribers.client_ip import ClientIpResolver
 from pyve_web.pyve_subscribers.forms import PyVESubscriberModelForm
 from pyve_web.pyve_subscribers.models import PyVESubscriberModel
 
 
-def subscriber_new(request):
+def subscriber_new(request: HttpRequest) -> HttpResponseRedirect:
+    """Anota a la persona o le dice qué falló, y vuelve a la página de donde vino."""
     if request.method == 'POST':
-        form = PyVESubscriberModelForm(request.POST)
-        if form.is_valid():
+        client_ip = ClientIpResolver().from_request(request)
+        form = PyVESubscriberModelForm(request.POST, client_ip=client_ip)
+        if form.honeypot_is_filled():
+            # El bot ve el mismo aviso de un alta nueva. No se guarda nada y no sale correo.
+            form.record_quiet_rejection()
+            messages.success(
+                request,
+                _('¡Gracias por registrarte! Por favor, revisa tu correo para verificar tu cuenta.'),
+            )
+        elif form.is_valid():
             email = form.cleaned_data.get('email')
             first_name = form.cleaned_data.get('first_name')
             last_name = form.cleaned_data.get('last_name')
@@ -32,6 +48,10 @@ def subscriber_new(request):
                 )
             else:
                 messages.success(request, _('Tus datos han sido actualizados. ¡Gracias por seguir con nosotros!'))
+        elif form.rate_limited:
+            messages.error(request, form.rate_limit_message())
+        elif form.disposable_email_rejected:
+            messages.error(request, form.disposable_email_message())
         else:
             # A ver si el único problema es que el correo ya estaba.
             email_errors = form.errors.get('email', [])
@@ -79,7 +99,8 @@ def subscriber_new(request):
     return redirect(reverse('wagtail_serve', args=['']))
 
 
-def verify_email(request, token):
+def verify_email(request: HttpRequest, token: str) -> HttpResponseRedirect:
+    """Confirma el correo si el enlace sigue vigente y, la primera vez, manda la bienvenida."""
     signer = TimestampSigner()
     try:
         subscriber_uuid = signer.unsign(token, max_age=2592000)
