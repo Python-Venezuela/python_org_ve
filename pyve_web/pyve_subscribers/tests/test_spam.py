@@ -160,11 +160,13 @@ class SignupSpamTests(TestCase):
         return [str(item.message) for item in get_messages(request=response.wsgi_request)]
 
     def test_empty_honeypot_still_saves(self) -> None:
-        """Un alta con el campo trampa vacío se guarda y manda los correos de siempre."""
+        """Un alta con el campo trampa vacío se guarda y manda la verificación."""
         response = self.post_signup(email='ana@example.com', honeypot='')
         self.assertRedirects(response, '/', fetch_redirect_response=False)
         self.assertEqual(PyVESubscriberModel.objects.count(), 1)
-        self.assertEqual(len(mail.outbox), 2)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('Verifica tu correo electrónico', mail.outbox[0].subject)
+        self.assertNotIn('Nuevo Suscriptor', mail.outbox[0].subject)
 
     def test_filled_honeypot_looks_like_success_and_saves_nothing(self) -> None:
         """Si el campo trampa viene lleno, el bot ve el aviso de éxito y no pasa nada más."""
@@ -207,7 +209,7 @@ class SignupSpamTests(TestCase):
             blocked = self.post_signup(email='persona6@example.com', REMOTE_ADDR='203.0.113.20')
             self.assertEqual(PyVESubscriberModel.objects.count(), SIGNUP_RATE_LIMIT)
             self.assertIn(RATE_LIMIT_MESSAGE, self.message_texts(blocked))
-            self.assertEqual(len(mail.outbox), SIGNUP_RATE_LIMIT * 2)
+            self.assertEqual(len(mail.outbox), SIGNUP_RATE_LIMIT)
 
             clock.advance(SIGNUP_RATE_WINDOW_SECONDS + 1)
             allowed = self.post_signup(email='persona7@example.com', REMOTE_ADDR='203.0.113.20')
