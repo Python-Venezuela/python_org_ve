@@ -796,6 +796,15 @@ msgstr "Send WhatsApp invitation"
 msgid "Invitaciones a WhatsApp enviadas: %(sent)s. Omitidas: %(skipped)s."
 msgstr "WhatsApp invitations sent: %(sent)s. Skipped: %(skipped)s."
 
+msgid "Sitio web"
+msgstr "Website"
+
+msgid "Ya intentaste varias veces desde esta conexión. Espera una hora y vuelve a apuntarte."
+msgstr "You've tried several times from this connection. Wait an hour and sign up again."
+
+msgid "Ese correo es temporal y no lo podemos anotar. Usa uno personal o del trabajo."
+msgstr "That email is temporary and we can't add it. Use a personal or work address."
+
 #~ msgid "¡Mantente Informado!"
 #~ msgstr "Stay Informed!"
 

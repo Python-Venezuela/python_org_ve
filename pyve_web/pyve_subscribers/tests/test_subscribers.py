@@ -2,6 +2,7 @@
 
 from django.conf import settings
 from django.contrib.admin.sites import AdminSite
+from django.core.cache import cache
 from django.contrib.messages import get_messages
 from django.contrib.messages.middleware import MessageMiddleware
 from django.contrib.sessions.middleware import SessionMiddleware
@@ -19,8 +20,10 @@ from pyve_web.pyve_subscribers.models import PyVESubscriberModel, subscriber_sub
 
 class SubscriberTests(TestCase):
     def setUp(self):
+        """Deja el idioma en español y vacía el tope por IP, que vive en la caché del proceso."""
         translation.activate('es')
         self.addCleanup(translation.deactivate)
+        cache.clear()
 
     def test_english_actions_redirect_to_english_home(self):
         response = self.client.post('/en/subscribers/new/', {'email': 'not-an-email'})
