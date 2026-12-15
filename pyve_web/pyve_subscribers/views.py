@@ -1,6 +1,6 @@
 """Altas de la lista y la confirmación del correo.
 
-El formulario público pasa por la protección contra spam antes de guardar.
+El formulario público pasa por Turnstile y por la protección contra spam antes de guardar.
 """
 
 from django.contrib import messages
@@ -14,6 +14,7 @@ from django.utils.translation import gettext as _
 from pyve_web.pyve_subscribers.client_ip import ClientIpResolver
 from pyve_web.pyve_subscribers.forms import PyVESubscriberModelForm
 from pyve_web.pyve_subscribers.models import PyVESubscriberModel
+from pyve_web.pyve_subscribers.turnstile import TURNSTILE_REJECTION_MESSAGE, TurnstileVerifier
 
 
 class SubscriberSignup:
@@ -71,64 +72,79 @@ def subscriber_new(request: HttpRequest) -> HttpResponseRedirect:
                 request,
                 _('¡Gracias por registrarte! Por favor, revisa tu correo para verificar tu cuenta.'),
             )
-        elif form.is_valid():
-            subscriber = SubscriberSignup(
-                email=form.cleaned_data['email'],
-                first_name=form.cleaned_data.get('first_name'),
-                last_name=form.cleaned_data.get('last_name'),
-                country=form.cleaned_data.get('country'),
-                source=form.cleaned_data.get('source'),
-            ).save()
-            if not subscriber.verified:
-                messages.success(
-                    request, _('¡Gracias por registrarte! Por favor, revisa tu correo para verificar tu cuenta.')
-                )
-            else:
-                messages.success(request, _('Tus datos han sido actualizados. ¡Gracias por seguir con nosotros!'))
-        elif form.rate_limited:
-            messages.error(request, form.rate_limit_message())
-        elif form.disposable_email_rejected:
-            messages.error(request, form.disposable_email_message())
         else:
-            # A ver si el único problema es que el correo ya estaba.
-            email_errors = form.errors.get('email', [])
+            # Turnstile corre antes de cualquier alta. El tope y el correo temporal
+            # siguen contando, porque is_valid se llama igual.
+            verifier = TurnstileVerifier()
+            verdict = verifier.verdict(
+                token=verifier.token_from(data=request.POST),
+                remote_ip=client_ip,
+            )
+            form_is_valid = form.is_valid()
+            if not verdict.accepted:
+                messages.error(request, _(TURNSTILE_REJECTION_MESSAGE))
+            elif form_is_valid:
+                subscriber = SubscriberSignup(
+                    email=form.cleaned_data['email'],
+                    first_name=form.cleaned_data.get('first_name'),
+                    last_name=form.cleaned_data.get('last_name'),
+                    country=form.cleaned_data.get('country'),
+                    source=form.cleaned_data.get('source'),
+                ).save()
+                if not subscriber.verified:
+                    messages.success(
+                        request, _('¡Gracias por registrarte! Por favor, revisa tu correo para verificar tu cuenta.')
+                    )
+                else:
+                    messages.success(request, _('Tus datos han sido actualizados. ¡Gracias por seguir con nosotros!'))
+            elif form.rate_limited:
+                messages.error(request, form.rate_limit_message())
+            elif form.disposable_email_rejected:
+                messages.error(request, form.disposable_email_message())
+            else:
+                # A ver si el único problema es que el correo ya estaba.
+                email_errors = form.errors.get('email', [])
 
-            is_duplicate = False
-            for error in email_errors:
-                if 'unique' in str(error).lower() or 'exists' in str(error).lower() or 'existe' in str(error).lower():
-                    is_duplicate = True
-                    break
+                is_duplicate = False
+                for error in email_errors:
+                    if (
+                        'unique' in str(error).lower()
+                        or 'exists' in str(error).lower()
+                        or 'existe' in str(error).lower()
+                    ):
+                        is_duplicate = True
+                        break
 
-            if is_duplicate and len(form.errors) == 1:
-                # El correo ya normalizado es el que chocó con la ficha. El valor
-                # crudo solo se usa si el formulario no lo dejó en cleaned_data.
-                email = form.cleaned_data.get('email') or form.data.get('email')
-                first_name = form.cleaned_data.get('first_name')
-                last_name = form.cleaned_data.get('last_name')
-                country = form.cleaned_data.get('country')
-                source = form.cleaned_data.get('source')
-                if email:
-                    subscriber = SubscriberSignup(
-                        email=email,
-                        first_name=first_name,
-                        last_name=last_name,
-                        country=country,
-                        source=source,
-                    ).save()
-                    if not subscriber.verified:
-                        subscriber.send_verification_email(request)
-                        messages.success(
-                            request,
-                            _('¡Gracias por registrarte! Por favor, revisa tu correo para verificar tu cuenta.'),
-                        )
+                if is_duplicate and len(form.errors) == 1:
+                    # El correo ya normalizado es el que chocó con la ficha. El valor
+                    # crudo solo se usa si el formulario no lo dejó en cleaned_data.
+                    email = form.cleaned_data.get('email') or form.data.get('email')
+                    first_name = form.cleaned_data.get('first_name')
+                    last_name = form.cleaned_data.get('last_name')
+                    country = form.cleaned_data.get('country')
+                    source = form.cleaned_data.get('source')
+                    if email:
+                        subscriber = SubscriberSignup(
+                            email=email,
+                            first_name=first_name,
+                            last_name=last_name,
+                            country=country,
+                            source=source,
+                        ).save()
+                        if not subscriber.verified:
+                            subscriber.send_verification_email(request)
+                            messages.success(
+                                request,
+                                _('¡Gracias por registrarte! Por favor, revisa tu correo para verificar tu cuenta.'),
+                            )
+                        else:
+                            messages.success(
+                                request, _('Tus datos han sido actualizados. ¡Gracias por seguir con nosotros!')
+                            )
                     else:
-                        messages.success(
-                            request, _('Tus datos han sido actualizados. ¡Gracias por seguir con nosotros!')
-                        )
+                        messages.error(request, _('Hubo un error en el formulario. Por favor, revisa los datos.'))
                 else:
                     messages.error(request, _('Hubo un error en el formulario. Por favor, revisa los datos.'))
-            else:
-                messages.error(request, _('Hubo un error en el formulario. Por favor, revisa los datos.'))
 
     next = request.GET.get('next') or request.POST.get('next') or None
     if next:

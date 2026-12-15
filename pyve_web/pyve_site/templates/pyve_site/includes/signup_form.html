@@ -26,6 +26,13 @@
                 </div>
             {% endif %}
         {% endfor %}
+        {% if turnstile_site_key %}
+            {# Modo administrado: el widget de siempre, sin data-appearance. #}
+            <div class="field">
+                <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
+            </div>
+            <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+        {% endif %}
         <div class="signup-actions">
             {% trans "Apúntate a la lista" as submit_label %}
             {% include "components/button.html" with label=submit_label variant="primary" button_type="submit" block="yes" icon="mail" %}

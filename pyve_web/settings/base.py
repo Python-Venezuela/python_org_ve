@@ -86,6 +86,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'pyve_web.development_banner.development_banner',
+                'pyve_web.pyve_subscribers.turnstile.turnstile_widget',
             ],
         },
     },
@@ -164,7 +165,6 @@ STORAGES = {
 DATA_UPLOAD_MAX_NUMBER_FIELDS = 10_000
 
 
-
 # Búsqueda
 # https://docs.wagtail.org/en/stable/topics/search/backends.html
 WAGTAILSEARCH_BACKENDS = {
@@ -207,3 +207,11 @@ WHATSAPP_GROUP_URL = os.environ.get('WHATSAPP_GROUP_URL', WHATSAPP_GROUP_DEFAULT
 # Si la variable viene vacía, la portada omite el enlace.
 TELEGRAM_GROUP_DEFAULT = 'https://t.me/python_venezuela'
 TELEGRAM_GROUP_URL = os.environ.get('TELEGRAM_GROUP_URL', TELEGRAM_GROUP_DEFAULT).strip()
+
+# Cloudflare Turnstile en el formulario de la lista. La pública va en el widget.
+# El secreto solo sale hacia siteverify. Los dos nombres van con CICD_, igual
+# que el correo: el deploy los copia del entorno de GitHub a las dos apps.
+# Vacías las dos, dev y las pruebas omiten la verificación y dejan un aviso.
+# Producción no omite: sin claves el alta se rechaza.
+CICD_TURNSTILE_SITE_KEY = os.environ.get('CICD_TURNSTILE_SITE_KEY', '').strip()
+CICD_TURNSTILE_SECRET_KEY = os.environ.get('CICD_TURNSTILE_SECRET_KEY', '').strip()
