@@ -48,11 +48,11 @@ class SubscriberTests(TestCase):
         subscriber = PyVESubscriberModel.objects.first()
         self.assertFalse(subscriber.verified)
 
-        # Debieron salir el correo de verificación y el aviso al administrador.
-        self.assertEqual(len(mail.outbox), 2)
+        # Sale la verificación. El aviso al administrador espera a que confirmen.
+        self.assertEqual(len(mail.outbox), 1)
         self.assertIn('Verifica tu correo electrónico', mail.outbox[0].subject)
         self.assertIn('john@example.com', mail.outbox[0].to)
-        self.assertIn('Nuevo Suscriptor', mail.outbox[1].subject)
+        self.assertNotIn('Nuevo Suscriptor', mail.outbox[0].subject)
 
     def test_subscribe_invalid_email(self):
         url = reverse('pyve_subscribers:subscribe-new')
@@ -79,9 +79,10 @@ class SubscriberTests(TestCase):
         subscriber.refresh_from_db()
         self.assertTrue(subscriber.verified)
 
-        # Debió salir el correo de bienvenida.
-        self.assertEqual(len(mail.outbox), 1)
+        # La bienvenida y, una sola vez, el aviso al administrador.
+        self.assertEqual(len(mail.outbox), 2)
         self.assertIn('Bienvenido a Python Venezuela', mail.outbox[0].subject)
+        self.assertIn('Nuevo Suscriptor', mail.outbox[1].subject)
 
     def test_verify_email_invalid_token(self):
         subscriber = PyVESubscriberModel.objects.create(
@@ -96,28 +97,104 @@ class SubscriberTests(TestCase):
         self.assertFalse(subscriber.verified)
 
     def test_subscribe_duplicate_email_unverified_resends_verification(self):
-        # Crea un suscriptor que todavía no verificó.
+        """Volver a enviar no cambia el nombre ni el país, y reenvía la verificación."""
         subscriber = PyVESubscriberModel.objects.create(
-            first_name='Original', last_name='User', email='unverified@example.com', verified=False
+            first_name='Original',
+            last_name='User',
+            email='unverified@example.com',
+            country='VE',
+            source='portada',
+            verified=False,
         )
         mail.outbox = []
 
         url = reverse('pyve_subscribers:subscribe-new')
-        data = {'first_name': 'Updated', 'last_name': 'Name', 'email': 'unverified@example.com'}
+        data = {
+            'first_name': 'Updated',
+            'last_name': 'Name',
+            'email': 'unverified@example.com',
+            'country': 'CO',
+            'source': 'otra',
+        }
 
         response = self.client.post(url, data)
         self.assertRedirects(response, '/')
 
-        # Sigue habiendo un solo suscriptor.
+        # Sigue habiendo un solo suscriptor, con los datos del primer alta.
         self.assertEqual(PyVESubscriberModel.objects.count(), 1)
-
-        # Los datos sí se actualizaron.
         subscriber.refresh_from_db()
-        self.assertEqual(subscriber.first_name, 'Updated')
+        self.assertEqual(subscriber.first_name, 'Original')
+        self.assertEqual(subscriber.last_name, 'User')
+        self.assertEqual(str(subscriber.country), 'VE')
+        self.assertEqual(subscriber.source, 'portada')
+        self.assertFalse(subscriber.verified)
 
-        # El correo de verificación debió salir otra vez.
+        # El visitante ve el mismo aviso. No se dice si el correo ya estaba.
+        self.assertIn(
+            '¡Gracias por registrarte! Por favor, revisa tu correo para verificar tu cuenta.',
+            [str(item.message) for item in get_messages(request=response.wsgi_request)],
+        )
+
+        # Solo se reenvía la verificación. El administrador no recibe nada.
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn('Verifica tu correo electrónico', mail.outbox[0].subject)
+        self.assertNotIn('Nuevo Suscriptor', mail.outbox[0].subject)
+
+    def test_second_confirm_does_not_email_the_admin_again(self) -> None:
+        """Confirmar avisa al administrador una vez. La segunda visita no avisa."""
+        subscriber = PyVESubscriberModel.objects.create(
+            first_name='Ana',
+            last_name='Rivas',
+            email='ana-otra-vez@example.com',
+            country='VE',
+            verified=False,
+        )
+        mail.outbox = []
+        token = TimestampSigner().sign(str(subscriber.uuid))
+        url = reverse('pyve_subscribers:verify-email', kwargs={'token': token})
+
+        first = self.client.get(url)
+        self.assertRedirects(first, '/')
+        self.assertEqual(sum('Nuevo Suscriptor' in item.subject for item in mail.outbox), 1)
+
+        second = self.client.get(url)
+        self.assertRedirects(second, '/')
+        self.assertEqual(sum('Nuevo Suscriptor' in item.subject for item in mail.outbox), 1)
+        subscriber.refresh_from_db()
+        self.assertTrue(subscriber.verified)
+        self.assertEqual(subscriber.first_name, 'Ana')
+        self.assertEqual(str(subscriber.country), 'VE')
+
+    def test_verified_resubmit_keeps_name_and_country(self) -> None:
+        """Un correo ya verificado tampoco cambia nombre ni país desde el formulario."""
+        subscriber = PyVESubscriberModel.objects.create(
+            first_name='Ana',
+            last_name='Rivas',
+            email='ana-verificada@example.com',
+            country='VE',
+            verified=True,
+        )
+        mail.outbox = []
+        response = self.client.post(
+            reverse('pyve_subscribers:subscribe-new'),
+            {
+                'first_name': 'Otra',
+                'last_name': 'Persona',
+                'email': 'ana-verificada@example.com',
+                'country': 'CO',
+            },
+        )
+        self.assertRedirects(response, '/')
+        subscriber.refresh_from_db()
+        self.assertEqual(subscriber.first_name, 'Ana')
+        self.assertEqual(subscriber.last_name, 'Rivas')
+        self.assertEqual(str(subscriber.country), 'VE')
+        self.assertTrue(subscriber.verified)
+        self.assertEqual(len(mail.outbox), 0)
+        self.assertIn(
+            'Tus datos han sido actualizados. ¡Gracias por seguir con nosotros!',
+            [str(item.message) for item in get_messages(request=response.wsgi_request)],
+        )
 
     def test_dev_subjects_start_with_the_dev_prefix(self) -> None:
         """Fuera de producción, verificación y bienvenida arrancan con [DEV PyVE]."""
@@ -162,17 +239,21 @@ class SubscriberTests(TestCase):
         self.assertEqual(subscriber_subject_prefix(), '[DEV PyVE] ')
 
     def test_admin_notice_uses_the_dev_admin_prefix(self) -> None:
-        """El aviso al administrador, con los ajustes de desarrollo, abre con [DEV PyVE ADMIN]."""
+        """El aviso al administrador, al confirmar el correo, abre con [DEV PyVE ADMIN]."""
         self.assertEqual(settings.EMAIL_SUBJECT_PREFIX, '[DEV PyVE ADMIN] ')
-        PyVESubscriberModel.objects.create(
+        subscriber = PyVESubscriberModel.objects.create(
             first_name='Ana',
             last_name='Rivas',
             email='ana-admin@example.com',
             verified=False,
         )
-        notice = mail.outbox[1]
-        self.assertTrue(notice.subject.startswith('[DEV PyVE ADMIN]'))
-        self.assertIn('Nuevo Suscriptor', notice.subject)
+        mail.outbox = []
+        token = TimestampSigner().sign(str(subscriber.uuid))
+        url = reverse('pyve_subscribers:verify-email', kwargs={'token': token})
+        self.client.get(url)
+        notices = [item for item in mail.outbox if 'Nuevo Suscriptor' in item.subject]
+        self.assertEqual(len(notices), 1)
+        self.assertTrue(notices[0].subject.startswith('[DEV PyVE ADMIN]'))
 
     def test_production_admin_prefix_is_unchanged(self) -> None:
         """Producción sigue anunciando los avisos con [PyVE ADMIN]."""
@@ -192,16 +273,17 @@ class SubscriberTests(TestCase):
         return request
 
     def test_unverified_signup_does_not_send_welcome(self) -> None:
-        """Apuntarse sin verificar manda la confirmación y el aviso, no la bienvenida."""
+        """Apuntarse sin verificar manda la confirmación, no la bienvenida ni el aviso."""
         PyVESubscriberModel.objects.create(
             first_name='Ana',
             last_name='Rivas',
             email='ana-nueva@example.com',
             verified=False,
         )
-        self.assertEqual(len(mail.outbox), 2)
-        subjects = [item.subject for item in mail.outbox]
-        self.assertFalse(any('Bienvenido a Python Venezuela' in subject for subject in subjects))
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('Verifica tu correo electrónico', mail.outbox[0].subject)
+        self.assertNotIn('Bienvenido a Python Venezuela', mail.outbox[0].subject)
+        self.assertNotIn('Nuevo Suscriptor', mail.outbox[0].subject)
         self.assertFalse(PyVESubscriberModel.objects.get(email='ana-nueva@example.com').verified)
 
     def test_welcome_invites_to_whatsapp_in_spanish_and_english(self) -> None:

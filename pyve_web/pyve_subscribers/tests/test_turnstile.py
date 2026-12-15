@@ -155,7 +155,9 @@ class TurnstileVerificationTests(TurnstileSignupCase):
             response = self.post_signup(token='token-valido', HTTP_FLY_CLIENT_IP='203.0.113.77', REMOTE_ADDR='10.0.0.8')
         self.assertRedirects(response, '/', fetch_redirect_response=False)
         self.assertEqual(PyVESubscriberModel.objects.count(), 1)
-        self.assertEqual(len(mail.outbox), 2)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('Verifica tu correo electrónico', mail.outbox[0].subject)
+        self.assertNotIn('Nuevo Suscriptor', mail.outbox[0].subject)
         request = captured['request']
         self.assertIsInstance(request, urllib.request.Request)
         assert isinstance(request, urllib.request.Request)
