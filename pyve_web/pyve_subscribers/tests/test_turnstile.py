@@ -11,17 +11,19 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from importlib import import_module
+from pathlib import Path
 from unittest.mock import patch
 
 from django.contrib.messages import get_messages
 from django.core import mail
 from django.core.cache import cache
 from django.http import HttpResponse
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
 from wagtail.models import Page, Site
 
+from pyve_cicd.flyio import FlyIODeployments
 from pyve_web.pyve_site.models import PyVEHomePageModel
 from pyve_web.pyve_subscribers.models import PyVESubscriberModel
 from pyve_web.pyve_subscribers.rate_limit import SIGNUP_RATE_LIMIT
@@ -58,6 +60,31 @@ class SiteverifyResponse:
     def __exit__(self, exc_type: object, exc: object, traceback: object) -> None:
         """Closes nothing. The fake response holds no socket."""
         return None
+
+
+class TurnstileSecretWiringTests(SimpleTestCase):
+    """The deploy copies the Turnstile keys the same way as the other CICD secrets."""
+
+    def test_both_fly_apps_require_the_github_secret_names(self) -> None:
+        """Dev and prod import CICD_TURNSTILE_SITE_KEY and CICD_TURNSTILE_SECRET_KEY."""
+        deployments = FlyIODeployments()
+        for app in (deployments.development, deployments.production):
+            self.assertIn('CICD_TURNSTILE_SITE_KEY', app.secrets)
+            self.assertIn('CICD_TURNSTILE_SECRET_KEY', app.secrets)
+
+    def test_the_deploy_workflow_passes_those_github_secrets(self) -> None:
+        """The Actions job maps the GitHub secrets into the env the import reads."""
+        workflow = (Path(__file__).resolve().parents[3] / '.github' / 'workflows' / 'fly-deploy.yml').read_text(
+            encoding='utf-8'
+        )
+        self.assertIn(
+            'CICD_TURNSTILE_SITE_KEY: ${{ secrets.CICD_TURNSTILE_SITE_KEY || vars.CICD_TURNSTILE_SITE_KEY }}',
+            workflow,
+        )
+        self.assertIn(
+            'CICD_TURNSTILE_SECRET_KEY: ${{ secrets.CICD_TURNSTILE_SECRET_KEY || vars.CICD_TURNSTILE_SECRET_KEY }}',
+            workflow,
+        )
 
 
 class TurnstileSignupCase(TestCase):
@@ -103,7 +130,7 @@ class TurnstileSignupCase(TestCase):
         return {key: values[-1] for key, values in parsed.items()}
 
 
-@override_settings(TURNSTILE_SITE_KEY=SITE_KEY, TURNSTILE_SECRET_KEY=SECRET_KEY, IS_PROD=False)
+@override_settings(CICD_TURNSTILE_SITE_KEY=SITE_KEY, CICD_TURNSTILE_SECRET_KEY=SECRET_KEY, IS_PROD=False)
 class TurnstileVerificationTests(TurnstileSignupCase):
     """With both keys set, the view asks Cloudflare before it writes anyone."""
 
@@ -247,7 +274,7 @@ class TurnstileSkipPolicyTests(TurnstileSignupCase):
 
     def test_dev_without_keys_skips_warns_and_saves(self) -> None:
         """Unset keys in dev log a warning and still accept the signup."""
-        with override_settings(TURNSTILE_SITE_KEY='', TURNSTILE_SECRET_KEY='', IS_PROD=False):
+        with override_settings(CICD_TURNSTILE_SITE_KEY='', CICD_TURNSTILE_SECRET_KEY='', IS_PROD=False):
             with patch('pyve_web.pyve_subscribers.turnstile.urllib.request.urlopen') as urlopen:
                 with self.assertLogs(logger='pyve_web.pyve_subscribers.turnstile', level='WARNING') as captured:
                     response = self.post_signup(token=None)
@@ -258,7 +285,7 @@ class TurnstileSkipPolicyTests(TurnstileSignupCase):
 
     def test_production_without_keys_rejects_and_saves_nothing(self) -> None:
         """Production with empty keys does not call siteverify and does not save."""
-        with override_settings(TURNSTILE_SITE_KEY='', TURNSTILE_SECRET_KEY='', IS_PROD=True):
+        with override_settings(CICD_TURNSTILE_SITE_KEY='', CICD_TURNSTILE_SECRET_KEY='', IS_PROD=True):
             with patch('pyve_web.pyve_subscribers.turnstile.urllib.request.urlopen') as urlopen:
                 with self.assertLogs(logger='pyve_web.pyve_subscribers.turnstile', level='ERROR') as captured:
                     response = self.post_signup(token='token-que-no-se-usa')
@@ -270,7 +297,7 @@ class TurnstileSkipPolicyTests(TurnstileSignupCase):
 
     def test_dev_with_only_one_key_does_not_skip(self) -> None:
         """A site key without the secret is a broken setup, so the signup is rejected."""
-        with override_settings(TURNSTILE_SITE_KEY=SITE_KEY, TURNSTILE_SECRET_KEY='', IS_PROD=False):
+        with override_settings(CICD_TURNSTILE_SITE_KEY=SITE_KEY, CICD_TURNSTILE_SECRET_KEY='', IS_PROD=False):
             with patch('pyve_web.pyve_subscribers.turnstile.urllib.request.urlopen') as urlopen:
                 response = self.post_signup(token='token-ok')
         urlopen.assert_not_called()
@@ -278,7 +305,7 @@ class TurnstileSkipPolicyTests(TurnstileSignupCase):
         self.assertIn(TURNSTILE_REJECTION_MESSAGE, self.message_texts(response))
 
 
-@override_settings(TURNSTILE_SITE_KEY=SITE_KEY, TURNSTILE_SECRET_KEY=SECRET_KEY, IS_PROD=False)
+@override_settings(CICD_TURNSTILE_SITE_KEY=SITE_KEY, CICD_TURNSTILE_SECRET_KEY=SECRET_KEY, IS_PROD=False)
 class TurnstileWidgetTests(TestCase):
     """The managed widget is on every page that renders the signup form."""
 
@@ -311,7 +338,7 @@ class TurnstileWidgetTests(TestCase):
 
     def test_widget_stays_out_when_the_site_key_is_empty(self) -> None:
         """Dev without a site key does not load the Cloudflare script."""
-        with override_settings(TURNSTILE_SITE_KEY='', TURNSTILE_SECRET_KEY=''):
+        with override_settings(CICD_TURNSTILE_SITE_KEY='', CICD_TURNSTILE_SECRET_KEY=''):
             for path in ('/', '/unirse/'):
                 with self.subTest(path=path):
                     response = self.client.get(path)

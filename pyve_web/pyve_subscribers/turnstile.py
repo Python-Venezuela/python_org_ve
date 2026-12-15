@@ -3,6 +3,7 @@
 The widget posts cf-turnstile-response. This module asks
 https://challenges.cloudflare.com/turnstile/v0/siteverify whether that
 token is real, and the view does it before any subscriber row is written.
+The keys are CICD_TURNSTILE_SITE_KEY and CICD_TURNSTILE_SECRET_KEY.
 Production always asks. Dev and the test suite skip the question only
 when both keys are empty, and they log a warning when they do.
 
@@ -27,8 +28,8 @@ logger = logging.getLogger(__name__)
 TURNSTILE_SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 TURNSTILE_TIMEOUT_SECONDS = 4
 TURNSTILE_TOKEN_FIELD = 'cf-turnstile-response'
-TURNSTILE_SITE_KEY_NAME = 'TURNSTILE_SITE_KEY'
-TURNSTILE_SECRET_KEY_NAME = 'TURNSTILE_SECRET_KEY'
+TURNSTILE_SITE_KEY_NAME = 'CICD_TURNSTILE_SITE_KEY'
+TURNSTILE_SECRET_KEY_NAME = 'CICD_TURNSTILE_SECRET_KEY'
 TURNSTILE_REJECTION_MESSAGE = 'No pudimos comprobar que eres una persona. Recarga la página y vuelve a apuntarte.'
 
 
@@ -98,8 +99,8 @@ class TurnstileVerifier:
         """Accepts, rejects, or skips. A skip is logged. A failure writes nothing."""
         if self.skip_is_allowed():
             logger.warning(
-                'Turnstile: verificación omitida porque TURNSTILE_SITE_KEY y '
-                'TURNSTILE_SECRET_KEY no están definidas. Solo se permite fuera de producción.'
+                'Turnstile: verificación omitida porque CICD_TURNSTILE_SITE_KEY y '
+                'CICD_TURNSTILE_SECRET_KEY no están definidas. Solo se permite fuera de producción.'
             )
             return TurnstileVerdict(accepted=True, skipped=True, reason='keys-unset')
 

@@ -209,8 +209,9 @@ TELEGRAM_GROUP_DEFAULT = 'https://t.me/python_venezuela'
 TELEGRAM_GROUP_URL = os.environ.get('TELEGRAM_GROUP_URL', TELEGRAM_GROUP_DEFAULT).strip()
 
 # Cloudflare Turnstile en el formulario de la lista. La pública va en el widget.
-# El secreto solo sale hacia siteverify. Vacías las dos, dev y las pruebas
-# omiten la verificación y dejan un aviso. Producción no omite: sin claves
-# el alta se rechaza. No van en fly.toml.
-TURNSTILE_SITE_KEY = os.environ.get('TURNSTILE_SITE_KEY', '').strip()
-TURNSTILE_SECRET_KEY = os.environ.get('TURNSTILE_SECRET_KEY', '').strip()
+# El secreto solo sale hacia siteverify. Los dos nombres van con CICD_, igual
+# que el correo: el deploy los copia del entorno de GitHub a las dos apps.
+# Vacías las dos, dev y las pruebas omiten la verificación y dejan un aviso.
+# Producción no omite: sin claves el alta se rechaza.
+CICD_TURNSTILE_SITE_KEY = os.environ.get('CICD_TURNSTILE_SITE_KEY', '').strip()
+CICD_TURNSTILE_SECRET_KEY = os.environ.get('CICD_TURNSTILE_SECRET_KEY', '').strip()
