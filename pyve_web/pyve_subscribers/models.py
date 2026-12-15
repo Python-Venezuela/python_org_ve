@@ -181,17 +181,30 @@ class PyVESubscriberModel(Model):
             html_message=html_message,
         )
 
+    def confirm_email(self) -> bool:
+        """Confirm the address once, send the welcome, and tell the admin.
+
+        Returns True the first time. A second call leaves the row alone and
+        sends nothing, so the admin hears about each subscriber once.
+        """
+        if self.verified:
+            return False
+        self.verified = True
+        self.save()
+        self.send_welcome_email()
+        self.send_new_subscriber_admin_notification()
+        return True
+
 
 def subscriber_post_save(instance: PyVESubscriberModel, created: bool, **kwargs: object) -> None:
-    """Al crear la ficha, pide la verificación y avisa al administrador.
+    """Al crear la ficha, pide la verificación.
 
-    La bienvenida no sale aquí. Sale cuando verify_email marca el correo.
+    El aviso al administrador no sale aquí. Sale en confirm_email, cuando
+    la persona abre el enlace, y solo esa vez. La bienvenida tampoco sale
+    al guardar la ficha.
     """
     if created and not instance.verified:
         instance.send_verification_email()
-
-    if created:
-        instance.send_new_subscriber_admin_notification()
 
 
 post_save.connect(receiver=subscriber_post_save, sender=PyVESubscriberModel)
