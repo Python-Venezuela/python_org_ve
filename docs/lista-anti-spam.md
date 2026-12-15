@@ -12,12 +12,12 @@ Un correo de un dominio temporal conocido, o de un subdominio suyo, no se anota.
 
 `python manage.py sweep_spam_subscribers` solo imprime. `--flag` marca en el JSON `data` (`spam_flag`). `--purge` borra y pide `--yes` o escribir `si`. No se corrió contra una base real.
 
-## Camino futuro: Cloudflare Turnstile
+## Cloudflare Turnstile
 
-Turnstile no está conectado. Cuando haga falta, entra en el mismo formulario, sin quitar lo de arriba.
+El mismo `signup_form.html` pinta el widget en modo administrado cuando `CICD_TURNSTILE_SITE_KEY` tiene valor. La portada, `/unirse/` y el resto de páginas que incluyen ese formulario lo muestran. El pie del sitio no pinta el formulario: solo enlaza a `/unirse/`.
 
-1. En la plantilla compartida, el widget de Turnstile y la clave pública del sitio.
-2. En la vista, antes de guardar, un POST a `https://challenges.cloudflare.com/turnstile/v0/siteverify` con el token del formulario y el secreto.
-3. El secreto va en un secreto de Fly (`python-org-ve-dev` y `python-org-ve-prod`), no en el repositorio ni en `fly.dev.toml` / `fly.prod.toml`.
-4. Si el token no valida, se muestra un error del formulario y no se guarda. Si Cloudflare no responde, se puede dejar pasar y seguir cortando con el tope por IP, el campo trampa y los dominios.
-5. El campo trampa, el tope y los dominios se quedan: Turnstile cubre el navegador, y esos tres cubren a quien no ejecuta JavaScript.
+Antes de crear o actualizar una ficha, la vista manda el token `cf-turnstile-response`, el secreto y la IP de `Fly-Client-IP` a `https://challenges.cloudflare.com/turnstile/v0/siteverify`. Si el token falta, no valida, o Cloudflare no responde a tiempo, se muestra un error y no se guarda nada. El campo trampa, el tope por IP y los dominios temporales siguen.
+
+En desarrollo y en las pruebas, si las dos claves están vacías, la verificación se omite y queda un aviso en el log. En producción no se omite: sin claves el alta se rechaza. Las claves no van en el repositorio ni en `fly.dev.toml` / `fly.prod.toml`. Se llaman `CICD_TURNSTILE_SITE_KEY` y `CICD_TURNSTILE_SECRET_KEY`, igual que el resto de los `CICD_`. Van en los secretos de GitHub de los entornos `development` y `production`. El deploy las copia a las dos apps de Fly. Si falta alguna, ese deploy se detiene. Hay que ponerlas antes de promover a `main`.
+
+El sitio no envía `Content-Security-Policy`. El script y el iframe de `challenges.cloudflare.com` no están bloqueados. Si más adelante hay una política, ese host tiene que entrar en `script-src`, `frame-src` y `connect-src`.
